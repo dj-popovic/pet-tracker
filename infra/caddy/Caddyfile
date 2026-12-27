@@ -1,0 +1,28 @@
+# The only container that is open to the outside. HTTPS and the domain come in phase 7.
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	handle /internal/* {
+		respond 404
+	}
+	@api path /api/* /health
+	handle @api {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy panel:80
+	}
+}

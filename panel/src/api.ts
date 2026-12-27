@@ -1,0 +1,46 @@
+import { ApiError, client } from '@pet-tracker/api-client';
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
+
+const CSRF_COOKIE = 'pt_csrf';
+
+export function readCookie(name: string): string | undefined {
+  const prefix = `${name}=`;
+  return document.cookie
+    .split('; ')
+    .find((part) => part.startsWith(prefix))
+    ?.slice(prefix.length);
+}
+
+/** The login is an HttpOnly cookie. Writes also return the CSRF cookie in a header. */
+export function configureApi(): void {
+  client.setConfig({ baseUrl: window.location.origin, credentials: 'same-origin' });
+  client.interceptors.request.use((request) => {
+    const token = readCookie(CSRF_COOKIE);
+    if (token && !['GET', 'HEAD'].includes(request.method)) {
+      request.headers.set('X-CSRF-Token', token);
+    }
+    return request;
+  });
+}
+
+export const ME_KEY = ['me'];
+
+export function createQueryClient(): QueryClient {
+  // The login may end at any moment, so any request may be the one to find out.
+  const onError = (error: Error) => {
+    if (error instanceof ApiError && error.code === 'not_authenticated') {
+      queryClient.setQueryData(ME_KEY, null);
+    }
+  };
+  const queryClient: QueryClient = new QueryClient({
+    queryCache: new QueryCache({ onError }),
+    mutationCache: new MutationCache({ onError }),
+    defaultOptions: {
+      queries: {
+        retry: (count, error) =>
+          count < 2 && !(error instanceof ApiError && error.status && error.status < 500),
+      },
+    },
+  });
+  return queryClient;
+}

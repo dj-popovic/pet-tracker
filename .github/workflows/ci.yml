@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:18-3.6
+        env: { POSTGRES_USER: test, POSTGRES_PASSWORD: test, POSTGRES_DB: test }
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U test"
+          --health-interval 3s --health-timeout 3s --health-retries 40
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      # Includes the migrations and a check that they match the models.
+      - run: uv run pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - name: The API client matches the backend
+        run: pnpm api:generate && git diff --exit-code packages/api-client
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: The mobile app bundles for both systems
+        working-directory: mobile
+        run: pnpm exec expo export --platform android --platform ios --output-dir "$RUNNER_TEMP/export"
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
+        with: { node-version: 22, cache: pnpm }
+      - run: python3 tools/init_env.py
+      - run: docker compose up -d --build --wait
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter panel exec playwright install --with-deps chromium
+      - name: Panel tests
+        run: |
+          SEED_ACCOUNTS=$(docker compose exec -T api python -m app.seed --json)
+          export SEED_ACCOUNTS
+          pnpm --filter panel e2e
+      - run: curl --fail --silent --show-error http://localhost:8080/health
+      - if: failure()
+        run: docker compose logs

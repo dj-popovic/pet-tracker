@@ -1,0 +1,32 @@
+from datetime import timedelta
+from functools import lru_cache
+from typing import Literal, Self
+
+from pydantic import Field, model_validator
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    environment: Literal["development", "test", "production"] = "development"
+    database_url: str
+    secret_key: str = Field(min_length=32)
+    # Only the logging adapter exists so far; a real one is chosen before going live.
+    email_provider: Literal["log"] = "log"
+    log_level: str = "INFO"
+
+    access_token_ttl: timedelta = timedelta(minutes=15)
+    refresh_token_ttl: timedelta = timedelta(days=60)
+    panel_session_ttl: timedelta = timedelta(days=7)
+    panel_session_idle_ttl: timedelta = timedelta(hours=12)
+    password_reset_ttl: timedelta = timedelta(minutes=30)
+
+    @model_validator(mode="after")
+    def _safe_in_production(self) -> Self:
+        if self.environment == "production" and self.email_provider == "log":
+            raise ValueError("a real email provider is required: reset codes would go to the log")
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]

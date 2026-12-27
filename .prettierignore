@@ -1,0 +1,9 @@
+.claude
+docs/SPECIFIKACIJA.md
+pnpm-lock.yaml
+packages/api-client/openapi.json
+packages/api-client/src/generated
+packages/design-tokens/tokens.css
+backend
+dist
+.expo

@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@pet-tracker/design-tokens/tokens.css';
+
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-text font-sans antialiased;
+  }
+  :focus-visible {
+    @apply outline-primary outline-2 outline-offset-2;
+  }
+  button {
+    cursor: pointer;
+  }
+}

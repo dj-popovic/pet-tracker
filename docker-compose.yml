@@ -1,0 +1,75 @@
+name: pet-tracker
+
+x-backend: &backend
+  build: ./backend
+  image: pet-tracker-backend
+  environment: &backend-env
+    ENVIRONMENT: ${ENVIRONMENT:-development}
+    DATABASE_URL: postgresql+psycopg://pet_tracker:${POSTGRES_PASSWORD:?run python3 tools/init_env.py}@db:5432/pet_tracker
+    SECRET_KEY: ${SECRET_KEY:?run python3 tools/init_env.py}
+
+services:
+  db:
+    image: postgis/postgis:18-3.6
+    environment:
+      POSTGRES_DB: pet_tracker
+      POSTGRES_USER: pet_tracker
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run python3 tools/init_env.py}
+    volumes:
+      # PostgreSQL 18 keeps its data one level above the old .../data path.
+      - db:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: during the first start the server listens only on a socket.
+      test: pg_isready -h 127.0.0.1 -U pet_tracker -d pet_tracker
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    restart: unless-stopped
+
+  migrate:
+    <<: *backend
+    command: alembic upgrade head
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      # Only that it answers. /health also covers the worker, which must not restart the API.
+      test: python -c "import socket; socket.create_connection(('127.0.0.1', 8000), 2)"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  worker:
+    <<: *backend
+    command: python -m app.worker
+    init: true
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  panel:
+    build:
+      context: .
+      dockerfile: panel/Dockerfile
+    image: pet-tracker-panel
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      # Open to the local network, so that a phone on the same Wi-Fi can reach it.
+      - '${HTTP_PORT:-8080}:8080'
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      api: { condition: service_healthy }
+      panel: { condition: service_started }
+    restart: unless-stopped
+
+volumes:
+  db:

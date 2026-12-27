@@ -1,0 +1,91 @@
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { ApiError } from '@pet-tracker/api-client';
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { AppState } from 'react-native';
+import { configureApi } from '@/api';
+import { session, useSession, useSyncUser } from '@/session';
+import { useColors } from '@/ui/theme';
+
+export { ErrorBoundary } from 'expo-router';
+
+void SplashScreen.preventAutoHideAsync();
+configureApi();
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (count, error) =>
+        count < 2 && !(error instanceof ApiError && error.status && error.status < 500),
+    },
+  },
+});
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+  });
+
+  useEffect(() => {
+    void session.restore();
+    // Refetch when the user comes back to the app.
+    const subscription = AppState.addEventListener('change', (state) =>
+      focusManager.setFocused(state === 'active'),
+    );
+    return () => subscription.remove();
+  }, []);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <StatusBar style="auto" />
+      {/* If a font fails to load, the system font is good enough. */}
+      {(fontsLoaded || fontError) && <Screens />}
+    </QueryClientProvider>
+  );
+}
+
+function Screens() {
+  const state = useSession();
+  const colors = useColors();
+  const loading = state.status === 'loading';
+  const role = state.status === 'signedIn' ? state.user.role : null;
+  useSyncUser(role !== null);
+
+  useEffect(() => {
+    if (!loading) SplashScreen.hide();
+  }, [loading]);
+
+  if (loading) return null;
+  const start = role === null ? 'auth/login' : role === 'OWNER' ? '(owner)' : '(operator)';
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
+      {/* Never shown: "/" always leads to the first screen of the current user. */}
+      <Stack.Protected guard={false} redirectTo={start}>
+        <Stack.Screen name="index" />
+      </Stack.Protected>
+      <Stack.Protected guard={role === null} redirectTo={start}>
+        <Stack.Screen name="auth/login" />
+        <Stack.Screen name="auth/reset-password" />
+      </Stack.Protected>
+      <Stack.Protected guard={role === 'OWNER'} redirectTo={start}>
+        <Stack.Screen name="(owner)" />
+      </Stack.Protected>
+      <Stack.Protected guard={role === 'OPERATOR' || role === 'ADMIN'} redirectTo={start}>
+        <Stack.Screen name="(operator)" />
+      </Stack.Protected>
+    </Stack>
+  );
+}

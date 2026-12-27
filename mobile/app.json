@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Pet Tracker",
+    "slug": "pet-tracker",
+    "version": "0.1.0",
+    "orientation": "default",
+    "scheme": "pettracker",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["ios", "android"],
+    "ios": {
+      "bundleIdentifier": "rs.pettracker.app",
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": { "package": "rs.pettracker.app" },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-status-bar",
+      ["expo-secure-store", { "configureAndroidBackup": true, "faceIDPermission": false }],
+      [
+        "expo-splash-screen",
+        { "backgroundColor": "#F5F7FA", "dark": { "backgroundColor": "#0B1220" } }
+      ]
+    ],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
+  }
+}

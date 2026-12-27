@@ -1,0 +1,17 @@
+# maestro test -e EMAIL=... -e PASSWORD=... mobile/.maestro/login.yaml
+appId: rs.pettracker.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- tapOn: 'Email'
+- inputText: ${EMAIL}
+- tapOn: 'Lozinka'
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: 'login'
+- tapOn: 'Profil'
+- assertVisible: ${EMAIL}
+- tapOn: 'Odjavi se'
+- assertVisible: 'Prijavi se'
