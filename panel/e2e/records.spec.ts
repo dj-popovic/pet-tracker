@@ -79,6 +79,9 @@ test('from a new owner in the panel to their pet in the mobile app', async ({ pa
   await phone.goto(MOBILE_URL);
   await phone.getByText('Imam pozivnicu').click();
   const visible = (label: string) => phone.getByLabel(label).filter({ visible: true });
+  // While the screens change, the email field of the login page can still be found.
+  await expect(visible('Kod iz pozivnice')).toBeVisible();
+  await expect(visible('Email')).toHaveCount(1);
   await visible('Email').fill(email);
   await visible('Kod iz pozivnice').fill(emailedCode(email));
   await visible('Nova lozinka').fill('Duga-lozinka-1');
