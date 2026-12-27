@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
-from app.api import auth, health, users
+from app.api import auth, health, invitations, owners, pets, tasks, users, vets
 from app.config import get_settings
 from app.errors import ErrorResponse, install_error_handlers
 from app.logs import configure_logging
@@ -28,4 +28,5 @@ app = FastAPI(
 install_error_handlers(app)
 app.include_router(health.router)
 app.include_router(auth.router)
-app.include_router(users.router)
+for module in (users, invitations, owners, pets, vets, tasks):
+    app.include_router(module.router)

@@ -1,5 +1,7 @@
 import os
+import tempfile
 from collections.abc import AsyncIterator, Awaitable, Callable
+from dataclasses import dataclass
 
 import psycopg
 import pytest
@@ -16,6 +18,7 @@ TEST_URL = ADMIN_URL.set(database=TEST_DB_NAME)
 os.environ["DATABASE_URL"] = TEST_URL.render_as_string(hide_password=False)
 os.environ["SECRET_KEY"] = "test-secret-key-that-is-long-enough-0123456789"
 os.environ["ENVIRONMENT"] = "test"
+os.environ["MEDIA_DIR"] = tempfile.mkdtemp(prefix="pet-tracker-media-")
 
 import httpx
 from alembic.config import Config
@@ -25,11 +28,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from alembic import command
 from app.db import SessionLocal, engine
 from app.main import app
-from app.models import Base, Role, User
+from app.models import Base, Owner, Pet, Role, Species, User
 from app.notifications.email import EmailMessage, get_email_provider
+from app.services.auth import issue_mobile_tokens
 from app.services.passwords import hash_password
 
 PASSWORD = "Ispravna-lozinka-1"
+PASSWORD_HASH = hash_password(PASSWORD)
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -89,7 +94,7 @@ def make_user(db: AsyncSession) -> MakeUser:
             "first_name": "Ana",
             "last_name": "Anić",
             "phone": "+381601234567",
-            "password_hash": hash_password(PASSWORD),
+            "password_hash": PASSWORD_HASH,
         }
         user = User(**(values | extra))
         db.add(user)
@@ -109,3 +114,58 @@ async def bearer(client: httpx.AsyncClient, email: str) -> dict[str, str]:
     response = await login(client, email)
     assert response.status_code == 200, response.text
     return {"Authorization": f"Bearer {response.json()['tokens']['access_token']}"}
+
+
+@dataclass
+class People:
+    """Two owners with a dog each, and the staff, all logged in."""
+
+    ana: Owner
+    rex: Pet
+    nikola: Owner
+    bela: Pet
+    as_ana: dict[str, str]
+    as_nikola: dict[str, str]
+    as_operator: dict[str, str]
+    as_admin: dict[str, str]
+
+
+@pytest.fixture
+async def people(db: AsyncSession, make_user: MakeUser) -> People:
+    owners, pets = [], []
+    for name, last_name, pet_name in (("ana", "Šarić", "Reks"), ("nikola", "Jović", "Bela")):
+        user = await make_user(Role.OWNER, email=f"{name}@example.com", last_name=last_name)
+        owner = Owner(user=user, address="Dunavska 1", city="Novi Sad", notes="Interna beleška")
+        pet = Pet(
+            owner=owner,
+            name=pet_name,
+            species=Species.DOG,
+            weight_kg=20,
+            color="crna",
+            is_microchipped=False,
+            residence_address="Dunavska 1, Novi Sad",
+        )
+        db.add_all([owner, pet])
+        owners.append(owner)
+        pets.append(pet)
+    await db.commit()
+    operator = await make_user(Role.OPERATOR)
+    admin = await make_user(Role.ADMIN)
+
+    async def _login(user: User) -> dict[str, str]:
+        # Without the password check, which is slow on purpose.
+        tokens = await issue_mobile_tokens(db, user.id)
+        return {"Authorization": f"Bearer {tokens.access_token}"}
+
+    result = People(
+        ana=owners[0],
+        rex=pets[0],
+        nikola=owners[1],
+        bela=pets[1],
+        as_ana=await _login(owners[0].user),
+        as_nikola=await _login(owners[1].user),
+        as_operator=await _login(operator),
+        as_admin=await _login(admin),
+    )
+    await db.commit()
+    return result

@@ -1,13 +1,22 @@
+import enum
 import uuid
+from datetime import datetime
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import Field
 
 from app.models import Role
+from app.schemas.common import Email, In, Out, Phone, ShortText, patch_of
 
 
-class UserOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+class InvitationStatus(enum.StrEnum):
+    NOT_INVITED = "NOT_INVITED"
+    INVITED = "INVITED"
+    EXPIRED = "EXPIRED"
+    ACCEPTED = "ACCEPTED"
 
+
+class UserOut(Out):
     id: uuid.UUID
     email: str
     first_name: str
@@ -17,6 +26,36 @@ class UserOut(BaseModel):
     is_active: bool
 
 
-class UserPage(BaseModel):
-    items: list[UserOut]
-    total: int
+class UserDetailsOut(UserOut):
+    invitation_status: InvitationStatus
+    last_login_at: datetime | None
+
+
+class StaffIn(In):
+    email: Email
+    first_name: ShortText
+    last_name: ShortText
+    phone: Phone
+    role: Literal[Role.ADMIN, Role.OPERATOR]
+
+
+class StaffFields(StaffIn):
+    is_active: bool
+
+
+UserPatch = patch_of(StaffFields, "UserPatch")
+
+
+class InvitationIn(In):
+    user_id: uuid.UUID
+
+
+class InvitationOut(Out):
+    expires_at: datetime
+
+
+class AcceptInvitationIn(In):
+    email: Email
+    code: Annotated[str, Field(min_length=8, max_length=20)]
+    password: Annotated[str, Field(min_length=10, max_length=128)]
+    accept_terms: Literal[True]

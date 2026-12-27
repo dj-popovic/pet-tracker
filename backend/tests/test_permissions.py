@@ -22,6 +22,7 @@ EXPECTED = {
     P.PERIMETER_EDIT: (ALL, ALL, NONE),
     P.PERIMETER_PAUSE: (ALL, ALL, OWN),
     P.PET_EDIT: (ALL, ALL, OWN),
+    P.RECORDS_MANAGE: (ALL, ALL, NONE),
     P.LOST_REPORT: (ALL, ALL, OWN),
     P.ALARM_HANDLE: (ALL, ALL, OWN),
     P.EQUIPMENT_VIEW: (ALL, ALL, OWN),
@@ -40,6 +41,9 @@ PUBLIC_ROUTES = {
     "/api/auth/refresh",
     "/api/auth/forgot-password",
     "/api/auth/reset-password",
+    "/api/invitations/accept",
+    # Needs a signed link, see test_photos.py.
+    "/api/photos/{photo_id}",
 }
 
 

@@ -1,4 +1,11 @@
-import { CircleAlert, CircleCheck, Eye, EyeOff, type LucideIcon } from 'lucide-react-native';
+import {
+  CircleAlert,
+  CircleCheck,
+  Eye,
+  EyeOff,
+  TriangleAlert,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator,
@@ -15,7 +22,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { font, space, useColors } from './theme';
 
-type TxtProps = TextProps & { variant?: 'title' | 'body' | 'label' | 'note' };
+type TxtProps = TextProps & { variant?: 'title' | 'heading' | 'body' | 'label' | 'note' };
 
 /** All text goes through here, so the font and colors stay the same everywhere. */
 export function Txt({ variant = 'body', style, ...props }: TxtProps) {
@@ -57,34 +64,51 @@ type FieldProps = TextInputProps & {
   ref?: Ref<ComponentRef<typeof TextInput>>;
   label: string;
   hint?: string;
+  error?: string;
+  /** Advice that does not stop saving. */
+  warning?: string;
+  required?: boolean;
   password?: boolean;
 };
 
-export function Field({ label, hint, password = false, ...input }: FieldProps) {
+export function Field({
+  label,
+  hint,
+  error,
+  warning,
+  required,
+  password = false,
+  onBlur,
+  ...input
+}: FieldProps) {
   const colors = useColors();
   const [visible, setVisible] = useState(false);
   const [focused, setFocused] = useState(false);
   const Icon = visible ? EyeOff : Eye;
   return (
     <View style={styles.field}>
-      <Txt variant="label">{label}</Txt>
+      <FieldLabel label={label} required={required} />
       <View
         style={[
           styles.inputBox,
           { backgroundColor: colors.surface, borderColor: colors.controlBorder },
+          error !== undefined && { borderColor: colors.danger },
           focused && { borderColor: colors.primary },
         ]}
       >
         <TextInput
           accessibilityLabel={label}
-          accessibilityHint={hint}
-          style={[styles.input, { color: colors.text }]}
+          accessibilityHint={error ?? warning ?? hint}
+          style={[styles.input, input.multiline && styles.multiline, { color: colors.text }]}
           placeholderTextColor={colors.textMuted}
           secureTextEntry={password && !visible}
           autoCapitalize="none"
           autoCorrect={false}
           onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
+          onBlur={(event) => {
+            setFocused(false);
+            onBlur?.(event);
+          }}
           {...input}
         />
         {password && (
@@ -98,8 +122,37 @@ export function Field({ label, hint, password = false, ...input }: FieldProps) {
           </Pressable>
         )}
       </View>
-      {hint && <Txt variant="note">{hint}</Txt>}
+      <FieldNote hint={hint} error={error} warning={warning} />
     </View>
+  );
+}
+
+export function FieldLabel({ label, required = false }: { label: string; required?: boolean }) {
+  return (
+    <Txt variant="label">
+      {label}
+      {required && ' *'}
+    </Txt>
+  );
+}
+
+export function FieldNote({
+  hint,
+  error,
+  warning,
+}: {
+  hint?: string;
+  error?: string;
+  warning?: string;
+}) {
+  const colors = useColors();
+  const text = error ?? warning ?? hint;
+  if (!text) return null;
+  const color = error ? colors.danger : warning ? colors.statusChecking : colors.textMuted;
+  return (
+    <Txt variant="note" style={{ color }}>
+      {text}
+    </Txt>
   );
 }
 
@@ -107,14 +160,27 @@ type ButtonProps = {
   label: string;
   onPress: () => void;
   busy?: boolean;
-  kind?: 'primary' | 'link';
+  kind?: 'primary' | 'secondary' | 'danger' | 'link';
+  icon?: LucideIcon;
   testID?: string;
 };
 
-export function Button({ label, onPress, busy = false, kind = 'primary', testID }: ButtonProps) {
+export function Button({
+  label,
+  onPress,
+  busy = false,
+  kind = 'primary',
+  icon: Icon,
+  testID,
+}: ButtonProps) {
   const colors = useColors();
-  const primary = kind === 'primary';
-  const color = primary ? colors.onPrimary : colors.primary;
+  const color = {
+    primary: colors.onPrimary,
+    secondary: colors.text,
+    danger: colors.danger,
+    link: colors.primary,
+  }[kind];
+  const borderColor = kind === 'danger' ? colors.danger : colors.controlBorder;
   return (
     <Pressable
       testID={testID}
@@ -124,11 +190,16 @@ export function Button({ label, onPress, busy = false, kind = 'primary', testID 
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        primary && { backgroundColor: colors.primary },
+        kind === 'primary' && { backgroundColor: colors.primary },
+        (kind === 'secondary' || kind === 'danger') && {
+          backgroundColor: colors.surface,
+          borderWidth: 1.5,
+          borderColor,
+        },
         (pressed || busy) && styles.pressed,
       ]}
     >
-      {busy && <ActivityIndicator color={color} />}
+      {busy ? <ActivityIndicator color={color} /> : Icon && <Icon size={22} color={color} />}
       <Txt variant="label" style={{ color }}>
         {label}
       </Txt>
@@ -136,16 +207,25 @@ export function Button({ label, onPress, busy = false, kind = 'primary', testID 
   );
 }
 
-export function Notice({ kind, children }: { kind: 'error' | 'success'; children: string }) {
+export function Notice({
+  kind,
+  children,
+}: {
+  kind: 'error' | 'success' | 'warning';
+  children: string;
+}) {
   const colors = useColors();
-  const Icon = kind === 'error' ? CircleAlert : CircleCheck;
-  const color = kind === 'error' ? colors.danger : colors.statusInside;
+  const { Icon, color } = {
+    error: { Icon: CircleAlert, color: colors.danger },
+    success: { Icon: CircleCheck, color: colors.statusInside },
+    warning: { Icon: TriangleAlert, color: colors.statusChecking },
+  }[kind];
   const backgroundColor = kind === 'error' ? colors.dangerSurface : colors.surface;
   return (
     <View
       accessible
-      accessibilityRole="alert"
-      accessibilityLiveRegion="assertive"
+      accessibilityRole={kind === 'warning' ? undefined : 'alert'}
+      accessibilityLiveRegion={kind === 'warning' ? 'none' : 'assertive'}
       style={[styles.notice, { backgroundColor, borderColor: color }]}
     >
       <Icon size={24} color={color} />
@@ -181,6 +261,7 @@ export function EmptyScreen({
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   title: { fontFamily: font.semibold, fontSize: 26, lineHeight: 34 },
+  heading: { fontFamily: font.semibold, fontSize: 19, lineHeight: 27 },
   body: { fontFamily: font.regular, fontSize: 17, lineHeight: 25 },
   label: { fontFamily: font.medium, fontSize: 17, lineHeight: 25 },
   note: { fontFamily: font.regular, fontSize: 15, lineHeight: 21 },
@@ -198,6 +279,7 @@ const styles = StyleSheet.create({
     fontFamily: font.regular,
     fontSize: 17,
   },
+  multiline: { minHeight: 96, paddingVertical: space.sm + 4, textAlignVertical: 'top' },
   eye: { width: 52, alignItems: 'center', justifyContent: 'center' },
   button: {
     minHeight: 52,

@@ -7,6 +7,7 @@ x-backend: &backend
     ENVIRONMENT: ${ENVIRONMENT:-development}
     DATABASE_URL: postgresql+psycopg://pet_tracker:${POSTGRES_PASSWORD:?run python3 tools/init_env.py}@db:5432/pet_tracker
     SECRET_KEY: ${SECRET_KEY:?run python3 tools/init_env.py}
+    MEDIA_DIR: /data/media
 
 services:
   db:
@@ -34,6 +35,8 @@ services:
 
   api:
     <<: *backend
+    volumes:
+      - media:/data/media
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:
@@ -63,7 +66,7 @@ services:
     image: caddy:2
     ports:
       # Open to the local network, so that a phone on the same Wi-Fi can reach it.
-      - '${HTTP_PORT:-8080}:8080'
+      - '${HTTP_PORT:-8090}:8080'
     volumes:
       - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
     depends_on:
@@ -71,5 +74,21 @@ services:
       panel: { condition: service_started }
     restart: unless-stopped
 
+  # The mobile app's screens in a browser, only for trying them out. Started with
+  # `docker compose --profile demo up`. Never run this in production: a browser has no
+  # Keychain / Keystore for the login.
+  demo:
+    profiles: [demo]
+    build:
+      context: .
+      dockerfile: infra/demo/Dockerfile
+    image: pet-tracker-demo
+    ports:
+      - '127.0.0.1:${DEMO_PORT:-8091}:8080'
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
 volumes:
   db:
+  media:

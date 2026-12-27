@@ -63,6 +63,11 @@ function Screens() {
     if (!loading) SplashScreen.hide();
   }, [loading]);
 
+  useEffect(() => {
+    // Nothing of this user may stay for the next one, however the login ended.
+    if (state.status === 'signedOut') queryClient.clear();
+  }, [state.status]);
+
   if (loading) return null;
   const start = role === null ? 'auth/login' : role === 'OWNER' ? '(owner)' : '(operator)';
   return (
@@ -79,6 +84,7 @@ function Screens() {
       <Stack.Protected guard={role === null} redirectTo={start}>
         <Stack.Screen name="auth/login" />
         <Stack.Screen name="auth/reset-password" />
+        <Stack.Screen name="auth/invitation" />
       </Stack.Protected>
       <Stack.Protected guard={role === 'OWNER'} redirectTo={start}>
         <Stack.Screen name="(owner)" />

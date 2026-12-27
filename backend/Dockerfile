@@ -7,7 +7,8 @@ RUN uv sync --locked --no-dev
 COPY alembic.ini ./
 COPY alembic ./alembic
 COPY app ./app
-RUN useradd --system app
+# A new `media` volume takes over the owner of this folder.
+RUN useradd --system app && install -d -o app /data/media
 USER app
 EXPOSE 8000
 # Only Caddy reaches this port, so its X-Forwarded-For can be trusted.

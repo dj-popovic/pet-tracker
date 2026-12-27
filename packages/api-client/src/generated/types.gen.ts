@@ -5,9 +5,154 @@ export type ClientOptions = {
 };
 
 /**
+ * AcceptInvitationIn
+ */
+export type AcceptInvitationIn = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Password
+     */
+    password: string;
+    /**
+     * Accept Terms
+     */
+    accept_terms: true;
+};
+
+/**
+ * AddressChange
+ */
+export type AddressChange = {
+    /**
+     * Source
+     */
+    source: 'PET' | 'OWNER';
+    /**
+     * Old
+     */
+    old: string;
+    /**
+     * New
+     */
+    new: string;
+};
+
+/**
+ * Body_upload_photo
+ */
+export type BodyUploadPhoto = {
+    /**
+     * File
+     */
+    file: Blob | File;
+    kind?: PhotoKind | null;
+};
+
+/**
  * ClientKind
  */
 export type ClientKind = 'MOBILE' | 'PANEL';
+
+/**
+ * ClinicIn
+ */
+export type ClinicIn = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Address
+     */
+    address?: string | null;
+    /**
+     * City
+     */
+    city?: string | null;
+    /**
+     * Phone
+     */
+    phone?: string | null;
+    /**
+     * Emergency Phone
+     */
+    emergency_phone?: string | null;
+    /**
+     * Email
+     */
+    email?: string | null;
+};
+
+/**
+ * ClinicOut
+ */
+export type ClinicOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Address
+     */
+    address: string | null;
+    /**
+     * City
+     */
+    city: string | null;
+    /**
+     * Phone
+     */
+    phone: string | null;
+    /**
+     * Emergency Phone
+     */
+    emergency_phone: string | null;
+    /**
+     * Email
+     */
+    email: string | null;
+};
+
+/**
+ * ClinicPatch
+ */
+export type ClinicPatch = {
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Address
+     */
+    address?: string | null;
+    /**
+     * City
+     */
+    city?: string | null;
+    /**
+     * Phone
+     */
+    phone?: string | null;
+    /**
+     * Emergency Phone
+     */
+    emergency_phone?: string | null;
+    /**
+     * Email
+     */
+    email?: string | null;
+};
 
 /**
  * ErrorResponse
@@ -56,6 +201,31 @@ export type HealthOut = {
 };
 
 /**
+ * InvitationIn
+ */
+export type InvitationIn = {
+    /**
+     * User Id
+     */
+    user_id: string;
+};
+
+/**
+ * InvitationOut
+ */
+export type InvitationOut = {
+    /**
+     * Expires At
+     */
+    expires_at: string;
+};
+
+/**
+ * InvitationStatus
+ */
+export type InvitationStatus = 'NOT_INVITED' | 'INVITED' | 'EXPIRED' | 'ACCEPTED';
+
+/**
  * LoginIn
  */
 export type LoginIn = {
@@ -89,6 +259,683 @@ export type LogoutIn = {
 };
 
 /**
+ * OwnerIn
+ */
+export type OwnerIn = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * First Name
+     */
+    first_name: string;
+    /**
+     * Last Name
+     */
+    last_name: string;
+    /**
+     * Phone
+     */
+    phone: string;
+    /**
+     * Address
+     */
+    address: string;
+    /**
+     * City
+     */
+    city: string;
+    /**
+     * Postal Code
+     */
+    postal_code?: string | null;
+    /**
+     * Backup Contact Name
+     */
+    backup_contact_name?: string | null;
+    /**
+     * Backup Contact Phone
+     */
+    backup_contact_phone?: string | null;
+    /**
+     * Notes
+     */
+    notes?: string | null;
+};
+
+/**
+ * OwnerOut
+ */
+export type OwnerOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * User Id
+     */
+    user_id: string;
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * First Name
+     */
+    first_name: string;
+    /**
+     * Last Name
+     */
+    last_name: string;
+    /**
+     * Phone
+     */
+    phone: string;
+    /**
+     * Address
+     */
+    address: string;
+    /**
+     * City
+     */
+    city: string;
+    /**
+     * Postal Code
+     */
+    postal_code: string | null;
+    /**
+     * Backup Contact Name
+     */
+    backup_contact_name: string | null;
+    /**
+     * Backup Contact Phone
+     */
+    backup_contact_phone: string | null;
+    /**
+     * Phone Verified At
+     */
+    phone_verified_at: string | null;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    invitation_status: InvitationStatus;
+    /**
+     * Notes
+     */
+    notes: string | null;
+};
+
+/**
+ * OwnerPatch
+ */
+export type OwnerPatch = {
+    /**
+     * Email
+     */
+    email?: string | null;
+    /**
+     * First Name
+     */
+    first_name?: string | null;
+    /**
+     * Last Name
+     */
+    last_name?: string | null;
+    /**
+     * Phone
+     */
+    phone?: string | null;
+    /**
+     * Address
+     */
+    address?: string | null;
+    /**
+     * City
+     */
+    city?: string | null;
+    /**
+     * Postal Code
+     */
+    postal_code?: string | null;
+    /**
+     * Backup Contact Name
+     */
+    backup_contact_name?: string | null;
+    /**
+     * Backup Contact Phone
+     */
+    backup_contact_phone?: string | null;
+    /**
+     * Notes
+     */
+    notes?: string | null;
+};
+
+/**
+ * Page[ClinicOut]
+ */
+export type PageClinicOut = {
+    /**
+     * Items
+     */
+    items: Array<ClinicOut>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * Page[OwnerOut]
+ */
+export type PageOwnerOut = {
+    /**
+     * Items
+     */
+    items: Array<OwnerOut>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * Page[PetListItem]
+ */
+export type PagePetListItem = {
+    /**
+     * Items
+     */
+    items: Array<PetListItem>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * Page[TaskOut]
+ */
+export type PageTaskOut = {
+    /**
+     * Items
+     */
+    items: Array<TaskOut>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * Page[UserDetailsOut]
+ */
+export type PageUserDetailsOut = {
+    /**
+     * Items
+     */
+    items: Array<UserDetailsOut>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * Page[VetServiceOut]
+ */
+export type PageVetServiceOut = {
+    /**
+     * Items
+     */
+    items: Array<VetServiceOut>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * PetCreate
+ */
+export type PetCreate = {
+    /**
+     * Name
+     */
+    name: string;
+    species: Species;
+    /**
+     * Breed
+     */
+    breed?: string | null;
+    sex?: Sex | null;
+    /**
+     * Birth Date
+     */
+    birth_date?: string | null;
+    /**
+     * Approximate Age Months
+     */
+    approximate_age_months?: number | null;
+    /**
+     * Is Neutered
+     */
+    is_neutered?: boolean | null;
+    /**
+     * Weight Kg
+     */
+    weight_kg: number;
+    /**
+     * Neck Cm
+     */
+    neck_cm?: number | null;
+    /**
+     * Color
+     */
+    color: string;
+    /**
+     * Distinctive Marks
+     */
+    distinctive_marks?: string | null;
+    /**
+     * Is Microchipped
+     */
+    is_microchipped: boolean;
+    /**
+     * Microchip Number
+     */
+    microchip_number?: string | null;
+    /**
+     * Microchipped At
+     */
+    microchipped_at?: string | null;
+    /**
+     * Passport Number
+     */
+    passport_number?: string | null;
+    /**
+     * Residence Address
+     */
+    residence_address: string;
+    residence_type?: ResidenceType | null;
+    /**
+     * Allergies
+     */
+    allergies?: string | null;
+    /**
+     * Chronic Conditions
+     */
+    chronic_conditions?: string | null;
+    /**
+     * Medications
+     */
+    medications?: string | null;
+    /**
+     * Rabies Vaccinated At
+     */
+    rabies_vaccinated_at?: string | null;
+    /**
+     * Rabies Valid Until
+     */
+    rabies_valid_until?: string | null;
+    /**
+     * Temperament
+     */
+    temperament?: string | null;
+    /**
+     * Is Aggressive
+     */
+    is_aggressive?: boolean | null;
+    /**
+     * Approaches Strangers
+     */
+    approaches_strangers?: boolean | null;
+    /**
+     * Recall Notes
+     */
+    recall_notes?: string | null;
+    /**
+     * Vet Clinic Id
+     */
+    vet_clinic_id?: string | null;
+    /**
+     * Notes
+     */
+    notes?: string | null;
+    /**
+     * Owner Id
+     */
+    owner_id: string;
+};
+
+/**
+ * PetListItem
+ */
+export type PetListItem = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    species: Species;
+    /**
+     * Breed
+     */
+    breed: string | null;
+    status: PetStatus;
+    /**
+     * Microchip Number
+     */
+    microchip_number: string | null;
+    owner: PetOwnerOut;
+    photo: PhotoOut | null;
+};
+
+/**
+ * PetOut
+ */
+export type PetOut = {
+    /**
+     * Id
+     */
+    id: string;
+    owner: PetOwnerOut;
+    /**
+     * Name
+     */
+    name: string;
+    species: Species;
+    /**
+     * Breed
+     */
+    breed: string | null;
+    sex: Sex | null;
+    /**
+     * Birth Date
+     */
+    birth_date: string | null;
+    /**
+     * Birth Date Is Approximate
+     */
+    birth_date_is_approximate: boolean;
+    /**
+     * Is Neutered
+     */
+    is_neutered: boolean | null;
+    /**
+     * Weight Kg
+     */
+    weight_kg: number;
+    /**
+     * Neck Cm
+     */
+    neck_cm: number | null;
+    /**
+     * Color
+     */
+    color: string;
+    /**
+     * Distinctive Marks
+     */
+    distinctive_marks: string | null;
+    /**
+     * Is Microchipped
+     */
+    is_microchipped: boolean;
+    /**
+     * Microchip Number
+     */
+    microchip_number: string | null;
+    /**
+     * Microchipped At
+     */
+    microchipped_at: string | null;
+    /**
+     * Passport Number
+     */
+    passport_number: string | null;
+    /**
+     * Residence Address
+     */
+    residence_address: string;
+    residence_type: ResidenceType | null;
+    /**
+     * Allergies
+     */
+    allergies: string | null;
+    /**
+     * Chronic Conditions
+     */
+    chronic_conditions: string | null;
+    /**
+     * Medications
+     */
+    medications: string | null;
+    /**
+     * Rabies Vaccinated At
+     */
+    rabies_vaccinated_at: string | null;
+    /**
+     * Rabies Valid Until
+     */
+    rabies_valid_until: string | null;
+    /**
+     * Temperament
+     */
+    temperament: string | null;
+    /**
+     * Is Aggressive
+     */
+    is_aggressive: boolean | null;
+    /**
+     * Approaches Strangers
+     */
+    approaches_strangers: boolean | null;
+    /**
+     * Recall Notes
+     */
+    recall_notes: string | null;
+    vet_clinic: ClinicOut | null;
+    status: PetStatus;
+    /**
+     * Notes
+     */
+    notes: string | null;
+    /**
+     * Photos
+     */
+    photos: Array<PhotoOut>;
+};
+
+/**
+ * PetOwnerOut
+ */
+export type PetOwnerOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * First Name
+     */
+    first_name: string;
+    /**
+     * Last Name
+     */
+    last_name: string;
+    /**
+     * Phone
+     */
+    phone: string;
+    /**
+     * Email
+     */
+    email: string;
+};
+
+/**
+ * PetPatch
+ */
+export type PetPatch = {
+    /**
+     * Name
+     */
+    name?: string | null;
+    species?: Species | null;
+    /**
+     * Breed
+     */
+    breed?: string | null;
+    sex?: Sex | null;
+    /**
+     * Birth Date
+     */
+    birth_date?: string | null;
+    /**
+     * Approximate Age Months
+     */
+    approximate_age_months?: number | null;
+    /**
+     * Is Neutered
+     */
+    is_neutered?: boolean | null;
+    /**
+     * Weight Kg
+     */
+    weight_kg?: number | null;
+    /**
+     * Neck Cm
+     */
+    neck_cm?: number | null;
+    /**
+     * Color
+     */
+    color?: string | null;
+    /**
+     * Distinctive Marks
+     */
+    distinctive_marks?: string | null;
+    /**
+     * Is Microchipped
+     */
+    is_microchipped?: boolean | null;
+    /**
+     * Microchip Number
+     */
+    microchip_number?: string | null;
+    /**
+     * Microchipped At
+     */
+    microchipped_at?: string | null;
+    /**
+     * Passport Number
+     */
+    passport_number?: string | null;
+    /**
+     * Residence Address
+     */
+    residence_address?: string | null;
+    residence_type?: ResidenceType | null;
+    /**
+     * Allergies
+     */
+    allergies?: string | null;
+    /**
+     * Chronic Conditions
+     */
+    chronic_conditions?: string | null;
+    /**
+     * Medications
+     */
+    medications?: string | null;
+    /**
+     * Rabies Vaccinated At
+     */
+    rabies_vaccinated_at?: string | null;
+    /**
+     * Rabies Valid Until
+     */
+    rabies_valid_until?: string | null;
+    /**
+     * Temperament
+     */
+    temperament?: string | null;
+    /**
+     * Is Aggressive
+     */
+    is_aggressive?: boolean | null;
+    /**
+     * Approaches Strangers
+     */
+    approaches_strangers?: boolean | null;
+    /**
+     * Recall Notes
+     */
+    recall_notes?: string | null;
+    /**
+     * Vet Clinic Id
+     */
+    vet_clinic_id?: string | null;
+    /**
+     * Notes
+     */
+    notes?: string | null;
+    /**
+     * Status
+     */
+    status?: 'ACTIVE' | 'INACTIVE' | 'LOST' | 'DECEASED' | null;
+};
+
+/**
+ * PetStatus
+ */
+export type PetStatus = 'ACTIVE' | 'INACTIVE' | 'LOST' | 'DECEASED';
+
+/**
+ * PhotoKind
+ */
+export type PhotoKind = 'FACE' | 'FULL_BODY' | 'MARKS';
+
+/**
+ * PhotoOut
+ */
+export type PhotoOut = {
+    /**
+     * Id
+     */
+    id: string;
+    kind: PhotoKind | null;
+    /**
+     * Is Primary
+     */
+    is_primary: boolean;
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Thumb Url
+     */
+    thumb_url: string;
+};
+
+/**
+ * PhotoPatch
+ */
+export type PhotoPatch = {
+    kind?: PhotoKind | null;
+    /**
+     * Is Primary
+     */
+    is_primary?: true | null;
+};
+
+/**
  * RefreshIn
  */
 export type RefreshIn = {
@@ -117,9 +964,91 @@ export type ResetPasswordIn = {
 };
 
 /**
+ * ResidenceType
+ */
+export type ResidenceType = 'APARTMENT' | 'HOUSE_YARD' | 'FARM' | 'OTHER';
+
+/**
  * Role
  */
 export type Role = 'ADMIN' | 'OPERATOR' | 'OWNER';
+
+/**
+ * Sex
+ */
+export type Sex = 'MALE' | 'FEMALE';
+
+/**
+ * Species
+ */
+export type Species = 'DOG' | 'CAT' | 'OTHER';
+
+/**
+ * StaffIn
+ */
+export type StaffIn = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * First Name
+     */
+    first_name: string;
+    /**
+     * Last Name
+     */
+    last_name: string;
+    /**
+     * Phone
+     */
+    phone: string;
+    /**
+     * Role
+     */
+    role: 'ADMIN' | 'OPERATOR';
+};
+
+/**
+ * TaskOut
+ */
+export type TaskOut = {
+    /**
+     * Id
+     */
+    id: string;
+    type: TaskType;
+    /**
+     * Pet Id
+     */
+    pet_id: string;
+    /**
+     * Pet Name
+     */
+    pet_name: string;
+    /**
+     * Owner Name
+     */
+    owner_name: string;
+    /**
+     * Changes
+     */
+    changes: Array<AddressChange>;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Completed At
+     */
+    completed_at: string | null;
+    completed_by: UserOut | null;
+};
+
+/**
+ * TaskType
+ */
+export type TaskType = 'CHECK_PERIMETER';
 
 /**
  * TokensOut
@@ -133,6 +1062,42 @@ export type TokensOut = {
      * Refresh Token
      */
     refresh_token: string;
+};
+
+/**
+ * UserDetailsOut
+ */
+export type UserDetailsOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * First Name
+     */
+    first_name: string;
+    /**
+     * Last Name
+     */
+    last_name: string;
+    /**
+     * Phone
+     */
+    phone: string | null;
+    role: Role;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    invitation_status: InvitationStatus;
+    /**
+     * Last Login At
+     */
+    last_login_at: string | null;
 };
 
 /**
@@ -167,18 +1132,109 @@ export type UserOut = {
 };
 
 /**
- * UserPage
+ * UserPatch
  */
-export type UserPage = {
+export type UserPatch = {
     /**
-     * Items
+     * Email
      */
-    items: Array<UserOut>;
+    email?: string | null;
     /**
-     * Total
+     * First Name
      */
-    total: number;
+    first_name?: string | null;
+    /**
+     * Last Name
+     */
+    last_name?: string | null;
+    /**
+     * Phone
+     */
+    phone?: string | null;
+    /**
+     * Role
+     */
+    role?: 'ADMIN' | 'OPERATOR' | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean | null;
 };
+
+/**
+ * VetServiceIn
+ */
+export type VetServiceIn = {
+    type: VetServiceType;
+    /**
+     * Vet Clinic Id
+     */
+    vet_clinic_id?: string | null;
+    /**
+     * Performed At
+     */
+    performed_at: string;
+    /**
+     * Next Due At
+     */
+    next_due_at?: string | null;
+    /**
+     * Description
+     */
+    description?: string | null;
+};
+
+/**
+ * VetServiceOut
+ */
+export type VetServiceOut = {
+    /**
+     * Id
+     */
+    id: string;
+    type: VetServiceType;
+    clinic: ClinicOut | null;
+    /**
+     * Performed At
+     */
+    performed_at: string;
+    /**
+     * Next Due At
+     */
+    next_due_at: string | null;
+    /**
+     * Description
+     */
+    description: string | null;
+};
+
+/**
+ * VetServicePatch
+ */
+export type VetServicePatch = {
+    type?: VetServiceType | null;
+    /**
+     * Vet Clinic Id
+     */
+    vet_clinic_id?: string | null;
+    /**
+     * Performed At
+     */
+    performed_at?: string | null;
+    /**
+     * Next Due At
+     */
+    next_due_at?: string | null;
+    /**
+     * Description
+     */
+    description?: string | null;
+};
+
+/**
+ * VetServiceType
+ */
+export type VetServiceType = 'VACCINATION' | 'CHECKUP' | 'DEWORMING' | 'FLEA_TICK' | 'SURGERY' | 'GROOMING' | 'OTHER';
 
 export type HealthData = {
     body?: never;
@@ -389,6 +1445,10 @@ export type ListUsersData = {
     path?: never;
     query?: {
         /**
+         * Q
+         */
+        q?: string | null;
+        /**
          * Limit
          */
         limit?: number;
@@ -417,7 +1477,1005 @@ export type ListUsersResponses = {
     /**
      * Successful Response
      */
-    200: UserPage;
+    200: PageUserDetailsOut;
 };
 
 export type ListUsersResponse = ListUsersResponses[keyof ListUsersResponses];
+
+export type CreateUserData = {
+    body: StaffIn;
+    path?: never;
+    query?: never;
+    url: '/api/users';
+};
+
+export type CreateUserErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type CreateUserError = CreateUserErrors[keyof CreateUserErrors];
+
+export type CreateUserResponses = {
+    /**
+     * Successful Response
+     */
+    201: UserDetailsOut;
+};
+
+export type CreateUserResponse = CreateUserResponses[keyof CreateUserResponses];
+
+export type GetUserData = {
+    body?: never;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/users/{user_id}';
+};
+
+export type GetUserErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type GetUserError = GetUserErrors[keyof GetUserErrors];
+
+export type GetUserResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserDetailsOut;
+};
+
+export type GetUserResponse = GetUserResponses[keyof GetUserResponses];
+
+export type UpdateUserData = {
+    body: UserPatch;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/users/{user_id}';
+};
+
+export type UpdateUserErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type UpdateUserError = UpdateUserErrors[keyof UpdateUserErrors];
+
+export type UpdateUserResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserDetailsOut;
+};
+
+export type UpdateUserResponse = UpdateUserResponses[keyof UpdateUserResponses];
+
+export type SendInvitationData = {
+    body: InvitationIn;
+    path?: never;
+    query?: never;
+    url: '/api/invitations';
+};
+
+export type SendInvitationErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type SendInvitationError = SendInvitationErrors[keyof SendInvitationErrors];
+
+export type SendInvitationResponses = {
+    /**
+     * Successful Response
+     */
+    201: InvitationOut;
+};
+
+export type SendInvitationResponse = SendInvitationResponses[keyof SendInvitationResponses];
+
+export type AcceptInvitationData = {
+    body: AcceptInvitationIn;
+    path?: never;
+    query?: never;
+    url: '/api/invitations/accept';
+};
+
+export type AcceptInvitationErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type AcceptInvitationError = AcceptInvitationErrors[keyof AcceptInvitationErrors];
+
+export type AcceptInvitationResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type AcceptInvitationResponse = AcceptInvitationResponses[keyof AcceptInvitationResponses];
+
+export type ListOwnersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Q
+         */
+        q?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/owners';
+};
+
+export type ListOwnersErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListOwnersError = ListOwnersErrors[keyof ListOwnersErrors];
+
+export type ListOwnersResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageOwnerOut;
+};
+
+export type ListOwnersResponse = ListOwnersResponses[keyof ListOwnersResponses];
+
+export type CreateOwnerData = {
+    body: OwnerIn;
+    path?: never;
+    query?: never;
+    url: '/api/owners';
+};
+
+export type CreateOwnerErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type CreateOwnerError = CreateOwnerErrors[keyof CreateOwnerErrors];
+
+export type CreateOwnerResponses = {
+    /**
+     * Successful Response
+     */
+    201: OwnerOut;
+};
+
+export type CreateOwnerResponse = CreateOwnerResponses[keyof CreateOwnerResponses];
+
+export type GetOwnerDetailsData = {
+    body?: never;
+    path: {
+        /**
+         * Owner Id
+         */
+        owner_id: string;
+    };
+    query?: never;
+    url: '/api/owners/{owner_id}';
+};
+
+export type GetOwnerDetailsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type GetOwnerDetailsError = GetOwnerDetailsErrors[keyof GetOwnerDetailsErrors];
+
+export type GetOwnerDetailsResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerOut;
+};
+
+export type GetOwnerDetailsResponse = GetOwnerDetailsResponses[keyof GetOwnerDetailsResponses];
+
+export type UpdateOwnerData = {
+    body: OwnerPatch;
+    path: {
+        /**
+         * Owner Id
+         */
+        owner_id: string;
+    };
+    query?: never;
+    url: '/api/owners/{owner_id}';
+};
+
+export type UpdateOwnerErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type UpdateOwnerError = UpdateOwnerErrors[keyof UpdateOwnerErrors];
+
+export type UpdateOwnerResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerOut;
+};
+
+export type UpdateOwnerResponse = UpdateOwnerResponses[keyof UpdateOwnerResponses];
+
+export type ListPetsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Q
+         */
+        q?: string | null;
+        /**
+         * Owner Id
+         */
+        owner_id?: string | null;
+        /**
+         * Status
+         */
+        status?: PetStatus | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/pets';
+};
+
+export type ListPetsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListPetsError = ListPetsErrors[keyof ListPetsErrors];
+
+export type ListPetsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PagePetListItem;
+};
+
+export type ListPetsResponse = ListPetsResponses[keyof ListPetsResponses];
+
+export type CreatePetData = {
+    body: PetCreate;
+    path?: never;
+    query?: never;
+    url: '/api/pets';
+};
+
+export type CreatePetErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type CreatePetError = CreatePetErrors[keyof CreatePetErrors];
+
+export type CreatePetResponses = {
+    /**
+     * Successful Response
+     */
+    201: PetOut;
+};
+
+export type CreatePetResponse = CreatePetResponses[keyof CreatePetResponses];
+
+export type GetPetDetailsData = {
+    body?: never;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}';
+};
+
+export type GetPetDetailsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type GetPetDetailsError = GetPetDetailsErrors[keyof GetPetDetailsErrors];
+
+export type GetPetDetailsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PetOut;
+};
+
+export type GetPetDetailsResponse = GetPetDetailsResponses[keyof GetPetDetailsResponses];
+
+export type UpdatePetData = {
+    body: PetPatch;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}';
+};
+
+export type UpdatePetErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type UpdatePetError = UpdatePetErrors[keyof UpdatePetErrors];
+
+export type UpdatePetResponses = {
+    /**
+     * Successful Response
+     */
+    200: PetOut;
+};
+
+export type UpdatePetResponse = UpdatePetResponses[keyof UpdatePetResponses];
+
+export type UploadPhotoData = {
+    body: BodyUploadPhoto;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/photos';
+};
+
+export type UploadPhotoErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type UploadPhotoError = UploadPhotoErrors[keyof UploadPhotoErrors];
+
+export type UploadPhotoResponses = {
+    /**
+     * Successful Response
+     */
+    201: PhotoOut;
+};
+
+export type UploadPhotoResponse = UploadPhotoResponses[keyof UploadPhotoResponses];
+
+export type DeletePhotoData = {
+    body?: never;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+        /**
+         * Photo Id
+         */
+        photo_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/photos/{photo_id}';
+};
+
+export type DeletePhotoErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type DeletePhotoError = DeletePhotoErrors[keyof DeletePhotoErrors];
+
+export type DeletePhotoResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeletePhotoResponse = DeletePhotoResponses[keyof DeletePhotoResponses];
+
+export type UpdatePhotoData = {
+    body: PhotoPatch;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+        /**
+         * Photo Id
+         */
+        photo_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/photos/{photo_id}';
+};
+
+export type UpdatePhotoErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type UpdatePhotoError = UpdatePhotoErrors[keyof UpdatePhotoErrors];
+
+export type UpdatePhotoResponses = {
+    /**
+     * Successful Response
+     */
+    200: PhotoOut;
+};
+
+export type UpdatePhotoResponse = UpdatePhotoResponses[keyof UpdatePhotoResponses];
+
+export type GetPhotoFileData = {
+    body?: never;
+    path: {
+        /**
+         * Photo Id
+         */
+        photo_id: string;
+    };
+    query?: {
+        /**
+         * Exp
+         */
+        exp?: number;
+        /**
+         * Sig
+         */
+        sig?: string;
+        /**
+         * Size
+         */
+        size?: 'full' | 'thumb';
+    };
+    url: '/api/photos/{photo_id}';
+};
+
+export type GetPhotoFileErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type GetPhotoFileError = GetPhotoFileErrors[keyof GetPhotoFileErrors];
+
+export type GetPhotoFileResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type ListClinicsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Q
+         */
+        q?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/vet-clinics';
+};
+
+export type ListClinicsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListClinicsError = ListClinicsErrors[keyof ListClinicsErrors];
+
+export type ListClinicsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageClinicOut;
+};
+
+export type ListClinicsResponse = ListClinicsResponses[keyof ListClinicsResponses];
+
+export type CreateClinicData = {
+    body: ClinicIn;
+    path?: never;
+    query?: never;
+    url: '/api/vet-clinics';
+};
+
+export type CreateClinicErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type CreateClinicError = CreateClinicErrors[keyof CreateClinicErrors];
+
+export type CreateClinicResponses = {
+    /**
+     * Successful Response
+     */
+    201: ClinicOut;
+};
+
+export type CreateClinicResponse = CreateClinicResponses[keyof CreateClinicResponses];
+
+export type DeleteClinicData = {
+    body?: never;
+    path: {
+        /**
+         * Clinic Id
+         */
+        clinic_id: string;
+    };
+    query?: never;
+    url: '/api/vet-clinics/{clinic_id}';
+};
+
+export type DeleteClinicErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type DeleteClinicError = DeleteClinicErrors[keyof DeleteClinicErrors];
+
+export type DeleteClinicResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteClinicResponse = DeleteClinicResponses[keyof DeleteClinicResponses];
+
+export type GetClinicData = {
+    body?: never;
+    path: {
+        /**
+         * Clinic Id
+         */
+        clinic_id: string;
+    };
+    query?: never;
+    url: '/api/vet-clinics/{clinic_id}';
+};
+
+export type GetClinicErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type GetClinicError = GetClinicErrors[keyof GetClinicErrors];
+
+export type GetClinicResponses = {
+    /**
+     * Successful Response
+     */
+    200: ClinicOut;
+};
+
+export type GetClinicResponse = GetClinicResponses[keyof GetClinicResponses];
+
+export type UpdateClinicData = {
+    body: ClinicPatch;
+    path: {
+        /**
+         * Clinic Id
+         */
+        clinic_id: string;
+    };
+    query?: never;
+    url: '/api/vet-clinics/{clinic_id}';
+};
+
+export type UpdateClinicErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type UpdateClinicError = UpdateClinicErrors[keyof UpdateClinicErrors];
+
+export type UpdateClinicResponses = {
+    /**
+     * Successful Response
+     */
+    200: ClinicOut;
+};
+
+export type UpdateClinicResponse = UpdateClinicResponses[keyof UpdateClinicResponses];
+
+export type ListVetServicesData = {
+    body?: never;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/pets/{pet_id}/vet-services';
+};
+
+export type ListVetServicesErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListVetServicesError = ListVetServicesErrors[keyof ListVetServicesErrors];
+
+export type ListVetServicesResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageVetServiceOut;
+};
+
+export type ListVetServicesResponse = ListVetServicesResponses[keyof ListVetServicesResponses];
+
+export type CreateVetServiceData = {
+    body: VetServiceIn;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/vet-services';
+};
+
+export type CreateVetServiceErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type CreateVetServiceError = CreateVetServiceErrors[keyof CreateVetServiceErrors];
+
+export type CreateVetServiceResponses = {
+    /**
+     * Successful Response
+     */
+    201: VetServiceOut;
+};
+
+export type CreateVetServiceResponse = CreateVetServiceResponses[keyof CreateVetServiceResponses];
+
+export type DeleteVetServiceData = {
+    body?: never;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+        /**
+         * Service Id
+         */
+        service_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/vet-services/{service_id}';
+};
+
+export type DeleteVetServiceErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type DeleteVetServiceError = DeleteVetServiceErrors[keyof DeleteVetServiceErrors];
+
+export type DeleteVetServiceResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteVetServiceResponse = DeleteVetServiceResponses[keyof DeleteVetServiceResponses];
+
+export type UpdateVetServiceData = {
+    body: VetServicePatch;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+        /**
+         * Service Id
+         */
+        service_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/vet-services/{service_id}';
+};
+
+export type UpdateVetServiceErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type UpdateVetServiceError = UpdateVetServiceErrors[keyof UpdateVetServiceErrors];
+
+export type UpdateVetServiceResponses = {
+    /**
+     * Successful Response
+     */
+    200: VetServiceOut;
+};
+
+export type UpdateVetServiceResponse = UpdateVetServiceResponses[keyof UpdateVetServiceResponses];
+
+export type ListTasksData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Completed
+         */
+        completed?: boolean;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/tasks';
+};
+
+export type ListTasksErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListTasksError = ListTasksErrors[keyof ListTasksErrors];
+
+export type ListTasksResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageTaskOut;
+};
+
+export type ListTasksResponse = ListTasksResponses[keyof ListTasksResponses];
+
+export type CompleteTaskData = {
+    body?: never;
+    path: {
+        /**
+         * Task Id
+         */
+        task_id: string;
+    };
+    query?: never;
+    url: '/api/tasks/{task_id}/complete';
+};
+
+export type CompleteTaskErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type CompleteTaskError = CompleteTaskErrors[keyof CompleteTaskErrors];
+
+export type CompleteTaskResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskOut;
+};
+
+export type CompleteTaskResponse = CompleteTaskResponses[keyof CompleteTaskResponses];

@@ -1,11 +1,11 @@
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import BaseModel, EmailStr, Field, StringConstraints
+from pydantic import BaseModel, Field
 
+from app.schemas.common import Email
 from app.schemas.users import UserOut
 
-Email = Annotated[EmailStr, StringConstraints(strip_whitespace=True, max_length=254)]
 NewPassword = Annotated[str, Field(min_length=10, max_length=128)]
 
 

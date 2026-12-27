@@ -1,11 +1,10 @@
 import { errorText, type UserOut } from '@pet-tracker/api-client';
+import { ROLE } from '@pet-tracker/domain';
 import { LogOut, PawPrint } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
 import { useLogout } from '../auth';
 import { ADMIN_PAGES, PAGES, type Page } from '../navigation';
 import { Notice } from './ui';
-
-const ROLE_LABEL = { ADMIN: 'Administrator', OPERATOR: 'Operater', OWNER: 'Vlasnik' };
 
 export function Shell({ user }: { user: UserOut }) {
   const logout = useLogout();
@@ -38,7 +37,7 @@ export function Shell({ user }: { user: UserOut }) {
               <p className="truncate font-medium">
                 {user.first_name} {user.last_name}
               </p>
-              <p className="text-text-muted text-sm">{ROLE_LABEL[user.role]}</p>
+              <p className="text-text-muted text-sm">{ROLE[user.role]}</p>
             </div>
             <button
               type="button"
@@ -67,7 +66,7 @@ function NavList({ pages }: { pages: Page[] }) {
         <li key={path}>
           <NavLink
             to={path}
-            end
+            end={path === '/'}
             className="hover:bg-background aria-[current=page]:bg-primary aria-[current=page]:text-on-primary flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium"
           >
             <Icon aria-hidden className="size-5 shrink-0" />

@@ -6,7 +6,7 @@ export default defineConfig({
   // The tests share accounts, and logins are rate limited.
   workers: 1,
   use: {
-    baseURL: process.env.PANEL_URL ?? 'http://localhost:8080',
+    baseURL: process.env.PANEL_URL ?? 'http://localhost:8090',
     locale: 'sr-Latn-RS',
     timezoneId: 'Europe/Belgrade',
     // For machines with their own browser. Otherwise: pnpm exec playwright install chromium

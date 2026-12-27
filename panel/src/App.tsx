@@ -4,9 +4,16 @@ import { Navigate, Route, Routes } from 'react-router';
 import { useMe } from './auth';
 import { Shell } from './components/Shell';
 import { Button, FullPage, Notice } from './components/ui';
+import { VetServicePage } from './components/VetServices';
 import { ADMIN_PAGES, PAGES, type Page } from './navigation';
+import { AcceptInvitationPage } from './pages/AcceptInvitationPage';
+import { ClinicPage, ClinicsPage, NewClinicPage } from './pages/ClinicsPages';
 import { LoginPage } from './pages/LoginPage';
+import { EditOwnerPage, NewOwnerPage, OwnerPage, OwnersPage } from './pages/OwnersPages';
+import { EditPetPage, NewPetPage, PetPage, PetsPage } from './pages/PetsPages';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
+import { TasksPage } from './pages/TasksPage';
+import { NewUserPage, UserPage, UsersPage } from './pages/UsersPages';
 
 export function App() {
   const me = useMe();
@@ -40,6 +47,7 @@ export function App() {
       <Routes>
         <Route path="/prijava" element={<LoginPage />} />
         <Route path="/zaboravljena-lozinka" element={<ResetPasswordPage />} />
+        <Route path="/pozivnica" element={<AcceptInvitationPage />} />
         <Route path="*" element={<Navigate to="/prijava" replace />} />
       </Routes>
     );
@@ -48,9 +56,31 @@ export function App() {
   return (
     <Routes>
       <Route element={<Shell user={me.data} />}>
-        {pages.map((page) => (
-          <Route key={page.path} path={page.path} element={<EmptyPage page={page} />} />
-        ))}
+        {pages
+          .filter((page) => page.phase)
+          .map((page) => (
+            <Route key={page.path} path={page.path} element={<EmptyPage page={page} />} />
+          ))}
+        <Route path="/ljubimci" element={<PetsPage />} />
+        <Route path="/ljubimci/novi" element={<NewPetPage />} />
+        <Route path="/ljubimci/:id" element={<PetPage />} />
+        <Route path="/ljubimci/:id/izmena" element={<EditPetPage />} />
+        <Route path="/ljubimci/:id/usluge/:serviceId" element={<VetServicePage />} />
+        <Route path="/vlasnici" element={<OwnersPage />} />
+        <Route path="/vlasnici/novi" element={<NewOwnerPage />} />
+        <Route path="/vlasnici/:id" element={<OwnerPage />} />
+        <Route path="/vlasnici/:id/izmena" element={<EditOwnerPage />} />
+        <Route path="/veterinari" element={<ClinicsPage />} />
+        <Route path="/veterinari/nova" element={<NewClinicPage />} />
+        <Route path="/veterinari/:id" element={<ClinicPage />} />
+        <Route path="/zadaci" element={<TasksPage />} />
+        {me.data.role === 'ADMIN' && (
+          <>
+            <Route path="/korisnici" element={<UsersPage />} />
+            <Route path="/korisnici/novi" element={<NewUserPage />} />
+            <Route path="/korisnici/:id" element={<UserPage />} />
+          </>
+        )}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

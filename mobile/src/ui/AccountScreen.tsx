@@ -1,20 +1,16 @@
 import { errorText } from '@pet-tracker/api-client';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { session, useSession } from '@/session';
 import { Button, Notice, Txt } from './components';
 import { space, useColors } from './theme';
 
 /** The user's data and logout. The rest of the profile comes in later phases. */
-export function AccountScreen() {
+export function AccountScreen({ children }: { children?: ReactNode }) {
   const state = useSession();
   const colors = useColors();
-  const queryClient = useQueryClient();
-  const logout = useMutation({
-    mutationFn: () => session.logout(),
-    // Nothing of this user may stay for the next one.
-    onSuccess: () => queryClient.clear(),
-  });
+  const logout = useMutation({ mutationFn: () => session.logout() });
   if (state.status !== 'signedIn') return null;
   const { first_name, last_name, email, phone } = state.user;
   return (
@@ -30,6 +26,7 @@ export function AccountScreen() {
         <Txt>{email}</Txt>
         {phone && <Txt>{phone}</Txt>}
       </View>
+      {children}
       {logout.isError && <Notice kind="error">{errorText(logout.error)}</Notice>}
       <Button
         kind="link"

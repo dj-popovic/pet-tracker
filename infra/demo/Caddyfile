@@ -1,0 +1,24 @@
+# The mobile app's screens in a browser, for trying them out. The API is on the same address.
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	handle /internal/* {
+		respond 404
+	}
+	handle /api/* {
+		request_body {
+			max_size 11MB
+		}
+		reverse_proxy api:8000
+	}
+	handle {
+		root * /srv
+		encode
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

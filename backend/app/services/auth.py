@@ -241,7 +241,7 @@ async def create_reset_email(db: AsyncSession, email: str, *, ip: str) -> EmailM
     # An invited user has no password yet and must accept the invitation instead.
     if user is None or not user.is_active or user.password_hash is None:
         return None
-    await _discard_reset_codes(db, user.id)
+    await discard_reset_codes(db, user.id)
     code = new_code()
     ttl = get_settings().password_reset_ttl
     db.add(
@@ -264,7 +264,7 @@ async def create_reset_email(db: AsyncSession, email: str, *, ip: str) -> EmailM
     )
 
 
-async def _discard_reset_codes(db: AsyncSession, user_id: uuid.UUID) -> None:
+async def discard_reset_codes(db: AsyncSession, user_id: uuid.UUID) -> None:
     await db.execute(
         update(PasswordResetCode)
         .where(PasswordResetCode.user_id == user_id, PasswordResetCode.used_at.is_(None))
@@ -272,15 +272,19 @@ async def _discard_reset_codes(db: AsyncSession, user_id: uuid.UUID) -> None:
     )
 
 
+async def limit_code_attempts(db: AsyncSession, name: str, email: str, ip: str) -> None:
+    await hit(
+        db,
+        Limit(name, f"{email.lower()}|{ip}", 10, _QUARTER),
+        Limit(f"{name}-ip", ip, 50, _QUARTER),
+        Limit(f"{name}-email", email.lower(), 50, _QUARTER),
+    )
+
+
 async def reset_password(
     db: AsyncSession, email: str, code: str, new_password: str, *, ip: str
 ) -> None:
-    await hit(
-        db,
-        Limit("reset", f"{email.lower()}|{ip}", 10, _QUARTER),
-        Limit("reset-ip", ip, 50, _QUARTER),
-        Limit("reset-email", email.lower(), 50, _QUARTER),
-    )
+    await limit_code_attempts(db, "reset", email, ip)
     user = await find_user(db, email)
     row = None
     if user and user.is_active:
@@ -297,7 +301,7 @@ async def reset_password(
     if user is None or row is None:
         raise ApiError(400, "invalid_code", "The code is wrong or has expired")
     user.password_hash = await hash_password_async(new_password)
-    await _discard_reset_codes(db, user.id)
+    await discard_reset_codes(db, user.id)
     await revoke_all_logins(db, user.id)
     audit.record(db, "auth.password_reset", actor_id=user.id, ip=ip)
     await db.commit()

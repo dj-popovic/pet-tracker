@@ -1,0 +1,12 @@
+{
+  "name": "Pet Tracker",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": { "ghcr.io/devcontainers/features/docker-in-docker:4": {} },
+  "onCreateCommand": "sudo apt-get update && sudo apt-get install -y python3",
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "forwardPorts": [8090, 8091],
+  "portsAttributes": {
+    "8090": { "label": "Panel" },
+    "8091": { "label": "Mobilna aplikacija" }
+  }
+}

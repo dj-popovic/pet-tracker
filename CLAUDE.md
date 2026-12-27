@@ -23,12 +23,16 @@ Potrebno: Docker, Python 3, Node 22.18+, pnpm i uv.
 
 ```bash
 python3 tools/init_env.py                          # jednom: pravi .env sa tajnama
-docker compose up -d --build --wait                # panel i API: http://localhost:8080
+docker compose up -d --build --wait                # panel i API: http://localhost:8090
 docker compose exec api python -m app.seed         # probni nalozi, ispisuje nove lozinke
-docker compose logs api | grep '"email"'           # poslati kodovi za reset lozinke
+python3 tools/emails.py                            # "poslati" mejlovi: kodovi i pozivnice
 ```
 
-Panel tokom razvoja: `pnpm --filter panel dev` (API ide na `localhost:8080`).
+Mobilni ekrani u pretraživaču, samo za probu: `docker compose --profile demo up -d --build --wait`,
+pa http://localhost:8091. Isto pokreće `.devcontainer/` u GitHub Codespaces. Ručno testiranje:
+`docs/TESTIRANJE.md` (dopuni ga u svakoj fazi).
+
+Panel tokom razvoja: `pnpm --filter panel dev` (API ide na `localhost:8090`).
 Mobilna aplikacija: `docs/TELEFON.md`.
 
 ## Testovi
@@ -41,7 +45,7 @@ cd backend && uv run pytest && uv run ruff check . && uv run ruff format --check
 
 pnpm install && pnpm lint && pnpm typecheck && pnpm test
 
-# Panel u pretraživaču, uz pokrenut docker compose
+# Panel i mobilni ekrani u pretraživaču, uz pokrenut docker compose --profile demo
 SEED_ACCOUNTS=$(docker compose exec -T api python -m app.seed --json) pnpm --filter panel e2e
 ```
 
@@ -49,10 +53,10 @@ Prijava je ograničena na 5 pogrešnih pokušaja za 15 minuta po nalogu i adresi
 
 ## Migracije
 
-Pokreću se same pri `docker compose up`. Nova migracija, iz `backend/`, prema test bazi:
+Pokreću se same pri `docker compose up`. Nova migracija, iz `backend/`, prema bazi koju prave testovi (prvo pokreni `uv run pytest`):
 
 ```bash
-export DATABASE_URL=postgresql+psycopg://test:test@127.0.0.1:5433/test
+export DATABASE_URL=postgresql+psycopg://test:test@127.0.0.1:5433/pet_tracker_test
 uv run alembic upgrade head
 uv run alembic revision --autogenerate --rev-id 0002 -m "opis"
 ```
@@ -71,3 +75,6 @@ Pregledaj generisan fajl. Alembic ne primećuje izmene `CHECK` ograničenja.
 - `backend/app/services/auth.py`: prijava, tokeni, sesije panela, reset lozinke.
 - `mobile/src/session/session.ts`: prijava na telefonu. Bez interneta korisnik ostaje prijavljen.
 - `packages/api-client/src/errors.ts`: srpski tekst za svaki kod greške.
+- `packages/domain`: zajedničko za panel i telefon. Forme (`forms.ts`), srpski nazivi, datumi i
+  podsetnici. Novo polje se dodaje tu, pa ga dobiju oba.
+- `mobile/src/platform`, `*.web.ts`: razlike između telefona i probe u pretraživaču.

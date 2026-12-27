@@ -52,7 +52,7 @@ class PasswordResetCode(Base):
 
 
 class Invitation(Base):
-    """Used from phase 2, when owners are invited."""
+    """`accepted_at` is also when the user accepted the terms."""
 
     __tablename__ = "invitations"
 

@@ -1,22 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
-type Account = { role: string; email: string; password: string };
-
-// The output of `python -m app.seed --json`.
-const accounts = JSON.parse(process.env.SEED_ACCOUNTS ?? '[]') as Account[];
-
-function account(role: string): Account {
-  const found = accounts.find((a) => a.role === role);
-  if (!found) throw new Error(`SEED_ACCOUNTS has no ${role}`);
-  return found;
-}
-
-async function login(page: Page, { email, password }: Pick<Account, 'email' | 'password'>) {
-  await page.goto('/');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Lozinka').fill(password);
-  await page.getByRole('button', { name: 'Prijavi se' }).click();
-}
+import { expect, test } from '@playwright/test';
+import { account, login } from './helpers';
 
 test('an admin logs in, stays logged in and logs out', async ({ page }) => {
   await login(page, account('ADMIN'));

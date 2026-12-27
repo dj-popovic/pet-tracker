@@ -59,6 +59,7 @@ export default function LoginScreen() {
         label="Zaboravljena lozinka?"
         onPress={() => router.push('/auth/reset-password')}
       />
+      <Button kind="link" label="Imam pozivnicu" onPress={() => router.push('/auth/invitation')} />
     </FormScreen>
   );
 }

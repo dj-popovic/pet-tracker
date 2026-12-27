@@ -13,7 +13,10 @@ class Permission(enum.StrEnum):
     PERIMETER_VIEW = "perimeter.view"
     PERIMETER_EDIT = "perimeter.edit"
     PERIMETER_PAUSE = "perimeter.pause"
+    # Also covers viewing a pet's data and the owner's contact details.
     PET_EDIT = "pet.edit"
+    # New owners and pets, invitations to owners, vet clinics, operator tasks.
+    RECORDS_MANAGE = "records.manage"
     LOST_REPORT = "lost_report"
     ALARM_HANDLE = "alarm.handle"
     EQUIPMENT_VIEW = "equipment.view"
@@ -40,6 +43,7 @@ _OPERATOR = {
     _P.PERIMETER_EDIT: Scope.ALL,
     _P.PERIMETER_PAUSE: Scope.ALL,
     _P.PET_EDIT: Scope.ALL,
+    _P.RECORDS_MANAGE: Scope.ALL,
     _P.LOST_REPORT: Scope.ALL,
     _P.ALARM_HANDLE: Scope.ALL,
     _P.EQUIPMENT_VIEW: Scope.ALL,

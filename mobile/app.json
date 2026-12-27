@@ -6,22 +6,52 @@
     "orientation": "default",
     "scheme": "pettracker",
     "userInterfaceStyle": "automatic",
-    "platforms": ["ios", "android"],
+    "platforms": ["ios", "android", "web"],
     "ios": {
       "bundleIdentifier": "rs.pettracker.app",
-      "config": { "usesNonExemptEncryption": false }
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
-    "android": { "package": "rs.pettracker.app" },
+    "android": {
+      "package": "rs.pettracker.app"
+    },
     "plugins": [
       "expo-router",
       "expo-font",
       "expo-status-bar",
-      ["expo-secure-store", { "configureAndroidBackup": true, "faceIDPermission": false }],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true,
+          "faceIDPermission": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Kamera se koristi za slikanje ljubimca.",
+          "photosPermission": "Iz galerije biramo sliku ljubimca.",
+          "microphonePermission": false
+        }
+      ],
       [
         "expo-splash-screen",
-        { "backgroundColor": "#F5F7FA", "dark": { "backgroundColor": "#0B1220" } }
+        {
+          "backgroundColor": "#F5F7FA",
+          "dark": {
+            "backgroundColor": "#0B1220"
+          }
+        }
       ]
     ],
-    "experiments": { "typedRoutes": true, "reactCompiler": true }
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    }
   }
 }

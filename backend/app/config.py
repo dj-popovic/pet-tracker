@@ -1,5 +1,6 @@
 from datetime import timedelta
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal, Self
 
 from pydantic import Field, model_validator
@@ -13,12 +14,14 @@ class Settings(BaseSettings):
     # Only the logging adapter exists so far; a real one is chosen before going live.
     email_provider: Literal["log"] = "log"
     log_level: str = "INFO"
+    media_dir: Path = Path("/data/media")
 
     access_token_ttl: timedelta = timedelta(minutes=15)
     refresh_token_ttl: timedelta = timedelta(days=60)
     panel_session_ttl: timedelta = timedelta(days=7)
     panel_session_idle_ttl: timedelta = timedelta(hours=12)
     password_reset_ttl: timedelta = timedelta(minutes=30)
+    invitation_ttl: timedelta = timedelta(days=7)
 
     @model_validator(mode="after")
     def _safe_in_production(self) -> Self:

@@ -14,6 +14,7 @@
     "@fontsource-variable/inter": "^5.2.0",
     "@pet-tracker/api-client": "workspace:*",
     "@pet-tracker/design-tokens": "workspace:*",
+    "@pet-tracker/domain": "workspace:*",
     "@tanstack/react-query": "^5.100.0",
     "lucide-react": "^1.96.0",
     "react": "19.3.0",

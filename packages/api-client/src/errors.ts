@@ -47,11 +47,61 @@ const MESSAGES: Record<string, string> = {
   not_authenticated: 'Prijava je istekla. Prijavite se ponovo.',
   forbidden: 'Nemate dozvolu za ovu radnju.',
   not_found: 'Traženi podatak ne postoji.',
-  validation_error: 'Proverite unete podatke.',
+  validation_error: 'Proverite označena polja.',
+  email_taken: 'Već postoji nalog sa ovim emailom.',
+  microchip_taken: 'Ovaj broj mikročipa je već upisan kod drugog ljubimca.',
+  already_accepted: 'Ovaj korisnik je već postavio lozinku.',
+  user_inactive: 'Nalog je deaktiviran. Prvo ga aktivirajte.',
+  own_account: 'Ne možete da deaktivirate svoj nalog ni da promenite svoju ulogu.',
+  clinic_in_use: 'Stanica je upisana kod ljubimaca ili usluga, pa ne može da se obriše.',
+  photo_invalid: 'Slika mora da bude JPEG, PNG ili WebP.',
+  photo_too_large: 'Slika je prevelika. Najviše 10 MB.',
+  too_many_photos: 'Ljubimac može da ima najviše 20 slika.',
+};
+
+const REQUIRED = 'Ovo polje je obavezno.';
+const DATE = 'Unesite ispravan datum.';
+
+const FIELD_MESSAGES: Record<string, string> = {
+  missing: REQUIRED,
+  string_too_short: REQUIRED,
+  string_type: REQUIRED,
+  bool_type: REQUIRED,
+  float_type: REQUIRED,
+  date_type: REQUIRED,
+  enum: REQUIRED,
+  literal_error: REQUIRED,
+  string_too_long: 'Tekst je predugačak.',
+  phone_invalid: 'Broj telefona nije ispravan. Primer: 064 123 4567.',
+  value_error: 'Email adresa nije ispravna.',
+  string_pattern_mismatch: 'Broj mora da ima tačno 15 cifara.',
+  float_parsing: 'Unesite broj.',
+  int_type: 'Unesite broj.',
+  int_parsing: 'Unesite broj.',
+  greater_than: 'Broj mora da bude veći od nule.',
+  greater_than_equal: 'Broj ne može da bude negativan.',
+  less_than_equal: 'Broj je prevelik.',
+  date_invalid: DATE,
+  date_from_datetime_parsing: DATE,
+  in_future: 'Datum ne može da bude u budućnosti.',
+  before_start: 'Ovaj datum mora da bude posle prethodnog.',
+  not_found: 'Izabrani podatak više ne postoji.',
+  use_lost_report: 'Status „Nestao“ se menja samo prijavom nestanka.',
 };
 
 /** Text for the user, in Serbian. */
 export function errorText(error: unknown): string {
   const code = error instanceof ApiError ? error.code : 'unknown';
   return MESSAGES[code] ?? 'Došlo je do greške. Pokušajte ponovo.';
+}
+
+/** Texts to show next to the fields the server refused. */
+export function fieldErrors(error: unknown): Record<string, string> {
+  if (!(error instanceof ApiError)) return {};
+  return Object.fromEntries(
+    Object.entries(error.fields).map(([field, code]) => [
+      field === 'approximate_age_months' ? 'approximate_age' : field,
+      FIELD_MESSAGES[code] ?? MESSAGES[code] ?? 'Proverite ovaj podatak.',
+    ]),
+  );
 }

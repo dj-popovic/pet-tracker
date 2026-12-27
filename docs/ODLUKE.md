@@ -20,6 +20,28 @@ Tehničke odluke:
 - Dodate tabele: `panel_sessions`, `password_reset_codes`, `rate_limits`, `worker_heartbeats`.
 - `GET /health` za sada proverava bazu i `worker`. Traccar se dodaje u fazi 3.
 
+## Urađeno u fazi 2
+
+- Prihvatanje uslova je `invitations.accepted_at` i zapis u audit logu.
+- `service_contracts` i koordinate boravka i stanica dodaju se u fazi 3, uz zaduženja i mapu.
+- Vlasnike, ljubimce, pozivnice vlasnicima, stanice i zadatke vode ADMIN i OPERATOR. Zaposlene
+  dodaje i deaktivira samo ADMIN, a svoj nalog ne može da deaktivira.
+- Vlasnik menja svoje kontakte, ljubimca, slike i usluge. Ne menja email i status ljubimca i ne
+  vidi internu napomenu.
+- Status „Nestao“ postavlja samo prijava nestanka (faza 5).
+- Vlasnik i ljubimac ne mogu da se obrišu iz panela. Brisanje podataka dolazi u fazi 7.
+- Zadatak „Proveri perimetar“ otvara promena adrese boravka ili adrese vlasnika. Dok je otvoren,
+  nove promene se dopisuju u isti zadatak.
+- Pozivnica važi 7 dana. Nova poništava prethodnu. Promena emaila poništava pozivnicu i kodove.
+- Približna starost se čuva kao približan datum rođenja.
+- Telefon se unosi na bilo koji uobičajen način, a čuva se kao `+381...`.
+- Slike: JPEG, PNG ili WebP, do 10 MB, najviše 20 po ljubimcu. Čuvaju se bez EXIF podataka, a
+  link važi najviše 2 sata.
+- Podsetnik za vakcine i usluge vidi se 30 dana ranije, na strani ljubimca.
+- Port je 8090. Menja se preko `HTTP_PORT` u `.env`.
+- Mobilni ekrani u pretraživaču (`--profile demo`, port 8091) služe samo za probu. Ne puštaju se u
+  produkciji, jer pretraživač nema Keychain / Keystore.
+
 ## Predloženo, potvrditi pre navedene faze
 
 | Faza | Predlog                                                                                 |

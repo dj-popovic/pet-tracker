@@ -15,6 +15,13 @@
 	handle /internal/* {
 		respond 404
 	}
+	@photos path_regexp ^/api/pets/[^/]+/photos$
+	handle @photos {
+		request_body {
+			max_size 11MB
+		}
+		reverse_proxy api:8000
+	}
 	@api path /api/* /health
 	handle @api {
 		request_body {

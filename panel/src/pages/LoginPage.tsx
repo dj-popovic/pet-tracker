@@ -23,7 +23,7 @@ export function LoginPage() {
         }}
       >
         {passwordChanged && !login.isError && (
-          <Notice kind="success">Lozinka je promenjena. Prijavite se novom lozinkom.</Notice>
+          <Notice kind="success">Lozinka je sačuvana. Prijavite se novom lozinkom.</Notice>
         )}
         {login.isError && <Notice kind="error">{errorText(login.error)}</Notice>}
         <Field label="Email" name="email" type="email" autoComplete="username" required />
@@ -38,6 +38,9 @@ export function LoginPage() {
       </form>
       <Link to="/zaboravljena-lozinka" className="text-primary text-center underline">
         Zaboravljena lozinka?
+      </Link>
+      <Link to="/pozivnica" className="text-primary text-center underline">
+        Imam pozivnicu
       </Link>
     </AuthCard>
   );
