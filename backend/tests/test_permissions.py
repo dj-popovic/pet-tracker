@@ -36,6 +36,8 @@ EXPECTED = {
 
 PUBLIC_ROUTES = {
     "/health",
+    # Only the oldest version of the app that still works.
+    "/api/app-config",
     "/api/auth/login",
     "/api/auth/logout",
     "/api/auth/refresh",

@@ -10,6 +10,7 @@ from app.models.alarm import (
 )
 from app.models.auth import Invitation, PanelSession, PasswordResetCode, RefreshToken
 from app.models.base import Base
+from app.models.data_request import DataRequest, DataRequestKind, DataRequestStatus
 from app.models.escalation import (
     Channel,
     DutyLevel,
@@ -67,6 +68,9 @@ __all__ = [
     "Collar",
     "CollarType",
     "ContractStatus",
+    "DataRequest",
+    "DataRequestKind",
+    "DataRequestStatus",
     "Device",
     "DeviceAssignment",
     "DutyLevel",

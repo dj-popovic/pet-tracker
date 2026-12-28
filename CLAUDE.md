@@ -42,6 +42,9 @@ cd tools && python3 -m simulator --imei 000000000000001 --scenario walk   # ili 
 Panel tokom razvoja: `pnpm --filter panel dev` (API ide na `localhost:8090`).
 Mobilna aplikacija: `docs/TELEFON.md`.
 
+Server, HTTPS, rezervne kopije i vraćanje: `docs/SERVER.md`. Objava aplikacije: `docs/PRODAVNICE.md`.
+Ništa što se plaća (server, domen, nalozi, poruke) ne kupuj i ne uključuj bez potvrde.
+
 ## Testovi
 
 ```bash
@@ -96,6 +99,15 @@ Pregledaj generisan fajl. Alembic ne primećuje izmene `CHECK` ograničenja.
   korake i prima odgovore, a `collar_watch.py` pazi na ogrlice bez veze i baterije. `messages.py`
   šalje: za sada samo upisuje u bazu, **ništa ne napušta sistem** i ne sme bez potvrde vlasnika
   projekta, jer se plaća. Redove zaključavaj sa `key_share=True` kada na njih pokazuju druge tabele.
+- `backend/app/services/totp.py`: dvostruka prijava zaposlenih. `CurrentUser` u `api/deps.py` odbija
+  zaposlenog koji je mora imati, a nema.
+- `backend/app/services/audit.py`: svaka radnja je u `AuditAction`, a naziv u
+  `packages/domain/src/admin.ts`. Tamo su i nazivi podešavanja (`admin_settings.py`).
+- `backend/app/services/retention.py`: šta se briše i kada. `personal_data.py`: izvoz i brisanje
+  vlasnika. **Nova tabela sa podacima o vlasniku ili ljubimcu mora da uđe u oba smera**, izvoz i
+  brisanje; test brisanja traži zaostale veze.
+- `backend/app/services/watchdog.py`: upozorava kada stane `worker` ili kopija.
+- `infra/backup`, `infra/caddy/production.Caddyfile`, `docker-compose.production.yml`: samo za server.
 - `mobile/src/ui/SimulatedMessages.tsx`: simulirana obaveštenja i pozivi na telefonu.
 - `packages/domain/src/walks.ts`, `lost.ts`: forme i pravila za iste ekrane na panelu i telefonu.
 - `packages/domain/src/perimeter.ts`: crtanje perimetra. Ekran je `panel/src/pages/PerimeterPage.tsx`.

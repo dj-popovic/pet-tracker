@@ -14,6 +14,7 @@ import { liveFeed } from '@/live';
 import { session, useSession, useSyncUser } from '@/session';
 import { SimulatedMessages } from '@/ui/SimulatedMessages';
 import { useColors } from '@/ui/theme';
+import { UpdateGate } from '@/ui/UpdateGate';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -52,7 +53,11 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <StatusBar style="auto" />
       {/* If a font fails to load, the system font is good enough. */}
-      {(fontsLoaded || fontError) && <Screens />}
+      {(fontsLoaded || fontError) && (
+        <UpdateGate>
+          <Screens />
+        </UpdateGate>
+      )}
     </QueryClientProvider>
   );
 }

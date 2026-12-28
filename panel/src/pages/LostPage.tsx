@@ -42,6 +42,7 @@ import { RecordForm } from '../components/RecordForm';
 import { LocateButton, TrackingBadge, TrackingDetails } from '../components/Tracking';
 import { Button, ButtonLink, Card, ConfirmDialog, Notice } from '../components/ui';
 import { useLive } from '../live';
+import { saveFile } from '../save';
 import { usePet } from './PetsPages';
 
 /** The form for a report, and after it everything needed in the search. */
@@ -289,13 +290,7 @@ function ExportButton({ pet }: { pet: PetOut }) {
       const file = await unwrap(
         exportLostReport({ path: { pet_id: pet.id }, parseAs: 'blob', cache: 'no-store' }),
       );
-      const url = URL.createObjectURL(file as Blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `Izveštaj ${pet.name}.pdf`;
-      link.click();
-      // Later, because the browser reads it only after the click.
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      saveFile(file as Blob, `Izveštaj ${pet.name}.pdf`);
     },
   });
   return (

@@ -1,5 +1,4 @@
 import { errorText, type UserOut } from '@pet-tracker/api-client';
-import { ROLE } from '@pet-tracker/domain';
 import { LogOut, PawPrint } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router';
@@ -45,12 +44,15 @@ export function Shell({ user }: { user: UserOut }) {
         <div className="border-border flex flex-col gap-3 border-t p-4">
           {logout.isError && <Notice kind="error">{errorText(logout.error)}</Notice>}
           <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="truncate font-medium">
+            <NavLink
+              to="/nalog"
+              className="hover:bg-background aria-[current=page]:bg-background flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-lg px-3"
+            >
+              <span className="truncate font-medium">
                 {user.first_name} {user.last_name}
-              </p>
-              <p className="text-text-muted text-sm">{ROLE[user.role]}</p>
-            </div>
+              </span>
+              <span className="text-text-muted text-sm">Moj nalog</span>
+            </NavLink>
             <button
               type="button"
               onClick={() => logout.mutate()}

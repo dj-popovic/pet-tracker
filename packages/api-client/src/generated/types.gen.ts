@@ -296,6 +296,16 @@ export type AlarmStatus = 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED';
 export type AlarmType = 'PERIMETER_EXIT' | 'PET_REPORTED_LOST' | 'COLLAR_REMOVED' | 'DEVICE_OFFLINE' | 'WALK_OVERDUE' | 'LOW_BATTERY';
 
 /**
+ * AppConfigOut
+ */
+export type AppConfigOut = {
+    /**
+     * Min Version
+     */
+    min_version: string;
+};
+
+/**
  * AssignIn
  */
 export type AssignIn = {
@@ -366,6 +376,43 @@ export type AssignmentOut = {
      * Deposit Note
      */
     deposit_note: string | null;
+};
+
+/**
+ * AuditAction
+ *
+ * The part before the dot is the group in the panel's filter.
+ */
+export type AuditAction = 'auth.login' | 'auth.login_failed' | 'auth.logout' | 'auth.password_refused' | 'auth.password_reset' | 'auth.password_reset_requested' | 'auth.refresh_token_reused' | 'auth.totp_enabled' | 'auth.totp_failed' | 'user.created' | 'user.updated' | 'user.totp_removed' | 'invitation.sent' | 'invitation.accepted' | 'owner.created' | 'owner.updated' | 'pet.created' | 'pet.updated' | 'photo.added' | 'photo.deleted' | 'vet_service.created' | 'vet_service.updated' | 'vet_service.deleted' | 'clinic.created' | 'clinic.updated' | 'clinic.deleted' | 'task.completed' | 'history.viewed' | 'perimeter.changed' | 'perimeter.paused' | 'perimeter.pause_changed' | 'perimeter.resumed' | 'alarm.acknowledged' | 'alarm.help_needed' | 'alarm.with_owner' | 'alarm.resolved' | 'lost.reported' | 'lost.closed' | 'lost.exported' | 'device.created' | 'device.updated' | 'device.deleted' | 'device.assigned' | 'device.returned' | 'collar.created' | 'collar.updated' | 'collar.deleted' | 'contract.created' | 'contract.updated' | 'shift.created' | 'shift.updated' | 'shift.deleted' | 'settings.updated' | 'data.export_requested' | 'data.deletion_requested' | 'data.exported' | 'data.request_closed' | 'data.erased';
+
+/**
+ * AuditOut
+ */
+export type AuditOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * At
+     */
+    at: string;
+    action: AuditAction;
+    actor: PersonOut | null;
+    /**
+     * Ip
+     */
+    ip: string | null;
+    /**
+     * Subjects
+     */
+    subjects: Array<SubjectOut>;
+    /**
+     * Details
+     */
+    details: {
+        [key: string]: unknown;
+    };
 };
 
 /**
@@ -623,6 +670,84 @@ export type ContractPatch = {
  * ContractStatus
  */
 export type ContractStatus = 'ACTIVE' | 'SUSPENDED' | 'ENDED';
+
+/**
+ * DataRequestCloseIn
+ */
+export type DataRequestCloseIn = {
+    /**
+     * Status
+     */
+    status: 'DONE' | 'CANCELLED';
+};
+
+/**
+ * DataRequestDetailsOut
+ */
+export type DataRequestDetailsOut = {
+    /**
+     * Id
+     */
+    id: string;
+    kind: DataRequestKind;
+    status: DataRequestStatus;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Closed At
+     */
+    closed_at: string | null;
+    user: UserOut | null;
+    /**
+     * Owner Id
+     */
+    owner_id: string | null;
+    closed_by: UserOut | null;
+    /**
+     * Pets
+     */
+    pets: Array<string>;
+    /**
+     * Position Count
+     */
+    position_count: number;
+    /**
+     * Pets With Device
+     */
+    pets_with_device: Array<string>;
+};
+
+/**
+ * DataRequestKind
+ */
+export type DataRequestKind = 'EXPORT' | 'DELETION';
+
+/**
+ * DataRequestOut
+ */
+export type DataRequestOut = {
+    /**
+     * Id
+     */
+    id: string;
+    kind: DataRequestKind;
+    status: DataRequestStatus;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Closed At
+     */
+    closed_at: string | null;
+};
+
+/**
+ * DataRequestStatus
+ */
+export type DataRequestStatus = 'OPEN' | 'DONE' | 'CANCELLED';
 
 /**
  * DeviceIn
@@ -1022,13 +1147,17 @@ export type LoginIn = {
      */
     password: string;
     client: ClientKind;
+    /**
+     * Totp Code
+     */
+    totp_code?: string | null;
 };
 
 /**
  * LoginOut
  */
 export type LoginOut = {
-    user: UserOut;
+    user: MeOut;
     tokens: TokensOut | null;
 };
 
@@ -1106,6 +1235,45 @@ export type LostReportOut = {
      * Closed At
      */
     closed_at: string | null;
+};
+
+/**
+ * MeOut
+ */
+export type MeOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * First Name
+     */
+    first_name: string;
+    /**
+     * Last Name
+     */
+    last_name: string;
+    /**
+     * Phone
+     */
+    phone: string | null;
+    role: Role;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Totp Enabled
+     */
+    totp_enabled: boolean;
+    /**
+     * Totp Setup Required
+     */
+    totp_setup_required: boolean;
 };
 
 /**
@@ -1380,6 +1548,20 @@ export type PageAssignmentOut = {
 };
 
 /**
+ * Page[AuditOut]
+ */
+export type PageAuditOut = {
+    /**
+     * Items
+     */
+    items: Array<AuditOut>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
  * Page[ClinicOut]
  */
 export type PageClinicOut = {
@@ -1415,6 +1597,20 @@ export type PageContractOut = {
      * Items
      */
     items: Array<ContractOut>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * Page[DataRequestDetailsOut]
+ */
+export type PageDataRequestDetailsOut = {
+    /**
+     * Items
+     */
+    items: Array<DataRequestDetailsOut>;
     /**
      * Total
      */
@@ -1503,6 +1699,16 @@ export type PageVetServiceOut = {
      * Total
      */
     total: number;
+};
+
+/**
+ * PasswordIn
+ */
+export type PasswordIn = {
+    /**
+     * Password
+     */
+    password: string;
 };
 
 /**
@@ -1606,6 +1812,25 @@ export type PerimeterOut = {
  * PerimeterShape
  */
 export type PerimeterShape = 'CIRCLE' | 'POLYGON';
+
+/**
+ * PersonOut
+ */
+export type PersonOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * First Name
+     */
+    first_name: string;
+    /**
+     * Last Name
+     */
+    last_name: string;
+    role: Role;
+};
 
 /**
  * PetCreate
@@ -2179,6 +2404,34 @@ export type ReturnIn = {
 export type Role = 'ADMIN' | 'OPERATOR' | 'OWNER';
 
 /**
+ * SettingName
+ */
+export type SettingName = 'perimeter.buffer_m' | 'perimeter.unknown_accuracy_m' | 'perimeter.max_accuracy_m' | 'perimeter.suspect_minutes' | 'perimeter.close_after_minutes' | 'perimeter.fast_interval_s' | 'perimeter.overdue_minutes' | 'escalation.push_again_minutes' | 'escalation.owner_call_minutes' | 'escalation.duty_call_minutes' | 'escalation.backup_call_minutes' | 'escalation.repeat_from_minutes' | 'escalation.repeat_every_minutes' | 'escalation.repeat_for_minutes' | 'escalation.help_after_minutes' | 'escalation.help_answer_minutes' | 'escalation.offline_sms_minutes' | 'escalation.lost_admin_minutes' | 'escalation.ring_seconds' | 'retention.position_days' | 'retention.linked_position_days' | 'app.min_version';
+
+/**
+ * SettingOut
+ */
+export type SettingOut = {
+    name: SettingName;
+    /**
+     * Value
+     */
+    value: number | number | string;
+    /**
+     * Default
+     */
+    default: number | number | string;
+    /**
+     * Minimum
+     */
+    minimum: number | null;
+    /**
+     * Maximum
+     */
+    maximum: number | null;
+};
+
+/**
  * Sex
  */
 export type Sex = 'MALE' | 'FEMALE';
@@ -2254,9 +2507,65 @@ export type StaffIn = {
 };
 
 /**
+ * StatusOut
+ *
+ * When each part last gave a sign of life. Empty: it never did.
+ */
+export type StatusOut = {
+    /**
+     * Server Time
+     */
+    server_time: string;
+    /**
+     * Worker At
+     */
+    worker_at: string | null;
+    /**
+     * Worker Ok
+     */
+    worker_ok: boolean;
+    /**
+     * Traccar Ok
+     */
+    traccar_ok: boolean;
+    /**
+     * Backup At
+     */
+    backup_at: string | null;
+    /**
+     * Backup Ok
+     */
+    backup_ok: boolean;
+    /**
+     * Clean Up At
+     */
+    clean_up_at: string | null;
+};
+
+/**
  * StepKind
  */
 export type StepKind = 'FIRST_PUSH' | 'PUSH_AGAIN' | 'OWNER_CALL' | 'DUTY_CALL' | 'BACKUP_CALL' | 'REPEAT' | 'HELP' | 'OFFER_HELP' | 'HAND_OVER' | 'OWNER_SMS' | 'LOST_DUTY' | 'LOST_ADMIN' | 'BATTERY_LOW' | 'BATTERY_EMPTY';
+
+/**
+ * SubjectOut
+ *
+ * What an entry is about, with the name that it has now.
+ */
+export type SubjectOut = {
+    /**
+     * Kind
+     */
+    kind: 'pet' | 'owner' | 'user' | 'device' | 'collar' | 'clinic';
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
 
 /**
  * TaskOut
@@ -2314,6 +2623,30 @@ export type TokensOut = {
 };
 
 /**
+ * TotpCodeIn
+ */
+export type TotpCodeIn = {
+    /**
+     * Code
+     */
+    code: string;
+};
+
+/**
+ * TotpSetupOut
+ */
+export type TotpSetupOut = {
+    /**
+     * Secret
+     */
+    secret: string;
+    /**
+     * Qr Code
+     */
+    qr_code: string;
+};
+
+/**
  * UserDetailsOut
  */
 export type UserDetailsOut = {
@@ -2343,6 +2676,10 @@ export type UserDetailsOut = {
      */
     is_active: boolean;
     invitation_status: InvitationStatus;
+    /**
+     * Totp Enabled
+     */
+    totp_enabled: boolean;
     /**
      * Last Login At
      */
@@ -2660,6 +2997,64 @@ export type ResetPasswordResponses = {
 
 export type ResetPasswordResponse = ResetPasswordResponses[keyof ResetPasswordResponses];
 
+export type BeginTotpData = {
+    body: PasswordIn;
+    path?: never;
+    query?: never;
+    url: '/api/auth/totp';
+};
+
+export type BeginTotpErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type BeginTotpError = BeginTotpErrors[keyof BeginTotpErrors];
+
+export type BeginTotpResponses = {
+    /**
+     * Successful Response
+     */
+    200: TotpSetupOut;
+};
+
+export type BeginTotpResponse = BeginTotpResponses[keyof BeginTotpResponses];
+
+export type ConfirmTotpData = {
+    body: TotpCodeIn;
+    path?: never;
+    query?: never;
+    url: '/api/auth/totp/confirm';
+};
+
+export type ConfirmTotpErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ConfirmTotpError = ConfirmTotpErrors[keyof ConfirmTotpErrors];
+
+export type ConfirmTotpResponses = {
+    /**
+     * Successful Response
+     */
+    200: MeOut;
+};
+
+export type ConfirmTotpResponse = ConfirmTotpResponses[keyof ConfirmTotpResponses];
+
 export type GetMeData = {
     body?: never;
     path?: never;
@@ -2684,7 +3079,7 @@ export type GetMeResponses = {
     /**
      * Successful Response
      */
-    200: UserOut;
+    200: MeOut;
 };
 
 export type GetMeResponse = GetMeResponses[keyof GetMeResponses];
@@ -2827,6 +3222,40 @@ export type UpdateUserResponses = {
 };
 
 export type UpdateUserResponse = UpdateUserResponses[keyof UpdateUserResponses];
+
+export type ResetUserTotpData = {
+    body?: never;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/users/{user_id}/totp';
+};
+
+export type ResetUserTotpErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ResetUserTotpError = ResetUserTotpErrors[keyof ResetUserTotpErrors];
+
+export type ResetUserTotpResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ResetUserTotpResponse = ResetUserTotpResponses[keyof ResetUserTotpResponses];
 
 export type SendInvitationData = {
     body: InvitationIn;
@@ -5254,3 +5683,417 @@ export type SendTestAlarmResponses = {
 };
 
 export type SendTestAlarmResponse = SendTestAlarmResponses[keyof SendTestAlarmResponses];
+
+export type GetAppConfigData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/app-config';
+};
+
+export type GetAppConfigErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type GetAppConfigError = GetAppConfigErrors[keyof GetAppConfigErrors];
+
+export type GetAppConfigResponses = {
+    /**
+     * Successful Response
+     */
+    200: AppConfigOut;
+};
+
+export type GetAppConfigResponse = GetAppConfigResponses[keyof GetAppConfigResponses];
+
+export type ListSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/settings';
+};
+
+export type ListSettingsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListSettingsError = ListSettingsErrors[keyof ListSettingsErrors];
+
+export type ListSettingsResponses = {
+    /**
+     * Response List Settings
+     *
+     * Successful Response
+     */
+    200: Array<SettingOut>;
+};
+
+export type ListSettingsResponse = ListSettingsResponses[keyof ListSettingsResponses];
+
+export type UpdateSettingsData = {
+    /**
+     * Body
+     */
+    body: {
+        [key in SettingName]?: number | number | string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/settings';
+};
+
+export type UpdateSettingsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type UpdateSettingsError = UpdateSettingsErrors[keyof UpdateSettingsErrors];
+
+export type UpdateSettingsResponses = {
+    /**
+     * Response Update Settings
+     *
+     * Successful Response
+     */
+    200: Array<SettingOut>;
+};
+
+export type UpdateSettingsResponse = UpdateSettingsResponses[keyof UpdateSettingsResponses];
+
+export type GetSystemStatusData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/system';
+};
+
+export type GetSystemStatusErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type GetSystemStatusError = GetSystemStatusErrors[keyof GetSystemStatusErrors];
+
+export type GetSystemStatusResponses = {
+    /**
+     * Successful Response
+     */
+    200: StatusOut;
+};
+
+export type GetSystemStatusResponse = GetSystemStatusResponses[keyof GetSystemStatusResponses];
+
+export type ListAuditLogData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Group
+         */
+        group?: Array<string>;
+        /**
+         * Q
+         */
+        q?: string | null;
+        /**
+         * Pet Id
+         */
+        pet_id?: string | null;
+        /**
+         * Since
+         */
+        since?: string | null;
+        /**
+         * Until
+         */
+        until?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/audit-log';
+};
+
+export type ListAuditLogErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListAuditLogError = ListAuditLogErrors[keyof ListAuditLogErrors];
+
+export type ListAuditLogResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageAuditOut;
+};
+
+export type ListAuditLogResponse = ListAuditLogResponses[keyof ListAuditLogResponses];
+
+export type ListMyDataRequestsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/me/data-requests';
+};
+
+export type ListMyDataRequestsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListMyDataRequestsError = ListMyDataRequestsErrors[keyof ListMyDataRequestsErrors];
+
+export type ListMyDataRequestsResponses = {
+    /**
+     * Response List My Data Requests
+     *
+     * Successful Response
+     */
+    200: Array<DataRequestOut>;
+};
+
+export type ListMyDataRequestsResponse = ListMyDataRequestsResponses[keyof ListMyDataRequestsResponses];
+
+export type RequestDataExportData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/me/data-export';
+};
+
+export type RequestDataExportErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type RequestDataExportError = RequestDataExportErrors[keyof RequestDataExportErrors];
+
+export type RequestDataExportResponses = {
+    /**
+     * Successful Response
+     */
+    200: DataRequestOut;
+};
+
+export type RequestDataExportResponse = RequestDataExportResponses[keyof RequestDataExportResponses];
+
+export type RequestDataDeletionData = {
+    body: PasswordIn;
+    path?: never;
+    query?: never;
+    url: '/api/me/deletion-request';
+};
+
+export type RequestDataDeletionErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type RequestDataDeletionError = RequestDataDeletionErrors[keyof RequestDataDeletionErrors];
+
+export type RequestDataDeletionResponses = {
+    /**
+     * Successful Response
+     */
+    200: DataRequestOut;
+};
+
+export type RequestDataDeletionResponse = RequestDataDeletionResponses[keyof RequestDataDeletionResponses];
+
+export type ListDataRequestsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Closed
+         */
+        closed?: boolean;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/data-requests';
+};
+
+export type ListDataRequestsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListDataRequestsError = ListDataRequestsErrors[keyof ListDataRequestsErrors];
+
+export type ListDataRequestsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageDataRequestDetailsOut;
+};
+
+export type ListDataRequestsResponse = ListDataRequestsResponses[keyof ListDataRequestsResponses];
+
+export type DownloadDataExportData = {
+    body?: never;
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/data-requests/{request_id}/export';
+};
+
+export type DownloadDataExportErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type DownloadDataExportError = DownloadDataExportErrors[keyof DownloadDataExportErrors];
+
+export type DownloadDataExportResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type CloseDataRequestData = {
+    body: DataRequestCloseIn;
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/data-requests/{request_id}/close';
+};
+
+export type CloseDataRequestErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type CloseDataRequestError = CloseDataRequestErrors[keyof CloseDataRequestErrors];
+
+export type CloseDataRequestResponses = {
+    /**
+     * Successful Response
+     */
+    200: DataRequestDetailsOut;
+};
+
+export type CloseDataRequestResponse = CloseDataRequestResponses[keyof CloseDataRequestResponses];
+
+export type ErasePersonalDataData = {
+    body?: never;
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/data-requests/{request_id}/erase';
+};
+
+export type ErasePersonalDataErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ErasePersonalDataError = ErasePersonalDataErrors[keyof ErasePersonalDataErrors];
+
+export type ErasePersonalDataResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ErasePersonalDataResponse = ErasePersonalDataResponses[keyof ErasePersonalDataResponses];

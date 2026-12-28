@@ -42,6 +42,17 @@ const MESSAGES: Record<string, string> = {
   network: 'Nema veze sa serverom. Proverite internet i pokušajte ponovo.',
   invalid_credentials: 'Pogrešan email ili lozinka.',
   too_many_attempts: 'Previše pokušaja. Sačekajte nekoliko minuta, pa pokušajte ponovo.',
+  totp_required: 'Unesite kod iz aplikacije za prijavu.',
+  totp_invalid: 'Kod nije ispravan ili je već upotrebljen. Sačekajte sledeći pa ga unesite.',
+  totp_enabled: 'Dvostruka prijava je već uključena.',
+  totp_not_started: 'Počnite podešavanje od početka.',
+  totp_setup_required:
+    'Prvo uključite dvostruku prijavu na panelu, na računaru. Posle toga se prijavite ovde.',
+  own_totp: 'Za svoj nalog ovo mora da uradi drugi administrator.',
+  wrong_password: 'Lozinka nije tačna.',
+  request_closed: 'Neko je u međuvremenu zatvorio ovaj zahtev.',
+  already_erased: 'Podaci su već obrisani.',
+  device_not_returned: 'Ljubimac još nosi ogrlicu. Prvo upišite njen povraćaj.',
   panel_not_allowed: 'Panel je samo za zaposlene. Vlasnici koriste mobilnu aplikaciju.',
   invalid_code: 'Kod je pogrešan ili je istekao. Zatražite novi.',
   not_authenticated: 'Prijava je istekla. Prijavite se ponovo.',
@@ -126,6 +137,9 @@ const FIELD_MESSAGES: Record<string, string> = {
   shift_too_long: 'Jedno dežurstvo može da traje najviše 7 dana.',
   before_start: 'Ovaj datum mora da bude posle prethodnog.',
   not_found: 'Izabrani podatak više ne postoji.',
+  out_of_range: 'Broj je van dozvoljenog opsega.',
+  version_invalid: 'Unesite tri broja sa tačkama, na primer 1.2.0.',
+  before_previous: 'Ne može da bude manje od prethodnog koraka.',
   period_too_long: 'Izaberite najviše 31 dan.',
   use_assignment: 'Zadužen uređaj menja stanje samo kroz povraćaj.',
   use_lost_report: 'Status „Nestao“ se menja samo prijavom nestanka.',
@@ -142,13 +156,12 @@ export function fieldErrors(error: unknown): Record<string, string> {
   if (!(error instanceof ApiError)) return {};
   return Object.fromEntries(
     Object.entries(error.fields).map(([name, code]) => {
-      // "location.lat" belongs to the field `location`.
-      const field = name.split('.')[0] ?? name;
+      // "location.lat" belongs to the field `location`. The names of settings have a dot too.
+      const isPlace = /\.(lat|lon)$/.test(name) || code.startsWith('model_');
+      const field = isPlace ? (name.split('.')[0] ?? name) : name;
       return [
         field === 'approximate_age_months' ? 'approximate_age' : field,
-        name.includes('.') || code.startsWith('model_')
-          ? PLACE
-          : (FIELD_MESSAGES[code] ?? MESSAGES[code] ?? 'Proverite ovaj podatak.'),
+        isPlace ? PLACE : (FIELD_MESSAGES[code] ?? MESSAGES[code] ?? 'Proverite ovaj podatak.'),
       ];
     }),
   );

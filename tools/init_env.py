@@ -1,10 +1,15 @@
 """Create .env from .env.example with random secrets.
 
 An existing .env keeps all its values. Only what a newer version added is put at the end.
+
+    python3 tools/init_env.py                      a computer for development
+    python3 tools/init_env.py --domain example.rs  a server, for docs/SERVER.md
 """
 
+import argparse
 import re
 import secrets
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,14 +32,28 @@ def with_secrets(text: str) -> str:
     return text
 
 
+def for_server(text: str, domain: str) -> str:
+    text = text.replace("ENVIRONMENT=development\n", "ENVIRONMENT=staging\n")
+    text = text.replace("# DOMAIN=\n", f"DOMAIN={domain}\n")
+    return re.sub(r"^# (COMPOSE_\w+=)", r"\1", text, flags=re.MULTILINE)
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--domain", help="the address of the server, without https://")
+    domain = parser.parse_args().domain
+    if domain is not None and not re.fullmatch(r"[a-z0-9.-]+", domain):
+        sys.exit("The domain may have only small letters, digits, dots and dashes.")
     target = ROOT / ".env"
     example = (ROOT / ".env.example").read_text(encoding="utf-8")
     if not target.exists():
         target.touch(mode=0o600)
-        target.write_text(with_secrets(example), encoding="utf-8")
+        text = for_server(example, domain) if domain else example
+        target.write_text(with_secrets(text), encoding="utf-8")
         print("Created .env")
         return
+    if domain:
+        sys.exit("There is already a .env. Change it by hand, as docs/SERVER.md says.")
     current = target.read_text(encoding="utf-8")
     missing = [
         line + "\n"

@@ -18,8 +18,12 @@ export function account(role: string, email?: string): Account {
   return found;
 }
 
-export async function login(page: Page, { email, password }: Pick<Account, 'email' | 'password'>) {
-  await page.goto('/');
+export async function login(
+  page: Page,
+  { email, password }: Pick<Account, 'email' | 'password'>,
+  address = '/',
+) {
+  await page.goto(address);
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Lozinka').fill(password);
   await page.getByRole('button', { name: 'Prijavi se' }).click();

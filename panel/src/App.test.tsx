@@ -89,3 +89,28 @@ test('logout sends the CSRF token and returns to the login page', async () => {
   const logout = requests.find((r) => r.url.endsWith('/logout'));
   expect(logout?.headers.get('X-CSRF-Token')).toBe('abc123');
 });
+
+test('the second step is asked for after the password', async () => {
+  let code = 'totp_required';
+  serve({
+    '/api/me': () => [401, { code: 'not_authenticated', message: '' }],
+    '/api/auth/login': () => [401, { code, message: '' }],
+  });
+  open();
+  fireEvent.change(await screen.findByLabelText('Email'), { target: { value: 'a@example.com' } });
+  fireEvent.change(screen.getByLabelText('Lozinka'), { target: { value: 'tajna' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Prijavi se' }));
+  fireEvent.change(await screen.findByLabelText('Kod'), { target: { value: '123456' } });
+  expect(screen.queryByRole('alert')).toBeNull();
+  code = 'totp_invalid';
+  fireEvent.click(screen.getByRole('button', { name: 'Potvrdi' }));
+  expect((await screen.findByRole('alert')).textContent).toContain('Kod nije ispravan');
+  expect(await requests.at(-1)?.json()).toMatchObject({ password: 'tajna', totp_code: '123456' });
+});
+
+test('nothing else is shown until the second step is set up', async () => {
+  serve({ '/api/me': () => [200, { ...user('ADMIN'), totp_setup_required: true }] });
+  open('/korisnici');
+  await screen.findByRole('heading', { name: 'Dvostruka prijava' });
+  expect(screen.queryByText('Administracija')).toBeNull();
+});

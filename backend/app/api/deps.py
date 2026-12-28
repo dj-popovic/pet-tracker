@@ -34,7 +34,7 @@ def check_csrf(request: Request, session_token: str) -> None:
         raise ApiError(403, "csrf_failed", "Missing or wrong CSRF token")
 
 
-async def get_auth(
+async def get_any_user(
     request: Request,
     db: Db,
     bearer: Annotated[HTTPAuthorizationCredentials | None, Security(_bearer)],
@@ -50,6 +50,16 @@ async def get_auth(
             check_csrf(request, session_token)
     if user is None:
         raise not_authenticated()
+    return user
+
+
+# Also staff who still have to set up the two-step login. Only for what they need for that.
+AnyUser = Annotated[User, Depends(get_any_user)]
+
+
+async def get_auth(user: AnyUser) -> User:
+    if auth.needs_totp_setup(user):
+        raise ApiError(403, "totp_setup_required", "Set up two-step login first")
     return user
 
 

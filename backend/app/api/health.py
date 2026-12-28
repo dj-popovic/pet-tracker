@@ -1,5 +1,4 @@
 import logging
-from datetime import timedelta
 
 from fastapi import APIRouter, Response
 from sqlalchemy import select
@@ -10,11 +9,10 @@ from app.db import SessionLocal
 from app.models import WorkerHeartbeat
 from app.schemas.auth import HealthOut
 from app.services.traccar import TraccarDep, TraccarError
+from app.services.watchdog import WORKER_TIMEOUT
 
 router = APIRouter(tags=["system"])
 logger = logging.getLogger(__name__)
-
-WORKER_TIMEOUT = timedelta(minutes=2)
 
 
 @router.get("/health")

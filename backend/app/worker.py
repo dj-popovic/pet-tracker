@@ -16,8 +16,17 @@ from app.config import get_settings
 from app.db import SessionLocal, engine
 from app.logs import configure_logging
 from app.models import WorkerHeartbeat
-from app.services import collar_watch, dispatch, perimeter, rate_limit, tracking, walks
+from app.services import (
+    collar_watch,
+    dispatch,
+    perimeter,
+    rate_limit,
+    retention,
+    tracking,
+    walks,
+)
 from app.services.traccar import Traccar, open_traccar
+from app.services.watchdog import CLEAN_UP
 
 logger = logging.getLogger(__name__)
 
@@ -27,12 +36,15 @@ WATCH_SECONDS = 5
 SEND_SECONDS = 2
 SYNC_SECONDS = 60
 CATCH_UP_SECONDS = 5 * 60
+# How often it looks whether a day has passed.
+CLEAN_UP_SECONDS = 10 * 60
 
 CATCH_UP = "traccar_catch_up"
 # Traccar gives up on a position within minutes, so the last hour is usually enough.
 _RECENT = timedelta(hours=1)
 # Every so often it looks further back, for collars that send a whole day at once.
-_DEEP = timedelta(days=1)
+_DAY = timedelta(days=1)
+_DEEP = _DAY
 _DEEP_EVERY = timedelta(hours=1)
 _LONGEST = timedelta(days=7)
 
@@ -57,6 +69,20 @@ async def tick() -> None:
         await db.commit()
     # Last: a tick that fails must not look alive.
     await beat()
+
+
+async def clean_up() -> bool:
+    """Once a day, also when the worker was restarted in the meantime."""
+    now = utcnow()
+    async with SessionLocal() as db:
+        last = await db.scalar(
+            select(WorkerHeartbeat.last_beat_at).where(WorkerHeartbeat.name == CLEAN_UP)
+        )
+    if last and now - last < _DAY:
+        return False
+    await retention.run()
+    await beat(CLEAN_UP, now)
+    return True
 
 
 class CatchUp:
@@ -114,6 +140,7 @@ async def main() -> None:
             _repeat("escalation", SEND_SECONDS, stop, dispatch.sweep),
             _repeat("pace", WATCH_SECONDS, stop, lambda: pace.run(traccar)),
             _repeat("sync", SYNC_SECONDS, stop, lambda: tracking.sync_devices(traccar)),
+            _repeat("clean_up", CLEAN_UP_SECONDS, stop, clean_up),
             _repeat("catch_up", CATCH_UP_SECONDS, stop, lambda: catch_up.run(traccar)),
         )
     await engine.dispose()

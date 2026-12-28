@@ -1,4 +1,4 @@
-import { ApiError, getMe, login, logout, unwrap, type UserOut } from '@pet-tracker/api-client';
+import { ApiError, getMe, login, logout, unwrap, type MeOut } from '@pet-tracker/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ME_KEY } from './api';
 
@@ -6,7 +6,7 @@ import { ME_KEY } from './api';
 export function useMe() {
   return useQuery({
     queryKey: ME_KEY,
-    queryFn: async (): Promise<UserOut | null> => {
+    queryFn: async (): Promise<MeOut | null> => {
       try {
         return await unwrap(getMe());
       } catch (error) {
@@ -21,7 +21,7 @@ export function useMe() {
 export function useLogin() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: { email: string; password: string }) =>
+    mutationFn: (body: { email: string; password: string; totp_code?: string }) =>
       unwrap(login({ body: { ...body, client: 'PANEL' } })),
     onSuccess: ({ user }) => queryClient.setQueryData(ME_KEY, user),
   });

@@ -15,7 +15,7 @@ export type SessionStorage = {
 };
 
 export type AuthApi = {
-  login(body: { email: string; password: string }): Promise<LoginOut>;
+  login(body: { email: string; password: string; totp_code?: string }): Promise<LoginOut>;
   refresh(refreshToken: string): Promise<TokensOut>;
   logout(refreshToken: string): Promise<unknown>;
 };
@@ -65,8 +65,13 @@ export class Session {
     );
   }
 
-  async login(email: string, password: string): Promise<void> {
-    const { user, tokens } = await this.api.login({ email, password });
+  /** `code` is the second step, which only the staff has. */
+  async login(email: string, password: string, code?: string): Promise<void> {
+    const { user, tokens } = await this.api.login({
+      email,
+      password,
+      ...(code !== undefined && { totp_code: code }),
+    });
     if (!tokens) throw new ApiError('unknown');
     await this.save({ refreshToken: tokens.refresh_token, user });
     this.accessToken = tokens.access_token;

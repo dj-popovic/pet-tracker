@@ -4,14 +4,15 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 
-from app.api.deps import ClientIp, CurrentUser, require
+from app.api.auth import me_out
+from app.api.deps import AnyUser, ClientIp, require
 from app.db import Db
 from app.errors import ApiError, not_found
 from app.models import Role, User
 from app.schemas.common import Page, PagingDep, Search, merge
-from app.schemas.users import StaffFields, StaffIn, UserDetailsOut, UserOut, UserPatch
+from app.schemas.users import MeOut, StaffFields, StaffIn, UserDetailsOut, UserOut, UserPatch
 from app.services import audit, invitations
-from app.services.auth import discard_reset_codes, revoke_all_logins
+from app.services.auth import discard_reset_codes, remove_totp, revoke_all_logins
 from app.services.permissions import Permission
 from app.services.records import apply, matches, save
 
@@ -26,6 +27,7 @@ async def _out(db: Db, users: list[User]) -> list[UserDetailsOut]:
         UserDetailsOut(
             **UserOut.model_validate(user).model_dump(),
             invitation_status=statuses[user.id],
+            totp_enabled=user.totp_enabled,
             last_login_at=user.last_login_at,
         )
         for user in users
@@ -33,8 +35,8 @@ async def _out(db: Db, users: list[User]) -> list[UserDetailsOut]:
 
 
 @router.get("/me")
-async def get_me(user: CurrentUser) -> UserOut:
-    return UserOut.model_validate(user)
+async def get_me(user: AnyUser) -> MeOut:
+    return me_out(user)
 
 
 @router.get("/users")
@@ -107,3 +109,19 @@ async def update_user(
         audit.record(db, "user.updated", actor_id=admin.id, ip=ip, details=details)
     await db.commit()
     return (await _out(db, [user]))[0]
+
+
+@router.delete("/users/{user_id}/totp", status_code=204)
+async def reset_user_totp(user_id: uuid.UUID, db: Db, admin: Admin, ip: ClientIp) -> None:
+    """For somebody who lost their phone. They set it up again at the next login."""
+    if user_id == admin.id:
+        # Otherwise an unlocked computer would be enough to remove the protection.
+        raise ApiError(409, "own_totp", "Another admin must do this")
+    user = await db.scalar(select(User).where(User.id == user_id).with_for_update(key_share=True))
+    if user is None:
+        raise not_found()
+    if user.totp_enabled:
+        await remove_totp(db, user)
+        details = {"user_id": str(user.id)}
+        audit.record(db, "user.totp_removed", actor_id=admin.id, ip=ip, details=details)
+        await db.commit()

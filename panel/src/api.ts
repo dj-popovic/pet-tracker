@@ -31,6 +31,10 @@ export function createQueryClient(): QueryClient {
     if (error instanceof ApiError && error.code === 'not_authenticated') {
       queryClient.setQueryData(ME_KEY, null);
     }
+    // The second step has just become mandatory: `/api/me` says so, and the app shows its page.
+    if (error instanceof ApiError && error.code === 'totp_setup_required') {
+      void queryClient.invalidateQueries({ queryKey: ME_KEY });
+    }
   };
   const queryClient: QueryClient = new QueryClient({
     queryCache: new QueryCache({ onError }),

@@ -132,6 +132,31 @@ Server odbija da se pokrene kao produkcija dok su poruke simulirane.
 - Umesto tabele `mobile_devices` postoji samo prekidač po korisniku. Prava tabela, po telefonu,
   dolazi sa pravim obaveštenjima.
 
+## Urađeno u fazi 7 (bez servera i prodavnica)
+
+Napravljeno je i isprobano sve što ne traži uslugu koja se plaća. Server, domen i nalozi u
+prodavnicama nisu kupljeni, pa uslov faze 7 (TestFlight i zatvoreni test) nije ispunjen. Postupci su u
+`docs/SERVER.md` i `docs/PRODAVNICE.md`.
+
+- **Dvostruka prijava** je obavezna za admina i operatera na serveru (`staging` i `production`), a
+  dobrovoljna u razvoju. `REQUIRE_TOTP=true` je uključuje i na računaru. Uključuje se samo na panelu.
+- Nema rezervnih kodova. Izgubljen telefon rešava drugi administrator, a jedinom administratoru
+  pomaže komanda na serveru. Isti kod ne može da se upotrebi dva puta.
+- Tajna za kodove je šifrovana ključem iz `SECRET_KEY`. Promena tog ključa traži novo podešavanje.
+- Novo okruženje **`staging`**: strogo kao produkcija, ali sa simuliranim porukama.
+- **Podešavanja** se menjaju na panelu. Dva se ne prikazuju, jer se na njih oslanjaju tekstovi i forme
+  aplikacija: najduža pauza (12 h) i koliko je stara lokacija još poznata (10 min).
+- **Čuvanje podataka** radi jednom dnevno. Uz alarm se čuva kretanje od sat vremena pre otvaranja do
+  zatvaranja, a uz nestanak od 24 h pre nego što je ljubimac poslednji put viđen. Slaba baterija se ne
+  računa. Traccar čuva 14 dana. Istekle prijave i kodovi se brišu posle 30 dana.
+- **Izvoz i brisanje**: vlasnik traži u aplikaciji, a administrator radi na panelu (Zadaci → Zahtevi
+  vlasnika). Brisanje traži lozinku i nije moguće dok ogrlica nije vraćena. Zahtev ostaje bez imena, a
+  audit log bez osobe i IP adrese.
+- **Nadzor**: upozorenje kada `worker` stane duže od 2 min ili kada kopija kasni više od 36 h, jednom po
+  prekidu.
+- **Rezervna kopija** svake noći, 14 dana. Vraćanje je isprobano na praznoj instalaciji 28.12.2026.
+- **Najstarija verzija aplikacije** je u podešavanjima. Bez interneta aplikacija radi dalje.
+
 ## Otvoreno
 
 Sve što nije odlučeno, uz cene i šta faza 6 dobija u finalnoj verziji, stoji u `docs/OTVORENA-PITANJA.md`.

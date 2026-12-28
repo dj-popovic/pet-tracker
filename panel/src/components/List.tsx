@@ -13,8 +13,9 @@ export type Column<T> = { title: string; cell: (item: T) => ReactNode };
 type ListQuery = { q?: string; limit: number; offset: number };
 
 /** A searchable, paged table. The search and the page are in the address, so links keep them. */
-export function RecordList<T extends { id: string }>({
+export function RecordList<T extends { id: string }, F extends object = object>({
   queryKey,
+  filters,
   load,
   columns,
   rowLink,
@@ -23,10 +24,12 @@ export function RecordList<T extends { id: string }>({
   empty,
 }: {
   queryKey: string;
-  load: (query: ListQuery) => Promise<PageOf<T>>;
+  /** Sent with the search. The page that has them keeps them in the address. */
+  filters?: F;
+  load: (query: ListQuery & F) => Promise<PageOf<T>>;
   columns: Column<T>[];
   /** The first column links here. */
-  rowLink: (item: T) => string;
+  rowLink?: (item: T) => string;
   searchLabel: string;
   icon: LucideIcon;
   empty: string;
@@ -45,18 +48,39 @@ export function RecordList<T extends { id: string }>({
   useEffect(() => {
     if (text.trim() === q) return;
     const timer = setTimeout(
-      () => setParams(text.trim() ? { q: text.trim() } : {}, { replace: true }),
+      () =>
+        setParams(
+          (old) => {
+            const next = new URLSearchParams(old);
+            if (text.trim()) next.set('q', text.trim());
+            else next.delete('q');
+            next.delete('strana');
+            return next;
+          },
+          { replace: true },
+        ),
       300,
     );
     return () => clearTimeout(timer);
   }, [text, q, setParams]);
 
   const query = useQuery({
-    queryKey: [queryKey, 'list', q, page],
-    queryFn: () => load({ q: q || undefined, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
+    queryKey: [queryKey, 'list', q, page, filters],
+    queryFn: () =>
+      load({
+        ...(filters as F),
+        q: q || undefined,
+        limit: PAGE_SIZE,
+        offset: (page - 1) * PAGE_SIZE,
+      }),
     placeholderData: keepPreviousData,
   });
-  const goTo = (next: number) => setParams({ ...(q && { q }), strana: String(next) });
+  const goTo = (next: number) =>
+    setParams((old) => {
+      const changed = new URLSearchParams(old);
+      changed.set('strana', String(next));
+      return changed;
+    });
 
   return (
     <div className="flex flex-col gap-4">

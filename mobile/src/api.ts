@@ -37,6 +37,11 @@ export function configureApi(): void {
   client.setConfig({ baseUrl: serverUrl(), credentials: 'omit', fetch: fetchWithTimeout });
 }
 
+/** A public page of the panel, such as the privacy policy. */
+export function pageUrl(path: string): string {
+  return `${client.getConfig().baseUrl}${path}`;
+}
+
 /** The server returns links to photos without its own address. */
 export function photoSource(path: string): { uri: string } {
   return { uri: `${client.getConfig().baseUrl}${path}` };

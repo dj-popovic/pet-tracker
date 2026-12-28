@@ -8,7 +8,11 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    environment: Literal["development", "test", "production"] = "development"
+    # "staging" is a trial server on the internet: as strict as production, but the messages may
+    # be simulated.
+    environment: Literal["development", "test", "staging", "production"] = "development"
+    # Two-step login for the staff. Always on for a server on the internet.
+    require_totp: bool = False
     database_url: str
     secret_key: str = Field(min_length=32)
     # Only the logging adapter exists so far; a real one is chosen before going live.
@@ -28,6 +32,14 @@ class Settings(BaseSettings):
     panel_session_idle_ttl: timedelta = timedelta(hours=12)
     password_reset_ttl: timedelta = timedelta(minutes=30)
     invitation_ttl: timedelta = timedelta(days=7)
+
+    @property
+    def is_public(self) -> bool:
+        return self.environment in ("staging", "production")
+
+    @property
+    def totp_required(self) -> bool:
+        return self.require_totp or self.is_public
 
     @model_validator(mode="after")
     def _safe_in_production(self) -> Self:

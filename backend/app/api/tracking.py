@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import uuid
+from collections.abc import Awaitable
 from contextlib import suppress
 from datetime import timedelta
 from typing import Annotated
@@ -16,7 +17,7 @@ from app.clock import utcnow
 from app.config import get_settings
 from app.db import Db, SessionLocal
 from app.errors import ApiError, not_authenticated
-from app.models import Device, DeviceAssignment, Position, Role
+from app.models import Device, DeviceAssignment, Position, Role, User
 from app.schemas.common import invalid
 from app.schemas.tracking import HistoryOut, LiveMessage, LiveOut
 from app.services import audit, auth, rate_limit
@@ -124,6 +125,11 @@ class _Login(BaseModel):
     csrf_token: str = ""
 
 
+async def _ready(login: Awaitable[User | None]) -> User | None:
+    user = await login
+    return None if user and auth.needs_totp_setup(user) else user
+
+
 async def _login(socket: WebSocket) -> Connection | None:
     try:
         text = await asyncio.wait_for(socket.receive_text(), LOGIN_TIMEOUT_S)
@@ -131,10 +137,10 @@ async def _login(socket: WebSocket) -> Connection | None:
     except (TimeoutError, ValidationError, KeyError):
         return None
     if token := login.access_token:
-        return Connection(lambda db: auth.user_from_access_token(db, token))
+        return Connection(lambda db: _ready(auth.user_from_access_token(db, token)))
     cookie = socket.cookies.get(SESSION_COOKIE)
     if cookie and same(login.csrf_token, auth.csrf_token(cookie)):
-        return Connection(lambda db: auth.user_from_panel_session(db, cookie, touch=False))
+        return Connection(lambda db: _ready(auth.user_from_panel_session(db, cookie, touch=False)))
     return None
 
 

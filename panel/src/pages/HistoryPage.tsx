@@ -24,14 +24,16 @@ import { useQuery } from '@tanstack/react-query';
 import { MapPinOff, Pause, Play } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
+import { useMe } from '../auth';
 import { MapView } from '../components/MapView';
 import { Page, QueryView } from '../components/Page';
-import { Button, EmptyState, Field, Notice, Select } from '../components/ui';
+import { Button, ButtonLink, EmptyState, Field, Notice, Select } from '../components/ui';
 
 /** The period is in the address, as two dates: `?od=2026-05-30&do=2026-05-31`. */
 export function HistoryPage() {
   const { id = '' } = useParams();
   const [params, setParams] = useSearchParams();
+  const me = useMe();
   const today = localToday();
   const from = params.get('od') ?? today;
   const to = params.get('do') ?? today;
@@ -68,6 +70,13 @@ export function HistoryPage() {
     <Page
       title={`Istorija kretanja${pet.data ? `: ${pet.data.name}` : ''}`}
       back={{ to: `/ljubimci/${id}`, label: pet.data?.name ?? 'Nazad' }}
+      actions={
+        me.data?.role === 'ADMIN' && (
+          <ButtonLink kind="secondary" to={`/audit-log?vrsta=kretanje&ljubimac=${id}`}>
+            Ko je gledao kretanje
+          </ButtonLink>
+        )
+      }
     >
       <div className="flex flex-wrap items-end gap-3">
         <fieldset className="flex flex-wrap gap-2">

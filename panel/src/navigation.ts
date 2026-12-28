@@ -13,8 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-/** `phase` marks a screen that is not built yet. */
-export type Page = { path: string; label: string; icon: LucideIcon; phase?: number };
+export type Page = { path: string; label: string; icon: LucideIcon };
 
 export const PAGES: Page[] = [
   { path: '/', label: 'Mapa uživo', icon: Map },
@@ -30,6 +29,6 @@ export const PAGES: Page[] = [
 /** Hidden from operators here. The server refuses them as well. */
 export const ADMIN_PAGES: Page[] = [
   { path: '/korisnici', label: 'Korisnici', icon: UserCog },
-  { path: '/podesavanja', label: 'Podešavanja', icon: Settings, phase: 7 },
-  { path: '/audit-log', label: 'Audit log', icon: ScrollText, phase: 7 },
+  { path: '/podesavanja', label: 'Podešavanja', icon: Settings },
+  { path: '/audit-log', label: 'Audit log', icon: ScrollText },
 ];

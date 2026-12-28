@@ -293,6 +293,35 @@ Drži otvorene i mobilnu (kao `vlasnik1`) i panel (kao admin).
 | O15 | Klik na vreme bez dežurnog → izaberi osobu i kraj → Sačuvaj         | Dežurstvo je dodato, a upozorenje je manje ili ga nema                              |
 | O16 | `--imei 000000000000005 --scenario low_battery --speed 60`          | Garfild: alarm „Slaba baterija“, a ispod 10% i zadatak „Prazna baterija“            |
 
+## R. Bezbednost, podešavanja i podaci
+
+Za kodove je potrebna aplikacija na telefonu, na primer Google Authenticator.
+
+| #   | Šta radiš                                                                         | Šta mora da se desi                                                         |
+| --- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| R1  | Panel kao operater → klik na svoje ime dole levo → lozinka → skeniraj sliku → kod | „Uključena“                                                                 |
+| R2  | Odjavi se i prijavi ponovo                                                        | Posle lozinke traži kod. Pogrešan ili već upotrebljen kod se odbija         |
+| R3  | Mobilna kao isti operater                                                         | I ona traži kod                                                             |
+| R4  | Panel kao admin → Korisnici → taj operater → Poništi dvostruku prijavu            | Traži potvrdu. Operater je odjavljen, a sledeća prijava je bez koda         |
+| R5  | Podešavanja                                                                       | Stanje sistema. „Rezervna kopija“ piše da nije uključena, što je ovde tačno |
+| R6  | Upiši 5000 u bilo koje polje sa minutima → Sačuvaj                                | Poruka pored polja, ništa nije sačuvano                                     |
+| R7  | Najstarija dozvoljena verzija: 9.0.0, pa otvori mobilnu                           | „Ažurirajte aplikaciju“, bez ičega drugog. Vrati na 0.0.0!                  |
+| R8  | Audit log → Vrsta: Podešavanja                                                    | Ko je, kada i šta promenio, sa starom i novom vrednošću                     |
+| R9  | Ljubimac → Istorija kretanja → Ko je gledao kretanje                              | Samo pregledi za tog ljubimca, uključujući tvoj                             |
+| R10 | Mobilna kao `vlasnik3` → Profil → Zatraži kopiju podataka                         | „Čeka na odgovor“                                                           |
+| R11 | Obriši nalog → pogrešna, pa ispravna lozinka                                      | Prvo greška, pa zahtev čeka. Ništa još nije obrisano                        |
+| R12 | Panel kao admin → Zadaci → Zahtevi vlasnika → Preuzmi podatke                     | ZIP sa podacima, kretanjem i slikama                                        |
+| R13 | Zahtev za brisanje istog vlasnika                                                 | Ne može dok ljubimci nose ogrlice. „Vlasnik je odustao“ zatvara zahtev      |
+| R14 | Otvori http://localhost:8090/privatnost bez prijave                               | Nacrt politike privatnosti                                                  |
+
+Ako ostaneš bez kodova na jedinom admin nalogu:
+
+```bash
+docker compose exec api python -m app.admin reset-totp admin@example.com
+```
+
+Proba rezervne kopije i vraćanja je u `docs/SERVER.md`.
+
 ## H. Izgled
 
 | #   | Šta radiš                                       | Šta mora da se desi                       |

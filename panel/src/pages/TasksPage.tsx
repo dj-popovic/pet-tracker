@@ -2,51 +2,89 @@ import { completeTask, errorText, listTasks, unwrap, type TaskOut } from '@pet-t
 import { formatDateTime } from '@pet-tracker/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ClipboardCheck } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { NavLink, useSearchParams } from 'react-router';
+import { useMe } from '../auth';
 import { Page, QueryView } from '../components/Page';
+import { DataRequests } from '../components/DataRequests';
 import { Button, ButtonLink, Card, EmptyState, Notice } from '../components/ui';
 
 const TITLE = { CHECK_PERIMETER: 'Proveri perimetar', LOW_BATTERY: 'Prazna baterija' };
 
 export function TasksPage() {
   const [params] = useSearchParams();
-  const completed = params.get('prikaz') === 'zavrseni';
+  const isAdmin = useMe().data?.role === 'ADMIN';
+  const view = params.get('prikaz');
+  if (isAdmin && view === 'zahtevi') {
+    return (
+      <Frame view={view} isAdmin>
+        <DataRequests />
+      </Frame>
+    );
+  }
+  return (
+    <Frame view={view} isAdmin={isAdmin}>
+      <Tasks completed={view === 'zavrseni'} />
+    </Frame>
+  );
+}
+
+function Frame({
+  view,
+  isAdmin,
+  children,
+}: {
+  view: string | null;
+  isAdmin: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Page title="Zadaci" narrow>
+      <nav aria-label="Prikaz zadataka" className="flex flex-wrap gap-2">
+        <Tab to="/zadaci" active={view !== 'zavrseni' && view !== 'zahtevi'}>
+          Otvoreni
+        </Tab>
+        <Tab to="/zadaci?prikaz=zavrseni" active={view === 'zavrseni'}>
+          Završeni
+        </Tab>
+        {isAdmin && (
+          <Tab to="/zadaci?prikaz=zahtevi" active={view === 'zahtevi'}>
+            Zahtevi vlasnika
+          </Tab>
+        )}
+      </nav>
+      {children}
+    </Page>
+  );
+}
+
+function Tasks({ completed }: { completed: boolean }) {
   const tasks = useQuery({
     queryKey: ['tasks', completed],
     queryFn: () => unwrap(listTasks({ query: { completed, limit: 200 } })),
   });
   return (
-    <Page title="Zadaci" narrow>
-      <nav aria-label="Prikaz zadataka" className="flex gap-2">
-        <Tab to="/zadaci" active={!completed}>
-          Otvoreni
-        </Tab>
-        <Tab to="/zadaci?prikaz=zavrseni" active={completed}>
-          Završeni
-        </Tab>
-      </nav>
-      <QueryView query={tasks}>
-        {({ items, total }) => (
-          <>
-            {items.map((task) => (
-              <Task key={task.id} task={task} />
-            ))}
-            {total > items.length && (
-              <p>
-                Prikazano je prvih {items.length} od {total}.
-              </p>
-            )}
-            {total === 0 && (
-              <Card>
-                <EmptyState icon={ClipboardCheck}>
-                  {completed ? 'Još nema završenih zadataka.' : 'Nema otvorenih zadataka.'}
-                </EmptyState>
-              </Card>
-            )}
-          </>
-        )}
-      </QueryView>
-    </Page>
+    <QueryView query={tasks}>
+      {({ items, total }) => (
+        <>
+          {items.map((task) => (
+            <Task key={task.id} task={task} />
+          ))}
+          {total > items.length && (
+            <p>
+              Prikazano je prvih {items.length} od {total}.
+            </p>
+          )}
+          {total === 0 && (
+            <Card>
+              <EmptyState icon={ClipboardCheck}>
+                {completed ? 'Još nema završenih zadataka.' : 'Nema otvorenih zadataka.'}
+              </EmptyState>
+            </Card>
+          )}
+        </>
+      )}
+    </QueryView>
   );
 }
 

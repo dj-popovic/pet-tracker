@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useMyContact } from '@/queries';
 import { AccountScreen } from '@/ui/AccountScreen';
 import { Button, Notice } from '@/ui/components';
+import { MyDataCard } from '@/ui/MyDataCard';
 import { NotificationsCard } from '@/ui/NotificationsCard';
 import { Card, Detail, QueryView } from '@/ui/page';
 
@@ -38,6 +39,7 @@ export default function ProfileScreen() {
           )
         }
       </QueryView>
+      <MyDataCard />
     </AccountScreen>
   );
 }

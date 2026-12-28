@@ -1,7 +1,7 @@
 import enum
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, Enum, Index, String, func, true
+from sqlalchemy import BigInteger, CheckConstraint, Enum, Index, String, func, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -31,9 +31,19 @@ class User(Base):
     # Stands in for the permission on the phone until the real push exists (see docs/ODLUKE.md).
     push_enabled: Mapped[bool] = mapped_column(default=True, server_default=true())
     last_test_alarm_at: Mapped[datetime | None]
+    # The second step of a staff login, encrypted. In use only once `totp_enabled_at` is set.
+    totp_secret: Mapped[str | None] = mapped_column(String(255))
+    totp_enabled_at: Mapped[datetime | None]
+    # Of the last accepted code, which must not work twice.
+    totp_last_step: Mapped[int | None] = mapped_column(BigInteger)
 
     __table_args__ = (
         Index("uq_users_email_lower", func.lower(email), unique=True),
         CheckConstraint("role = 'OWNER' OR phone IS NOT NULL", name="staff_phone"),
+        CheckConstraint("totp_enabled_at IS NULL OR totp_secret IS NOT NULL", name="totp_complete"),
         CheckConstraint(r"phone ~ '^\+[1-9][0-9]{6,14}$'", name="phone_e164"),
     )
+
+    @property
+    def totp_enabled(self) -> bool:
+        return self.totp_enabled_at is not None

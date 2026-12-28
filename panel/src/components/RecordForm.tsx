@@ -57,8 +57,9 @@ export function RecordForm({
         onSubmit(values);
       }}
     >
-      {form.map(({ title, fields }) => (
+      {form.map(({ title, note, fields }) => (
         <Card key={title} title={title}>
+          {note && <p className="text-text-muted mb-5">{note}</p>}
           <div className="@container">
             <div className="grid gap-5 @md:grid-cols-2">
               {fields

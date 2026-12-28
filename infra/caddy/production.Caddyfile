@@ -1,0 +1,10 @@
+# Caddy gets the certificate by itself and renews it. With DOMAIN=localhost it signs its own,
+# for trying this out on a computer.
+{
+	admin off
+}
+
+{$DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+	import /etc/caddy/routes.caddy
+}

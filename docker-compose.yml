@@ -5,6 +5,7 @@ x-backend: &backend
   image: pet-tracker-backend
   environment: &backend-env
     ENVIRONMENT: ${ENVIRONMENT:-development}
+    REQUIRE_TOTP: ${REQUIRE_TOTP:-false}
     DATABASE_URL: postgresql+psycopg://pet_tracker:${POSTGRES_PASSWORD:?run python3 tools/init_env.py}@db:5432/pet_tracker
     SECRET_KEY: ${SECRET_KEY:?run python3 tools/init_env.py}
     MEDIA_DIR: /data/media
@@ -117,9 +118,34 @@ services:
       - '${HTTP_PORT:-8090}:8080'
     volumes:
       - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./infra/caddy/routes.caddy:/etc/caddy/routes.caddy:ro
     depends_on:
       api: { condition: service_healthy }
       panel: { condition: service_started }
+    restart: unless-stopped
+
+  # Copies both databases and the photos every night. On the server it always runs; elsewhere it
+  # is started with `docker compose --profile backup up -d`. See docs/SERVER.md.
+  backup:
+    profiles: [backup]
+    image: postgis/postgis:18-3.6
+    init: true
+    environment:
+      PGHOST: db
+      PGUSER: pet_tracker
+      PGPASSWORD: ${POSTGRES_PASSWORD:?run python3 tools/init_env.py}
+      TZ: Europe/Belgrade
+    volumes:
+      - ./infra/backup/backup.sh:/usr/local/bin/backup:ro
+      - ./infra/backup/restore.sh:/usr/local/bin/restore:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+      - media:/data/media
+    entrypoint: ['bash']
+    command: ['/usr/local/bin/backup']
+    depends_on:
+      # Traccar's database is copied too, so it must exist.
+      traccar-db: { condition: service_completed_successfully }
+      migrate: { condition: service_completed_successfully }
     restart: unless-stopped
 
   # The mobile app's screens in a browser, only for trying them out. Started with

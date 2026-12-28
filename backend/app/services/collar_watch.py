@@ -34,7 +34,7 @@ CHARGED_PERCENT = 25
 _WATCHED = (AlarmType.DEVICE_OFFLINE, AlarmType.LOW_BATTERY)
 
 
-async def _worn(db: AsyncSession, pet_id: uuid.UUID) -> tuple[Pet, Device | None]:
+async def _worn(db: AsyncSession, pet_id: uuid.UUID) -> tuple[Pet | None, Device | None]:
     """The pet, locked, and the collar it wears."""
     pet = await db.scalar(
         select(Pet)
@@ -43,7 +43,7 @@ async def _worn(db: AsyncSession, pet_id: uuid.UUID) -> tuple[Pet, Device | None
         .execution_options(populate_existing=True)
     )
     if pet is None:
-        raise RuntimeError("pets are never deleted")
+        return None, None
     device = await db.scalar(
         select(Device)
         .join(DeviceAssignment)
@@ -149,6 +149,9 @@ async def _battery(db: AsyncSession, pet: Pet, device: Device) -> bool:
 
 async def _look(db: AsyncSession, pet_id: uuid.UUID) -> None:
     pet, device = await _worn(db, pet_id)
+    if pet is None:
+        # The owner's data was deleted a moment ago.
+        return
     state = await lock_state(db, pet_id)
     if device is None or pet.status not in (PetStatus.ACTIVE, PetStatus.LOST):
         changed = [await _close(db, pet_id, type_, "Ogrlica je skinuta.") for type_ in _WATCHED]

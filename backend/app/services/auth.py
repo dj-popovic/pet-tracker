@@ -11,7 +11,7 @@ from app.config import get_settings
 from app.errors import ApiError
 from app.models import PanelSession, PasswordResetCode, RefreshToken, Role, User
 from app.notifications.email import EmailMessage
-from app.services import audit
+from app.services import audit, totp
 from app.services.passwords import hash_password_async, verify_password
 from app.services.rate_limit import Limit, hit, reset
 from app.services.secrets import keyed_hash, new_code, new_token, normalize_code
@@ -35,8 +35,39 @@ async def find_user(db: AsyncSession, email: str) -> User | None:
 # --- login -----------------------------------------------------------------
 
 
+def needs_totp_setup(user: User) -> bool:
+    """The staff may not do anything before that, except set it up."""
+    return get_settings().totp_required and user.role is not Role.OWNER and not user.totp_enabled
+
+
+async def check_second_step(db: AsyncSession, user: User, code: str, *, ip: str) -> None:
+    """Accepts each code once. `user.totp_secret` must be set."""
+    # Counted before the check, so that guessing stops also when a guess is right.
+    limit = Limit("totp", str(user.id), 10, _QUARTER)
+    await hit(db, limit)
+    step = totp.matching_step(totp.decrypt(user.totp_secret or ""), code, utcnow())
+    used = User.totp_last_step
+    accepted = step is not None and await db.scalar(
+        update(User)
+        .where(User.id == user.id, used.is_(None) | (used < step))
+        .values(totp_last_step=step)
+        .returning(User.id)
+    )
+    if not accepted:
+        audit.record(db, "auth.totp_failed", actor_id=user.id, ip=ip)
+        await db.commit()
+        raise ApiError(401, "totp_invalid", "Wrong code from the authenticator app")
+    await reset(db, limit)
+
+
 async def authenticate(
-    db: AsyncSession, email: str, password: str, *, ip: str, panel: bool
+    db: AsyncSession,
+    email: str,
+    password: str,
+    *,
+    ip: str,
+    panel: bool,
+    totp_code: str | None = None,
 ) -> User:
     per_pair = Limit("login", f"{email.lower()}|{ip}", 5, _QUARTER)
     await hit(
@@ -54,6 +85,12 @@ async def authenticate(
         raise ApiError(401, "invalid_credentials", "Wrong email or password")
     if panel and user.role is Role.OWNER:
         raise ApiError(403, "panel_not_allowed", "Owners use the mobile app")
+    if user.totp_enabled:
+        if not totp_code:
+            raise ApiError(401, "totp_required", "Send the code from the authenticator app")
+        await check_second_step(db, user, totp_code, ip=ip)
+    elif not panel and needs_totp_setup(user):
+        raise ApiError(403, "totp_setup_required", "Set up two-step login in the panel first")
     await reset(db, per_pair)
     user.last_login_at = utcnow()
     details = {"client": "PANEL" if panel else "MOBILE"}
@@ -308,6 +345,57 @@ async def reset_password(
     await revoke_all_logins(db, user.id)
     audit.record(db, "auth.password_reset", actor_id=user.id, ip=ip)
     await db.commit()
+
+
+# --- two-step login --------------------------------------------------------
+
+
+async def begin_totp(db: AsyncSession, user: User, password: str, *, ip: str) -> str:
+    """A new secret, which starts to count once a code made with it is confirmed.
+
+    The password: somebody at an unlocked computer could otherwise lock the user out.
+    """
+    if user.totp_enabled:
+        raise ApiError(409, "totp_enabled", "Two-step login is already on")
+    await confirm_password(db, user, password, ip=ip)
+    secret = totp.new_secret()
+    user.totp_secret = totp.encrypt(secret)
+    user.totp_last_step = None
+    await db.commit()
+    return secret
+
+
+async def enable_totp(db: AsyncSession, user: User, code: str, *, ip: str) -> None:
+    """Ends every login of the user: they were made without the second step."""
+    if user.totp_enabled:
+        raise ApiError(409, "totp_enabled", "Two-step login is already on")
+    if user.totp_secret is None:
+        raise ApiError(409, "totp_not_started", "Ask for a secret first")
+    await check_second_step(db, user, code, ip=ip)
+    user.totp_enabled_at = utcnow()
+    await revoke_all_logins(db, user.id)
+    audit.record(db, "auth.totp_enabled", actor_id=user.id, ip=ip)
+
+
+async def remove_totp(db: AsyncSession, user: User) -> None:
+    """For a lost phone."""
+    user.totp_enabled_at = None
+    user.totp_secret = None
+    user.totp_last_step = None
+    await revoke_all_logins(db, user.id)
+
+
+async def confirm_password(db: AsyncSession, user: User, password: str, *, ip: str) -> None:
+    """For what somebody else at the user's phone or computer must not do."""
+    limit = Limit("password", str(user.id), 5, _QUARTER)
+    await hit(db, limit)
+    if not await verify_password(password, user.password_hash):
+        audit.record(db, "auth.password_refused", actor_id=user.id, ip=ip)
+        await db.commit()
+        raise ApiError(
+            403, "wrong_password", "Wrong password", fields={"password": "wrong_password"}
+        )
+    await reset(db, limit)
 
 
 async def revoke_all_logins(db: AsyncSession, user_id: uuid.UUID) -> None:

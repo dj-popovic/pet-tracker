@@ -1,8 +1,8 @@
-import { ApiError, type TokensOut, type UserOut } from '@pet-tracker/api-client';
+import { ApiError, type MeOut, type TokensOut } from '@pet-tracker/api-client';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { Session, type AuthApi, type StoredSession } from './session';
 
-const user: UserOut = {
+const user: MeOut = {
   id: '1',
   email: 'ana@example.com',
   first_name: 'Ana',
@@ -10,6 +10,8 @@ const user: UserOut = {
   phone: null,
   role: 'OWNER',
   is_active: true,
+  totp_enabled: false,
+  totp_setup_required: false,
 };
 
 const reply = (status: number) => new Response(null, { status });

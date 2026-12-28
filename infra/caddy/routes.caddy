@@ -1,0 +1,29 @@
+# What the outside may reach. Used in development (Caddyfile) and on the server
+# (production.Caddyfile).
+header {
+	-Server
+	X-Content-Type-Options nosniff
+	X-Frame-Options DENY
+	Referrer-Policy strict-origin-when-cross-origin
+}
+
+handle /internal/* {
+	respond 404
+}
+@photos path_regexp ^/api/pets/[^/]+/photos$
+handle @photos {
+	request_body {
+		max_size 11MB
+	}
+	reverse_proxy api:8000
+}
+@api path /api/* /health
+handle @api {
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy api:8000
+}
+handle {
+	reverse_proxy panel:80
+}

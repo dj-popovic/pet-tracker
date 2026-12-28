@@ -3,6 +3,7 @@ import {
   errorText,
   getUser,
   listUsers,
+  resetUserTotp,
   unwrap,
   updateUser,
   type StaffIn,
@@ -11,13 +12,14 @@ import {
 import { ROLE, STAFF_FORM, toBody, toPatch, toValues, type FormValues } from '@pet-tracker/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, UserCog } from 'lucide-react';
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useMe } from '../auth';
 import { AccountBadge, InvitationPanel } from '../components/Invitation';
 import { RecordList } from '../components/List';
 import { Page, QueryView } from '../components/Page';
 import { RecordForm } from '../components/RecordForm';
-import { Button, ButtonLink, Card, Notice } from '../components/ui';
+import { Badge, Button, ButtonLink, Card, ConfirmDialog, Notice } from '../components/ui';
 
 const LIST = { to: '/korisnici', label: 'Korisnici' };
 
@@ -119,6 +121,7 @@ function UserDetails({ user }: { user: UserDetailsOut }) {
           )}
         </div>
       </Card>
+      {user.role !== 'OWNER' && <TotpCard user={user} isMe={user.id === me.data?.id} />}
       {user.role === 'OWNER' ? (
         <Card>
           <p className="mb-4">Kontakt podaci vlasnika menjaju se na strani Vlasnici.</p>
@@ -141,5 +144,59 @@ function UserDetails({ user }: { user: UserDetailsOut }) {
         </>
       )}
     </Page>
+  );
+}
+
+function TotpCard({ user, isMe }: { user: UserDetailsOut; isMe: boolean }) {
+  const [isAsking, setIsAsking] = useState(false);
+  const queryClient = useQueryClient();
+  const remove = useMutation({
+    mutationFn: () => unwrap(resetUserTotp({ path: { user_id: user.id } })),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['users'] });
+      setIsAsking(false);
+    },
+  });
+  return (
+    <Card title="Dvostruka prijava">
+      <div className="flex flex-col items-start gap-4">
+        <Badge tone={user.totp_enabled ? 'success' : 'warning'}>
+          {user.totp_enabled ? 'Uključena' : 'Nije uključena'}
+        </Badge>
+        {remove.isSuccess && (
+          <Notice kind="success">Dvostruka prijava je poništena. Korisnik je odjavljen.</Notice>
+        )}
+        {isMe ? (
+          <ButtonLink kind="secondary" to="/nalog">
+            Otvori moj nalog
+          </ButtonLink>
+        ) : (
+          user.totp_enabled && (
+            <>
+              <p className="text-text-muted">
+                Ako korisnik izgubi telefon sa kodovima, poništite je. Pre toga proverite pozivom da
+                zahtev zaista dolazi od te osobe.
+              </p>
+              <Button type="button" kind="danger" onClick={() => setIsAsking(true)}>
+                Poništi dvostruku prijavu
+              </Button>
+            </>
+          )
+        )}
+      </div>
+      {isAsking && (
+        <ConfirmDialog
+          title="Poništiti dvostruku prijavu?"
+          confirm="Poništi"
+          busy={remove.isPending}
+          error={remove.isError ? errorText(remove.error) : undefined}
+          onConfirm={() => remove.mutate()}
+          onClose={() => setIsAsking(false)}
+        >
+          {user.first_name} {user.last_name} se odmah odjavljuje sa svih uređaja, a posle prijave
+          ponovo podešava kodove.
+        </ConfirmDialog>
+      )}
+    </Card>
   );
 }

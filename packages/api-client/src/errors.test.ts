@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { ApiError, errorText, unwrap } from './errors';
+import { ApiError, errorText, fieldErrors, unwrap } from './errors';
 
 const reply = (status: number) => new Response(null, { status });
 
@@ -33,4 +33,11 @@ test('a proxy error page becomes an unknown error with its status', async () => 
 test('every error has a Serbian text', () => {
   expect(errorText(new ApiError('invalid_credentials'))).toContain('lozinka');
   expect(errorText(new Error('x'))).toContain('greške');
+});
+
+test('a place is one field, and a setting keeps its whole name', () => {
+  const fields = { 'location.lat': 'float_type', 'app.min_version': 'version_invalid' };
+  const errors = fieldErrors(new ApiError('validation_error', 422, fields));
+  expect(Object.keys(errors)).toEqual(['location', 'app.min_version']);
+  expect(errors['app.min_version']).toContain('1.2.0');
 });

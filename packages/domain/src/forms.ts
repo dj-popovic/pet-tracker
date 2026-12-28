@@ -57,7 +57,12 @@ export function hintOf({ hint }: FieldSpec, value: string): string | undefined {
   return typeof hint === 'function' ? hint(value) : hint;
 }
 
-export type FormSection = { title: string; fields: FieldSpec[] };
+export type FormSection = {
+  title: string;
+  /** Shown under the title. */
+  note?: string;
+  fields: FieldSpec[];
+};
 
 const isChipped = (values: FormValues) => values.is_microchipped === 'true';
 

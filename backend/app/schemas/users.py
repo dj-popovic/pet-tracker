@@ -26,8 +26,15 @@ class UserOut(Out):
     is_active: bool
 
 
+class MeOut(UserOut):
+    totp_enabled: bool
+    # Until then the server refuses everything else.
+    totp_setup_required: bool
+
+
 class UserDetailsOut(UserOut):
     invitation_status: InvitationStatus
+    totp_enabled: bool
     last_login_at: datetime | None
 
 
