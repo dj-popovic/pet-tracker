@@ -40,6 +40,12 @@ class StateReason(enum.StrEnum):
     TIME_LIMIT = "TIME_LIMIT"
     FALSE_ALARM = "FALSE_ALARM"
     COLLAR_CHANGED = "COLLAR_CHANGED"
+    PAUSED = "PAUSED"
+    RESUMED = "RESUMED"
+    # The pause was over and the pet was at home, so the perimeter came back on its own.
+    PET_HOME = "PET_HOME"
+    PET_LOST = "PET_LOST"
+    PET_FOUND = "PET_FOUND"
 
 
 class Perimeter(Base):
@@ -79,6 +85,8 @@ class PerimeterState(Base):
     pause_reason: Mapped[PauseReason | None] = mapped_column(str_enum(PauseReason, "pause_reason"))
     paused_at: Mapped[datetime | None]
     planned_resume_at: Mapped[datetime | None]
+    # When the owner was asked whether they are back. Empty again after an answer.
+    reminded_at: Mapped[datetime | None]
     changed_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     pet_position_state: Mapped[PetPositionState] = mapped_column(
         str_enum(PetPositionState, "pet_position_state"),
@@ -90,6 +98,14 @@ class PerimeterState(Base):
     # By our clock, not by the time of the position.
     suspect_since: Mapped[datetime | None]
     last_evaluated_fix_at: Mapped[datetime | None]
+
+    __table_args__ = (
+        CheckConstraint(
+            "(state = 'PAUSED') = (pause_reason IS NOT NULL AND paused_at IS NOT NULL"
+            " AND planned_resume_at IS NOT NULL)",
+            name="pause_complete",
+        ),
+    )
 
 
 class PerimeterStateLog(Base):

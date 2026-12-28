@@ -9,6 +9,8 @@ import type {
   ContractStatus,
   EquipmentStatus,
   InvitationStatus,
+  LostKind,
+  PauseReason,
   PetStatus,
   PhotoKind,
   PositionSource,
@@ -103,7 +105,27 @@ export const ALARM_EVENT: Record<AlarmEventType, string> = {
   LEFT_AGAIN: 'Ponovo izašao',
   NOTE: 'Beleška',
   RESOLVED: 'Alarm zatvoren',
+  LOST_REPORTED: 'Prijavljen nestanak',
 };
+
+/** The other reasons mean nothing for such an alarm, and the server refuses them. */
+const LOST_RESOLUTIONS: AlarmResolution[] = ['FOUND', 'FALSE_ALARM', 'OTHER'];
+
+/** The reasons for closing an alarm of this type. */
+export function resolutions(type: AlarmType): Option[] {
+  const all = options(ALARM_RESOLUTION);
+  if (type !== 'PET_REPORTED_LOST') return all;
+  return all.filter(({ value }) => LOST_RESOLUTIONS.includes(value as AlarmResolution));
+}
+
+export const PAUSE_REASON: Record<PauseReason, string> = {
+  WALK: 'Šetnja',
+  TRANSPORT: 'Prevoz',
+  VET: 'Veterinar',
+  OTHER: 'Drugo',
+};
+
+export const LOST_KIND: Record<LostKind, string> = { LOST: 'Izgubljen', STOLEN: 'Ukraden' };
 
 export const EQUIPMENT_STATUS: Record<EquipmentStatus, string> = {
   IN_STOCK: 'Na stanju',

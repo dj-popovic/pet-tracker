@@ -1,6 +1,7 @@
 import { errorText, fieldErrors, listClinics, unwrap } from '@pet-tracker/api-client';
 import {
   formatDate,
+  hintOf,
   parseDate,
   type FieldSpec,
   type FormSection,
@@ -27,7 +28,8 @@ export function RecordForm({
   form: FormSection[];
   initial: FormValues;
   submitLabel: string;
-  cancelTo: string;
+  /** Without it the form is a part of a page that has more. */
+  cancelTo?: string;
   busy: boolean;
   error: unknown;
   onSubmit: (values: FormValues) => void;
@@ -57,19 +59,21 @@ export function RecordForm({
     >
       {form.map(({ title, fields }) => (
         <Card key={title} title={title}>
-          <div className="grid gap-5 sm:grid-cols-2">
-            {fields
-              .filter(({ visible }) => visible?.(values) ?? true)
-              .map((field) => (
-                <div key={field.key} className={WIDE.has(field.kind) ? 'sm:col-span-2' : ''}>
-                  <FormControl
-                    field={field}
-                    value={values[field.key] ?? ''}
-                    error={errors[field.key]}
-                    onChange={(value) => setValues((old) => ({ ...old, [field.key]: value }))}
-                  />
-                </div>
-              ))}
+          <div className="@container">
+            <div className="grid gap-5 @md:grid-cols-2">
+              {fields
+                .filter(({ visible }) => visible?.(values) ?? true)
+                .map((field) => (
+                  <div key={field.key} className={WIDE.has(field.kind) ? '@md:col-span-2' : ''}>
+                    <FormControl
+                      field={field}
+                      value={values[field.key] ?? ''}
+                      error={errors[field.key]}
+                      onChange={(value) => setValues((old) => ({ ...old, [field.key]: value }))}
+                    />
+                  </div>
+                ))}
+            </div>
           </div>
         </Card>
       ))}
@@ -77,9 +81,11 @@ export function RecordForm({
       {Boolean(error) && <Notice kind="error">{errorText(error)}</Notice>}
       <div className="flex gap-3">
         <Button busy={busy}>{submitLabel}</Button>
-        <ButtonLink kind="secondary" to={cancelTo}>
-          Odustani
-        </ButtonLink>
+        {cancelTo && (
+          <ButtonLink kind="secondary" to={cancelTo}>
+            Odustani
+          </ButtonLink>
+        )}
       </div>
     </form>
   );
@@ -96,11 +102,11 @@ function FormControl({
   error?: string;
   onChange: (value: string) => void;
 }) {
-  const { key, label, kind, hint, required } = field;
+  const { key, label, kind, required } = field;
   const common = {
     name: key,
     label,
-    hint,
+    hint: hintOf(field, value),
     error,
     required,
     marked: required,
@@ -133,6 +139,8 @@ function FormControl({
       return <DateField {...common} onChange={onChange} />;
     case 'place':
       return <PlaceField {...common} onChange={onChange} />;
+    case 'time':
+      return <Field autoComplete="off" placeholder="HH:MM" {...common} />;
     case 'number':
       return <Field inputMode="decimal" autoComplete="off" {...common} />;
     case 'email':

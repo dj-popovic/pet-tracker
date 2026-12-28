@@ -11,12 +11,14 @@ import Constants from 'expo-constants';
 import {
   CircleQuestionMark,
   Clock,
+  Footprints,
   House,
   MapPin,
   MapPinOff,
   PawPrint,
   Satellite,
   Search,
+  Siren,
   TriangleAlert,
   User,
   WifiOff,
@@ -42,6 +44,8 @@ const ICONS: Record<MarkerStyle['icon'], LucideIcon> = {
   user: User,
   alert: TriangleAlert,
   search: Search,
+  siren: Siren,
+  footprints: Footprints,
 };
 
 const keys = Constants.expoConfig?.extra?.googleMaps as

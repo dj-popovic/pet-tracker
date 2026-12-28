@@ -1,7 +1,7 @@
 # Otvorena pitanja
 
 Sve što čeka tvoj odgovor, tvoju pripremu ili proveru. Prelazimo ga zajedno na kraju, a pitanja za
-fazu 5 i 6 je najbolje rešiti pre te faze. Kada je nešto rešeno, seli se u `docs/ODLUKE.md`.
+fazu 6 je najbolje rešiti pre te faze. Kada je nešto rešeno, seli se u `docs/ODLUKE.md`.
 
 Gde piše „Sada“, sistem već tako radi i može da ostane.
 
@@ -29,24 +29,33 @@ Gde piše „Sada“, sistem već tako radi i može da ostane.
 | 2.9  | Poligon ima najviše 200 tačaka, a krug poluprečnik od 30 m do 10 km. Tolerancija je od 0 do 100 m    |
 | 2.10 | Pragovi (3 minuta, 10 minuta, 15 m, 30 m) menjaju se samo u bazi. Ekran „Podešavanja“ stiže u fazi 7 |
 
-## 3. Predlozi za fazu 5 (šetnja i nestanak)
+## 3. Izabrano u fazi 5, potvrdi ili promeni
 
-| #   | Predlog                                                    |
-| --- | ---------------------------------------------------------- |
-| 3.1 | Pauza ukupno najviše 12 h za vlasnika. Duže samo operater  |
-| 3.2 | Dok je ljubimac prijavljen kao nestao, važi samo taj alarm |
+| #    | Šta                                                                                                                         |
+| ---- | --------------------------------------------------------------------------------------------------------------------------- |
+| 3.1  | Vlasnikova pauza traje najviše 12 h od početka, i sa produžavanjem. Duže samo zaposleni, po 12 h                            |
+| 3.2  | Dok je ljubimac prijavljen kao nestao, važi samo taj alarm, a ne i alarmi za perimetar                                      |
+| 3.3  | Izveštaj u PDF-u pravi samo zaposleni. Da li da ga dobije i vlasnik, u aplikaciji?                                          |
+| 3.4  | Izveštaj sadrži kretanje od 24 h pre nego što je ljubimac poslednji put viđen, telefon i adresu vlasnika i rezervni kontakt |
+| 3.5  | Vlasnik može sam da zatvori prijavu nestanka. Kradljivac sa njegovim telefonom bi to takođe mogao                           |
+| 3.6  | Pauza može da se započne i kada je ljubimac već napolju. Time se zatvara otvoren alarm za izlazak                           |
+| 3.7  | Pauziranje ne traži lozinku ni otisak prsta. Zaštita je potvrda na sve uređaje vlasnika, a ona stiže u fazi 6               |
+| 3.8  | Ljubimcu bez ogrlice pauza se po isteku samo ukida, bez podsetnika i alarma                                                 |
+| 3.9  | Prijava nestanka može samo za ljubimca sa statusom „Aktivan“                                                                |
+| 3.10 | Operater može da pauzira perimetar i sa telefona, a ne samo iz panela                                                       |
 
 ## 4. Predlozi za fazu 6 (obaveštenja, pozivi, eskalacija)
 
-| #   | Predlog                                                                                 |
-| --- | --------------------------------------------------------------------------------------- |
-| 4.1 | Ponovni izlazak dok je alarm otvoren ponovo pokreće eskalaciju                          |
-| 4.2 | Provera posle 15 minuta važi i kada alarm preuzme operater                              |
-| 4.3 | Alarm za predugu šetnju (WALK_OVERDUE) se eskalira pozivom                              |
-| 4.4 | Jedan niz poziva po ljubimcu, i kada ima više kritičnih alarma                          |
-| 4.5 | Baterija na 10% podiže ozbiljnost postojećeg alarma umesto da otvori novi               |
-| 4.6 | Kada alarm preuzme rezervni kontakt, pitanje posle 15 minuta ide vlasniku, pa operateru |
-| 4.7 | Pozivi na 10 minuta traju sat vremena računato od +17 min                               |
+| #   | Predlog                                                                                                   |
+| --- | --------------------------------------------------------------------------------------------------------- |
+| 4.1 | Ponovni izlazak dok je alarm otvoren ponovo pokreće eskalaciju                                            |
+| 4.2 | Provera posle 15 minuta važi i kada alarm preuzme operater                                                |
+| 4.3 | Alarm za predugu šetnju (WALK_OVERDUE) se eskalira pozivom                                                |
+| 4.4 | Jedan niz poziva po ljubimcu, i kada ima više kritičnih alarma                                            |
+| 4.5 | Baterija na 10% podiže ozbiljnost postojećeg alarma umesto da otvori novi                                 |
+| 4.6 | Kada alarm preuzme rezervni kontakt, pitanje posle 15 minuta ide vlasniku, pa operateru                   |
+| 4.7 | Pozivi na 10 minuta traju sat vremena računato od +17 min                                                 |
+| 4.8 | Potvrda svake pauze, podsetnik posle šetnje i „Perimetar je ponovo aktivan“ stižu na sve uređaje vlasnika |
 
 ## 5. Šta pripremaš ti
 

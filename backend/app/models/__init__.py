@@ -10,6 +10,7 @@ from app.models.alarm import (
 )
 from app.models.auth import Invitation, PanelSession, PasswordResetCode, RefreshToken
 from app.models.base import Base
+from app.models.lost import LostKind, LostReport
 from app.models.owner import Owner
 from app.models.perimeter import (
     PauseReason,
@@ -60,6 +61,8 @@ __all__ = [
     "DeviceAssignment",
     "EquipmentStatus",
     "Invitation",
+    "LostKind",
+    "LostReport",
     "OperatorTask",
     "Owner",
     "PanelSession",

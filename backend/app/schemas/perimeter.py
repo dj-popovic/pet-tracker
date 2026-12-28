@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field
 
 from app.models import (
     AcknowledgedVia,
@@ -11,6 +11,7 @@ from app.models import (
     AlarmSeverity,
     AlarmStatus,
     AlarmType,
+    PauseReason,
     PerimeterMode,
     PerimeterShape,
     PetPositionState,
@@ -36,6 +37,23 @@ class PerimeterIn(In):
     buffer_m: Annotated[float, Field(ge=0, le=100)] | None = None
 
 
+class PauseIn(In):
+    reason: PauseReason
+    resume_at: AwareDatetime
+
+
+class ResumeIn(In):
+    # The owner knows that the pet is outside, or that nobody knows where it is.
+    confirm_outside: bool = False
+
+
+class PauseOut(BaseModel):
+    reason: PauseReason
+    since: datetime
+    # In the past: the walk is over its time, and the owner has not answered.
+    until: datetime
+
+
 class PerimeterOut(BaseModel):
     id: uuid.UUID
     name: str
@@ -48,6 +66,8 @@ class PerimeterOut(BaseModel):
     # When this version was drawn.
     created_at: datetime
     state: PerimeterMode
+    # Empty while the perimeter guards.
+    pause: PauseOut | None
     position_state: PetPositionState
 
 

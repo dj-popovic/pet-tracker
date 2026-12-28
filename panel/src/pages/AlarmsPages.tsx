@@ -19,7 +19,7 @@ import {
   formatDuration,
   perimeterAreas,
   petMarkers,
-  trackingState,
+  resolutions,
 } from '@pet-tracker/domain';
 import type { MapMarker } from '@pet-tracker/web-map';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -37,6 +37,7 @@ import { Details, PhoneLink } from '../components/Details';
 import { DataTable, type Column } from '../components/List';
 import { MapView, useStable } from '../components/MapView';
 import { Page, QueryView } from '../components/Page';
+import { PauseActions } from '../components/PauseActions';
 import { TrackingBadge } from '../components/Tracking';
 import { Button, ButtonLink, Card, EmptyState, Notice, Select, TextArea } from '../components/ui';
 import { useLive } from '../live';
@@ -146,6 +147,9 @@ function Alarm({ alarm }: { alarm: AlarmDetailOut }) {
   const { pets, now } = useLive();
   const pet = pets?.find(({ pet_id }) => pet_id === alarm.pet_id);
   const isOpen = alarm.status !== 'RESOLVED';
+  const perimeter = pet?.perimeter;
+  // Such an alarm ends only together with the pause.
+  const isWaiting = alarm.type === 'WALK_OVERDUE' && perimeter?.state === 'PAUSED';
   const markers: MapMarker[] = pet && isOpen ? petMarkers(pet, now, true) : [];
   if (alarm.position) {
     const { lat, lon, time } = alarm.position;
@@ -155,7 +159,7 @@ function Alarm({ alarm }: { alarm: AlarmDetailOut }) {
     const name = isApart ? 'Mesto alarma' : undefined;
     markers.unshift({ id: 'alarm', kind: 'PIN', lat, lon, label, name });
   }
-  const { center, points = [] } = pet?.perimeter ?? {};
+  const { center, points = [] } = perimeter ?? {};
   const focus = [...markers, ...points, ...(center ? [center] : [])];
   const content = useStable({ markers, areas: pet ? perimeterAreas(pet) : [] });
 
@@ -199,7 +203,7 @@ function Alarm({ alarm }: { alarm: AlarmDetailOut }) {
       <div className="flex flex-col gap-6">
         <Card title="Ljubimac i vlasnik">
           <div className="flex flex-col gap-4">
-            {pet && <TrackingBadge state={trackingState(pet, now)} />}
+            {pet && <TrackingBadge pet={pet} now={now} />}
             <Details
               stacked
               rows={[
@@ -229,7 +233,20 @@ function Alarm({ alarm }: { alarm: AlarmDetailOut }) {
             </div>
           </div>
         </Card>
-        {isOpen && <ResolveForm alarm={alarm} />}
+        {isOpen && alarm.type === 'PET_REPORTED_LOST' && (
+          <Card title="Potraga">
+            <div className="flex flex-col gap-4">
+              <p>Slike, opis, trag i kontakti za potragu, i izveštaj za policiju.</p>
+              <ButtonLink to={`/ljubimci/${alarm.pet_id}/nestanak`}>Otvori potragu</ButtonLink>
+            </div>
+          </Card>
+        )}
+        {isOpen && perimeter && alarm.type !== 'PET_REPORTED_LOST' && (
+          <Card title="Ljubimac je sa vlasnikom">
+            <PauseActions petId={alarm.pet_id} perimeter={perimeter} />
+          </Card>
+        )}
+        {isOpen && !isWaiting && <ResolveForm alarm={alarm} />}
       </div>
     </div>
   );
@@ -321,7 +338,7 @@ function ResolveForm({ alarm }: { alarm: AlarmDetailOut }) {
           onChange={(event) => setResolution(event.target.value as AlarmResolution | '')}
         >
           <option value="">Izaberite</option>
-          {Object.entries(ALARM_RESOLUTION).map(([value, label]) => (
+          {resolutions(alarm.type).map(({ value, label }) => (
             <option key={value} value={value}>
               {label}
             </option>

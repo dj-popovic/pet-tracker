@@ -25,6 +25,8 @@ export type FieldKind =
   | 'phone'
   | 'number'
   | 'date'
+  /** The time of a day, as typed. */
+  | 'time'
   | 'select'
   /** A question that must be answered. */
   | 'yesNo'
@@ -42,13 +44,18 @@ export type FieldSpec = {
   label: string;
   kind: FieldKind;
   required?: boolean;
-  hint?: string;
+  /** It may depend on what is typed. */
+  hint?: string | ((value: string) => string | undefined);
   options?: Option[];
   /** A hidden field is saved as empty. */
   visible?: (values: FormValues) => boolean;
   /** Advice that does not stop saving. */
   warning?: (value: string) => string | undefined;
 };
+
+export function hintOf({ hint }: FieldSpec, value: string): string | undefined {
+  return typeof hint === 'function' ? hint(value) : hint;
+}
 
 export type FormSection = { title: string; fields: FieldSpec[] };
 

@@ -6,14 +6,26 @@ import {
   POSITION_SOURCE,
   TRACKING,
   trackingState,
-  type TrackingState,
+  trackingText,
 } from '@pet-tracker/domain';
 import { useMutation } from '@tanstack/react-query';
-import { Clock, House, LoaderCircle, Radio, Search, TriangleAlert, WifiOff } from 'lucide-react';
+import {
+  Clock,
+  Footprints,
+  House,
+  LoaderCircle,
+  Radio,
+  Search,
+  Siren,
+  TriangleAlert,
+  WifiOff,
+} from 'lucide-react';
 import { Details } from './Details';
 import { Button, Notice } from './ui';
 
 const LOOK = {
+  LOST: { icon: Siren, color: 'text-status-outside' },
+  WALK: { icon: Footprints, color: 'text-status-walk' },
   OUTSIDE: { icon: TriangleAlert, color: 'text-status-outside' },
   SUSPECT: { icon: Search, color: 'text-status-checking' },
   INSIDE: { icon: House, color: 'text-status-inside' },
@@ -24,12 +36,12 @@ const LOOK = {
 } as const;
 
 /** The same color as the marker on the map. */
-export function TrackingBadge({ state }: { state: TrackingState }) {
-  const { icon: Icon, color } = LOOK[state];
+export function TrackingBadge({ pet, now }: { pet: LivePetOut; now: number }) {
+  const { icon: Icon, color } = LOOK[trackingState(pet, now)];
   return (
     <span className={`inline-flex items-center gap-1.5 font-medium ${color}`}>
       <Icon aria-hidden className="size-4 shrink-0" />
-      {TRACKING[state]}
+      {trackingText(pet, now)}
     </span>
   );
 }

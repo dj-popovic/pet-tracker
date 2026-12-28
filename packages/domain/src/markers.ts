@@ -1,5 +1,5 @@
 import type { LivePetOut, Point } from '@pet-tracker/api-client';
-import { placeState, TRACKING, trackingState, type TrackingState } from './live';
+import { placeState, TRACKING, trackingState, trackingText, type TrackingState } from './live';
 
 /** The markers of one pet: the last GPS place, and a newer approximate one if there is one. */
 export function petMarkers(pet: LivePetOut, now: number, selected: boolean) {
@@ -15,7 +15,7 @@ export function petMarkers(pet: LivePetOut, now: number, selected: boolean) {
       lat: position.lat,
       lon: position.lon,
       // An escape is also shown when the place is old, but never as if it was current.
-      label: [pet.name, TRACKING[state], isOld && state !== place && TRACKING[place]]
+      label: [pet.name, trackingText(pet, now), isOld && state !== place && TRACKING[place]]
         .filter(Boolean)
         .join(', '),
       isOld,

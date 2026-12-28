@@ -79,7 +79,12 @@ async def get_pet(
     lock: bool = False,
 ) -> Pet:
     query = select(Pet).where(Pet.id == pet_id)
-    pet = await db.scalar(query.with_for_update(of=Pet) if lock else query)
+    if lock:
+        # NO KEY: rows that point to the pet, such as alarms, can still be added meanwhile.
+        query = query.with_for_update(of=Pet, key_share=True).execution_options(
+            populate_existing=True
+        )
+    pet = await db.scalar(query)
     if pet is None:
         raise not_found()
     ensure_access(user.role, user.id, permission, resource_owner_id=pet.owner.user_id)

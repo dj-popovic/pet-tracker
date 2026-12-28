@@ -58,6 +58,8 @@ class AlarmEventType(enum.StrEnum):
     ACKNOWLEDGED = "ACKNOWLEDGED"
     RETURNED = "RETURNED"
     LEFT_AGAIN = "LEFT_AGAIN"
+    # The search goes on under an alarm of its own.
+    LOST_REPORTED = "LOST_REPORTED"
     NOTE = "NOTE"
     RESOLVED = "RESOLVED"
 

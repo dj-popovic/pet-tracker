@@ -105,7 +105,7 @@ export function LiveMapPage() {
               }}
             />
           ) : (
-            <PetList live={live} shown={shown} onSelect={select} />
+            <PetList live={live} now={now} shown={shown} onSelect={select} />
           )}
         </div>
       </div>
@@ -170,10 +170,12 @@ function Chip({
 
 function PetList({
   live: { pets, error },
+  now,
   shown,
   onSelect,
 }: {
   live: LiveState;
+  now: number;
   shown: { pet: LivePetOut; state: TrackingState }[];
   onSelect: (id: string) => void;
 }) {
@@ -200,7 +202,7 @@ function PetList({
   }
   return (
     <ul>
-      {shown.map(({ pet, state }) => (
+      {shown.map(({ pet }) => (
         <li key={pet.pet_id} className="border-border border-b">
           <button
             type="button"
@@ -213,7 +215,7 @@ function PetList({
               <span className="text-text-muted block truncate text-sm">{pet.owner_name}</span>
             </span>
             <span className="text-sm">
-              <TrackingBadge state={state} />
+              <TrackingBadge pet={pet} now={now} />
             </span>
           </button>
         </li>
@@ -234,7 +236,7 @@ function Selected({ pet, now, onClose }: { pet: LivePetOut; now: number; onClose
         <PetPicture url={pet.photo?.thumb_url} large />
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-lg font-semibold">{pet.name}</h2>
-          <TrackingBadge state={trackingState(pet, now)} />
+          <TrackingBadge pet={pet} now={now} />
         </div>
       </div>
       <OpenAlarms alarms={pet.alarms} />
@@ -243,7 +245,15 @@ function Selected({ pet, now, onClose }: { pet: LivePetOut; now: number; onClose
         {pet.owner_name}, <PhoneLink phone={pet.owner_phone} />
       </p>
       <div className="flex flex-wrap gap-3">
-        <ButtonLink to={`/ljubimci/${pet.pet_id}`}>Otvori ljubimca</ButtonLink>
+        {pet.status === 'LOST' && (
+          <ButtonLink to={`/ljubimci/${pet.pet_id}/nestanak`}>Otvori potragu</ButtonLink>
+        )}
+        <ButtonLink
+          kind={pet.status === 'LOST' ? 'secondary' : 'primary'}
+          to={`/ljubimci/${pet.pet_id}`}
+        >
+          Otvori ljubimca
+        </ButtonLink>
         <ButtonLink kind="secondary" to={`/ljubimci/${pet.pet_id}/istorija`}>
           Istorija kretanja
         </ButtonLink>

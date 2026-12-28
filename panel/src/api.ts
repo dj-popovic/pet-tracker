@@ -36,6 +36,8 @@ export function createQueryClient(): QueryClient {
     queryCache: new QueryCache({ onError }),
     mutationCache: new MutationCache({ onError }),
     defaultOptions: {
+      // Fail at once without internet. Waiting for it would pause a perimeter later, unseen.
+      mutations: { networkMode: 'always' },
       queries: {
         retry: (count, error) =>
           count < 2 && !(error instanceof ApiError && error.status && error.status < 500),

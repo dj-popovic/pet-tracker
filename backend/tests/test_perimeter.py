@@ -19,6 +19,7 @@ from app.models import (
     AlarmStatus,
     AppSetting,
     Device,
+    PauseReason,
     Perimeter,
     PerimeterMode,
     PerimeterState,
@@ -26,7 +27,7 @@ from app.models import (
     PetPositionState,
     Position,
 )
-from app.services import perimeter, tracking
+from app.services import perimeter, tracking, walks
 from app.services.perimeter import Rules, Standing, Vote, classify, next_standing
 from tests.conftest import Clock, People
 from tests.test_tracking import (  # noqa: F401  (fixtures)
@@ -88,7 +89,7 @@ def follow(votes: str, start: PetPositionState = INSIDE, *, paused: bool = False
     seen = []
     for letter in votes:
         vote = {"i": Vote.INSIDE, "b": Vote.BORDER, "o": Vote.OUTSIDE}[letter]
-        standing = next_standing(standing, vote, paused=paused)
+        standing = next_standing(standing, vote, quiet=paused)
         seen.append(standing.position.value)
     return seen
 
@@ -170,6 +171,7 @@ class World:
         while self.clock.time < end:
             self.clock.advance(seconds=step)
             await perimeter.sweep()
+            await walks.sweep()
 
 
 @pytest.fixture
@@ -199,6 +201,7 @@ def play(world: World) -> Play:
             while world.clock.time < begun + timedelta(seconds=fix.sent):
                 world.clock.advance(seconds=5)
                 await perimeter.sweep()
+                await walks.sweep()
             lat, lon = place(list(HOME), fix)
             moment = (begun + timedelta(seconds=fix.at)).isoformat()
             await receive(
@@ -372,7 +375,9 @@ async def test_leaving_again_continues_the_same_alarm(world: World) -> None:
 async def test_no_alarm_while_paused(world: World) -> None:
     await world.walk(0)
     state = await world.state()
-    state.state = PerimeterMode.PAUSED
+    state.state, state.pause_reason = PerimeterMode.PAUSED, PauseReason.WALK
+    state.paused_at = world.clock.time
+    state.planned_resume_at = world.clock.time + timedelta(hours=1)
     await world.db.commit()
     await world.walk(200, 200)
     await world.wait(minutes=10)

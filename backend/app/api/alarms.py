@@ -35,9 +35,10 @@ from app.schemas.perimeter import (
     NoteIn,
     ResolveIn,
 )
-from app.services import alarms, audit, perimeter, photos
+from app.services import alarms, audit, lost, perimeter, photos
 from app.services.live import notify, position_out
 from app.services.permissions import Permission, Scope, ensure_access, scope_for
+from app.services.records import get_pet
 
 router = APIRouter(prefix="/api/alarms", tags=["alarms"])
 
@@ -96,7 +97,7 @@ async def _get(db: Db, alarm_id: uuid.UUID, user: User) -> Alarm:
 
 
 async def _lock(db: Db, alarm: Alarm) -> PerimeterState | None:
-    """The state first, as everywhere, so that two transactions never wait for each other."""
+    """In the same order as everywhere, so that two transactions never wait for each other."""
     state = await perimeter.lock_state(db, alarm.pet_id)
     await db.refresh(alarm, with_for_update={"of": Alarm})
     return state
@@ -172,6 +173,8 @@ async def resolve_alarm(
 ) -> AlarmDetailOut:
     """Idempotent. While the pet is outside, only a false alarm can be closed (chapter 6.2)."""
     alarm = await _get(db, alarm_id, user)
+    is_search = alarm.type is AlarmType.PET_REPORTED_LOST
+    pet = await get_pet(db, alarm.pet_id, user, Permission.ALARM_HANDLE, lock=is_search)
     state = await _lock(db, alarm)
     if alarm.status is AlarmStatus.RESOLVED:
         return await _detail(db, alarm)
@@ -182,7 +185,13 @@ async def resolve_alarm(
             raise ApiError(409, "pet_is_outside", "The pet is still outside")
         if false_alarm:
             await perimeter.reset(db, state, StateReason.FALSE_ALARM, changed_by=user.id)
-    alarms.close(db, alarm, utcnow(), body.resolution, actor_id=user.id, note=body.note)
+    if alarm.type is AlarmType.WALK_OVERDUE and state and state.state is PerimeterMode.PAUSED:
+        # Closing it alone would leave the perimeter off, and nobody would be told again.
+        raise ApiError(409, "pause_is_over", "End the pause or make it longer")
+    if is_search:
+        await lost.close(db, pet, user, body.resolution, body.note)
+    else:
+        alarms.close(db, alarm, utcnow(), body.resolution, actor_id=user.id, note=body.note)
     details = {
         "alarm_id": str(alarm.id),
         "pet_id": str(alarm.pet_id),

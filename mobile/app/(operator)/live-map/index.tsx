@@ -127,7 +127,9 @@ export default function LiveMapScreen() {
                 <Txt variant="label">{item.pet.name}</Txt>
                 <Txt variant="note">{item.pet.owner_name}</Txt>
               </View>
-              <TrackingBadge state={item.state} />
+              <View style={styles.state}>
+                <TrackingBadge pet={item.pet} now={now} />
+              </View>
             </Pressable>
           )}
         />
@@ -204,5 +206,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     borderBottomWidth: 1,
   },
+  state: { flexShrink: 1, maxWidth: '50%' },
   pressed: { opacity: 0.7 },
 });

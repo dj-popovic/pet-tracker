@@ -101,6 +101,7 @@ test('what is saved can be opened again', () => {
     created_at: '2026-05-31T10:00:00Z',
     state: 'ARMED',
     position_state: 'INSIDE',
+    pause: null,
   } as const;
   expect(drawingOf({ ...stored, points: [] })).toEqual(circle);
   expect(toPerimeter(square, { name: 'x', buffer: '20' })).toEqual({

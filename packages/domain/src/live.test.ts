@@ -1,6 +1,6 @@
 import type { LivePetOut } from '@pet-tracker/api-client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { LiveFeed, matchesPet, placeState, POLL_MS, trackingState } from './live';
+import { LiveFeed, matchesPet, placeState, POLL_MS, trackingState, trackingText } from './live';
 import { petMarkers } from './markers';
 
 const T0 = Date.parse('2026-05-31T10:00:00Z');
@@ -199,6 +199,7 @@ test('the state joins the perimeter and the age of the place', () => {
         created_at: at(0),
         state: state as 'ARMED' | 'PAUSED',
         position_state,
+        pause: state === 'PAUSED' ? { reason: 'WALK', since: at(0), until: at(1800) } : null,
       },
     });
   const [fresh, old, offline] = [now(10), now(200), now(2000)];
@@ -213,7 +214,18 @@ test('the state joins the perimeter and the age of the place', () => {
     expect(trackingState(inside('OUTSIDE'), time)).toBe('OUTSIDE');
     expect(trackingState(inside('SUSPECT'), time)).toBe('SUSPECT');
   }
-  expect(trackingState(inside('OUTSIDE', 'PAUSED'), fresh)).toBe('FRESH');
+
+  const walking = inside('OUTSIDE', 'PAUSED');
+  expect(trackingState(walking, offline)).toBe('WALK');
+  expect(trackingText(walking, fresh)).toBe('U šetnji do 12:30');
+  expect(trackingText(walking, now(1800))).toBe('U šetnji, isteklo u 12:30');
+  expect(petMarkers(walking, old, true)[0]).toMatchObject({
+    kind: 'WALK',
+    isOld: true,
+    label: 'Reks, U šetnji do 12:30, Stara lokacija',
+  });
+  // While somebody is looking for it, nothing else matters.
+  expect(trackingState({ ...walking, status: 'LOST' }, offline)).toBe('LOST');
 
   expect(placeState(inside('OUTSIDE'), old)).toBe('OLD');
   expect(petMarkers(inside('OUTSIDE'), fresh, true)[0]).toMatchObject({

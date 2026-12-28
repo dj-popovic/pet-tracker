@@ -1,6 +1,7 @@
 import { errorText, fieldErrors } from '@pet-tracker/api-client';
 import {
   formatDate,
+  hintOf,
   parseDate,
   type FieldSpec,
   type FormSection,
@@ -94,17 +95,21 @@ const YES_NO = [
   { value: 'false', label: 'Ne' },
 ];
 
+/** Digits with a colon or a dot. */
+const CLOCK_KEYBOARD = Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'numeric';
+
 const KEYBOARD: Partial<Record<FieldSpec['kind'], TextInputProps>> = {
   text: { autoCapitalize: 'sentences' },
   multiline: { autoCapitalize: 'sentences', autoCorrect: true, multiline: true },
   number: { keyboardType: 'decimal-pad' },
+  time: { keyboardType: CLOCK_KEYBOARD, placeholder: 'HH:MM' },
   phone: { keyboardType: 'phone-pad' },
   email: { keyboardType: 'email-address' },
 };
 
 function Control({ field, value, error, onChange }: ControlProps) {
-  const { label, hint, required, kind } = field;
-  const common = { label, hint, required, error };
+  const { label, required, kind } = field;
+  const common = { label, hint: hintOf(field, value), required, error };
   switch (kind) {
     case 'select':
       return (
@@ -157,7 +162,7 @@ function DateField({ value, onChange, ...common }: InputProps) {
     <Field
       {...common}
       placeholder="DD.MM.GGGG."
-      keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'numeric'}
+      keyboardType={CLOCK_KEYBOARD}
       value={text}
       onChangeText={(next) => {
         setText(next);

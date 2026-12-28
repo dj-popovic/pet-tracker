@@ -10,8 +10,10 @@ import { Notice } from '@/ui/components';
 import { MapButton } from '@/ui/MapButton';
 import { LiveWaiting, MapScreen, useStable } from '@/ui/MapScreen';
 import { MapView } from '@/ui/MapView';
+import { LostReport } from '@/ui/LostReport';
 import { EmptyState } from '@/ui/page';
 import { LastPlace, LocateButton, PetHeader } from '@/ui/Tracking';
+import { WalkActions } from '@/ui/WalkActions';
 
 export default function HomeScreen() {
   const { pets, error, now } = useLive();
@@ -70,8 +72,19 @@ export default function HomeScreen() {
         <Notice kind="error">Nema veze sa serverom. Lokacija se trenutno ne osvežava.</Notice>
       )}
       {me.error && <Notice kind="warning">{me.error}</Notice>}
+      <WalkActions
+        key={`walk-${pet.pet_id}`}
+        pet={pet}
+        others={pets.filter(({ pet_id }) => pet_id !== pet.pet_id)}
+        now={now}
+      />
       <LastPlace pet={pet} now={now} />
-      <LocateButton key={pet.pet_id} pet={pet} />
+      <LocateButton key={`locate-${pet.pet_id}`} pet={pet} />
+      <LostReport
+        key={`lost-${pet.pet_id}`}
+        pet={{ id: pet.pet_id, name: pet.name, status: pet.status }}
+        now={now}
+      />
     </MapScreen>
   );
 }

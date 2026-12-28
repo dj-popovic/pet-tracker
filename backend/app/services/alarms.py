@@ -43,6 +43,36 @@ async def find_open(db: AsyncSession, pet_id: uuid.UUID, type_: AlarmType) -> Al
     )
 
 
+async def open_new(
+    db: AsyncSession,
+    pet_id: uuid.UUID,
+    type_: AlarmType,
+    severity: AlarmSeverity,
+    at: datetime,
+    *,
+    confirmed: bool = True,
+    actor_id: uuid.UUID | None = None,
+    device_id: uuid.UUID | None = None,
+    position_id: uuid.UUID | None = None,
+    details: dict[str, Any] | None = None,
+) -> Alarm:
+    """The caller knows that none of this type is open."""
+    alarm = Alarm(
+        pet_id=pet_id,
+        device_id=device_id,
+        type=type_,
+        severity=severity,
+        opened_at=at,
+        confirmed=confirmed,
+        trigger_position_id=position_id,
+        details=details or {},
+    )
+    db.add(alarm)
+    await db.flush()
+    add_event(db, alarm, AlarmEventType.OPENED, at, actor_id=actor_id)
+    return alarm
+
+
 async def open_exit(
     db: AsyncSession,
     pet_id: uuid.UUID,
@@ -60,20 +90,17 @@ async def open_exit(
         alarm.confirmed = alarm.confirmed or confirmed
         add_event(db, alarm, AlarmEventType.LEFT_AGAIN, at)
         return alarm
-    alarm = Alarm(
-        pet_id=pet_id,
-        device_id=device_id,
-        type=AlarmType.PERIMETER_EXIT,
-        severity=AlarmSeverity.CRITICAL,
-        opened_at=at,
+    return await open_new(
+        db,
+        pet_id,
+        AlarmType.PERIMETER_EXIT,
+        AlarmSeverity.CRITICAL,
+        at,
         confirmed=confirmed,
-        trigger_position_id=position_id,
+        device_id=device_id,
+        position_id=position_id,
         details=details,
     )
-    db.add(alarm)
-    await db.flush()
-    add_event(db, alarm, AlarmEventType.OPENED, at)
-    return alarm
 
 
 async def confirm_exit(db: AsyncSession, pet_id: uuid.UUID, at: datetime) -> None:

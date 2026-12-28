@@ -1,9 +1,9 @@
 import type { Option } from '@pet-tracker/domain';
-import { Check, ChevronDown, X } from 'lucide-react-native';
+import { Check, ChevronDown } from 'lucide-react-native';
 import { useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { FieldLabel, FieldNote, Txt } from './components';
+import { Sheet } from './Sheet';
 import { space, useColors } from './theme';
 
 /** More choices than this open in a list of their own. */
@@ -93,50 +93,30 @@ function InList({ label, value, options, onChange, error }: SelectProps) {
         <Txt style={styles.fill}>{chosen}</Txt>
         <ChevronDown size={24} color={colors.textMuted} />
       </Pressable>
-      <Modal
-        visible={open}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={() => setOpen(false)}
-      >
-        <SafeAreaView style={[styles.fill, { backgroundColor: colors.background }]}>
-          <View style={styles.header}>
-            <Txt variant="heading" accessibilityRole="header" style={styles.fill}>
-              {label}
-            </Txt>
+      <Sheet title={label} visible={open} onClose={() => setOpen(false)}>
+        <FlatList
+          data={options}
+          keyExtractor={(option) => option.value}
+          renderItem={({ item }) => (
             <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Zatvori"
-              onPress={() => setOpen(false)}
-              style={styles.close}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: item.value === value }}
+              onPress={() => {
+                onChange(item.value);
+                setOpen(false);
+              }}
+              style={({ pressed }) => [
+                styles.option,
+                { borderBottomColor: colors.border },
+                pressed && styles.pressed,
+              ]}
             >
-              <X size={24} color={colors.text} />
+              <Txt style={styles.fill}>{item.label}</Txt>
+              {item.value === value && <Check size={24} color={colors.primary} />}
             </Pressable>
-          </View>
-          <FlatList
-            data={options}
-            keyExtractor={(option) => option.value}
-            renderItem={({ item }) => (
-              <Pressable
-                accessibilityRole="radio"
-                accessibilityState={{ checked: item.value === value }}
-                onPress={() => {
-                  onChange(item.value);
-                  setOpen(false);
-                }}
-                style={({ pressed }) => [
-                  styles.option,
-                  { borderBottomColor: colors.border },
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Txt style={styles.fill}>{item.label}</Txt>
-                {item.value === value && <Check size={24} color={colors.primary} />}
-              </Pressable>
-            )}
-          />
-        </SafeAreaView>
-      </Modal>
+          )}
+        />
+      </Sheet>
     </>
   );
 }
@@ -163,8 +143,6 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderRadius: 12,
   },
-  header: { flexDirection: 'row', alignItems: 'center', paddingLeft: space.md },
-  close: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
   option: {
     minHeight: 56,
     flexDirection: 'row',

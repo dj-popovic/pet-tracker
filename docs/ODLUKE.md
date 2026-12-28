@@ -86,6 +86,27 @@ glas INSIDE vodi u INSIDE, a OUTSIDE ide redovnim putem. `jitter` šalje tačnos
 - Alarmi postoje u bazi i u panelu. Zvuk, crvena kartica, push, pozivi i ekran alarma na telefonu su
   faza 6. Pauza perimetra je faza 5.
 
+## Urađeno u fazi 5
+
+- Pauzu započinje i produžava vlasnik ili zaposleni. Vlasnikova pauza traje najviše 12 h od početka,
+  a zaposleni može da je produži za još najviše 12 h od tog trenutka.
+- Pauza zatvara otvoren alarm za izlazak sa razlogom „Sa vlasnikom“. Lokacije od pre šetnje se ne
+  računaju kao povratak.
+- Aktiviranje traži potvrdu ako je poslednja lokacija napolju ili je starija od 10 minuta. Posle
+  potvrde stanje je UNKNOWN i važe redovna pravila.
+- Kada vreme istekne, a dve lokacije su unutra i poslednja je sveža, perimetar se sam aktivira. Inače
+  aplikacija pita da li su se vratili, a 30 minuta kasnije se otvara WALK_OVERDUE. Zatvara ga
+  aktiviranje, produženje ili povratak, a ručno ne može dok pauza traje.
+- Ljubimcu bez ogrlice pauza se po isteku samo ukida, bez alarma.
+- Prijava nestanka prekida pauzu, zatvara alarme za izlazak i šetnju i otvara kritičan alarm. Dok
+  traje, nema drugih alarma za perimetar, a ogrlica koja to podržava šalje na 10 sekundi.
+- Prijava i njen alarm se zatvaraju zajedno, sa razlogom „Pronađen“, „Lažni alarm“ ili „Drugo“.
+- Izveštaj u PDF-u pravi samo zaposleni, a svako pravljenje ide u audit log. Sadrži kretanje od 24 h
+  pre nego što je ljubimac poslednji put viđen, bez internih beleški i podataka o zdravlju.
+- Radnje bez interneta odmah javljaju grešku. Ne čekaju vezu, da se perimetar ne bi pauzirao kasnije.
+- Podsetnik, vest o automatskom aktiviranju i potvrda svake pauze kao obaveštenja na telefonu su
+  faza 6. Do tada se vide samo u aplikaciji.
+
 ## Otvoreno
 
-Sve što nije odlučeno, uz predloge za faze 5 i 6, stoji u `docs/OTVORENA-PITANJA.md`.
+Sve što nije odlučeno, uz predloge za fazu 6, stoji u `docs/OTVORENA-PITANJA.md`.

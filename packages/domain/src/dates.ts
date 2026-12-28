@@ -37,6 +37,28 @@ export function formatTime(iso: string): string {
   return formatDateTime(iso).slice(-5);
 }
 
+/** Turns "18:30", "18.30", "1830" or "8" into "18:30". Returns `null` when it is not a time. */
+export function parseTime(text: string): string | null {
+  const parts = /^(\d{1,2})(?:[:. ]?([0-5]\d))?$/.exec(text.trim());
+  if (!parts || Number(parts[1]) > 23) return null;
+  return `${parts[1]?.padStart(2, '0')}:${parts[2] ?? '00'}`;
+}
+
+/** A time of a day in Belgrade as a moment: ("2026-05-31", "18:30"). */
+export function momentOf(date: string, time: string): string {
+  // Belgrade is one or two hours ahead of UTC.
+  const asUtc = Date.parse(`${date}T${time}:00Z`);
+  const wanted = `${formatDate(date)} ${time}`;
+  const two = new Date(asUtc - 2 * 3_600_000).toISOString();
+  return formatDateTime(two) === wanted ? two : new Date(asUtc - 3_600_000).toISOString();
+}
+
+/** The hour, with the date when it is not today: "18:30" or "01.06.2026. 02:00". */
+export function formatUntil(iso: string, now: number): string {
+  const isToday = localToday(new Date(iso)) === localToday(new Date(now));
+  return isToday ? formatTime(iso) : formatDateTime(iso);
+}
+
 /** How long ago, for a place on the map: "pre 5 minuta". The exact time is always next to it. */
 export function formatAgo(iso: string, now: number): string {
   const minutes = Math.floor((now - Date.parse(iso)) / 60_000);
@@ -49,18 +71,11 @@ export function formatAgo(iso: string, now: number): string {
 
 /** The start and the end of a day in Belgrade, as moments. Some days have 23 or 25 hours. */
 export function dayBounds(date: string): { from: string; to: string } {
-  return { from: midnight(date), to: midnight(addDays(date, 1)) };
+  return { from: momentOf(date, '00:00'), to: momentOf(addDays(date, 1), '00:00') };
 }
 
 export function addDays(date: string, days: number): string {
   return new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
-}
-
-function midnight(date: string): string {
-  // Belgrade is one or two hours ahead of UTC.
-  const two = new Date(Date.parse(date) - 2 * 3_600_000);
-  const one = new Date(Date.parse(date) - 3_600_000);
-  return (localToday(two) === date ? two : one).toISOString();
 }
 
 /** Today's date in Belgrade. */

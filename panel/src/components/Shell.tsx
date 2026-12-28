@@ -1,13 +1,24 @@
 import { errorText, type UserOut } from '@pet-tracker/api-client';
 import { ROLE } from '@pet-tracker/domain';
 import { LogOut, PawPrint } from 'lucide-react';
-import { NavLink, Outlet } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router';
 import { useLogout } from '../auth';
 import { ADMIN_PAGES, PAGES, type Page } from '../navigation';
 import { Notice } from './ui';
 
 export function Shell({ user }: { user: UserOut }) {
   const logout = useLogout();
+  const main = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  const shown = useRef(pathname);
+  const isBack = useNavigationType() === 'POP';
+  // The content scrolls inside this element, so the browser does not start a new page at its top.
+  useEffect(() => {
+    if (shown.current === pathname) return;
+    shown.current = pathname;
+    if (!isBack && main.current) main.current.scrollTop = 0;
+  }, [pathname, isBack]);
   return (
     <div className="flex h-dvh">
       <a
@@ -52,7 +63,7 @@ export function Shell({ user }: { user: UserOut }) {
           </div>
         </div>
       </aside>
-      <main id="sadrzaj" tabIndex={-1} className="flex-1 overflow-y-auto">
+      <main ref={main} id="sadrzaj" tabIndex={-1} className="flex-1 overflow-y-auto">
         <Outlet />
       </main>
     </div>

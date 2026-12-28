@@ -24,7 +24,7 @@ import {
   type FormValues,
 } from '@pet-tracker/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PawPrint, Plus, Users } from 'lucide-react';
+import { PawPrint, Plus, Siren, Users } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { PetAlarms } from '../components/Alarms';
 import { Details, PhoneLink } from '../components/Details';
@@ -35,6 +35,7 @@ import { Photos } from '../components/Photos';
 import { RecordForm } from '../components/RecordForm';
 import { Badge, ButtonLink, Card, Notice } from '../components/ui';
 import { useVetServices, VetServices } from '../components/VetServices';
+import { useLive } from '../live';
 import { loadOwners, OWNER_COLUMNS } from './ownerList';
 import { PET_COLUMNS, STATUS_TONE } from './petList';
 
@@ -57,7 +58,7 @@ const STATUS_SECTION: FormSection = {
   ],
 };
 
-function usePet(id: string) {
+export function usePet(id: string) {
   return useQuery({
     queryKey: ['pets', id],
     queryFn: () => unwrap(getPetDetails({ path: { pet_id: id } })),
@@ -224,9 +225,7 @@ export function PetPage() {
               <VetServices petId={id} />
             </div>
             <div className="flex flex-col gap-6">
-              <Card title="Status">
-                <Badge tone={STATUS_TONE[data.status]}>{PET_STATUS[data.status]}</Badge>
-              </Card>
+              <PetState pet={data} />
               <PetLocation petId={id} />
               <PetPerimeter petId={id} />
               <PetCollar pet={data} />
@@ -248,6 +247,25 @@ export function PetPage() {
         </Page>
       )}
     </QueryView>
+  );
+}
+
+function PetState({ pet }: { pet: PetOut }) {
+  const live = useLive().pets?.find(({ pet_id }) => pet_id === pet.id);
+  const status = live?.status ?? pet.status;
+  const link = `/ljubimci/${pet.id}/nestanak`;
+  return (
+    <Card title="Status">
+      <div className="flex flex-col gap-4">
+        <Badge tone={STATUS_TONE[status]}>{PET_STATUS[status]}</Badge>
+        {status === 'LOST' && <ButtonLink to={link}>Otvori potragu</ButtonLink>}
+        {status === 'ACTIVE' && (
+          <ButtonLink kind="danger" to={link}>
+            <Siren aria-hidden className="size-5" /> Prijavi nestanak
+          </ButtonLink>
+        )}
+      </div>
+    </Card>
   );
 }
 

@@ -6,3 +6,5 @@ export * from './markers';
 export * from './perimeter';
 export * from './reminders';
 export * from './track';
+export * from './walks';
+export * from './lost';

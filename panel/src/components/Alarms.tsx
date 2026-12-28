@@ -53,7 +53,11 @@ export function AlarmBadge({ alarm }: { alarm: AlarmBrief }) {
 
 /** One sentence about what is known. */
 export function alarmText(alarm: AlarmOut): string {
-  if (alarm.type !== 'PERIMETER_EXIT') return `Ozbiljnost: ${ALARM_SEVERITY[alarm.severity]}.`;
+  const severity = `Ozbiljnost: ${ALARM_SEVERITY[alarm.severity]}.`;
+  if (alarm.type === 'WALK_OVERDUE') {
+    return `${severity} Vreme pauze je isteklo, a vlasnik nije odgovorio na podsetnik. Pozovite ga.`;
+  }
+  if (alarm.type !== 'PERIMETER_EXIT') return severity;
   const distance =
     alarm.distance_m === null
       ? ''
@@ -64,7 +68,7 @@ export function alarmText(alarm: AlarmOut): string {
   const back = alarm.returned_at
     ? ` Vratio se u perimetar ${formatDateTime(alarm.returned_at)}.`
     : '';
-  return `Ozbiljnost: ${ALARM_SEVERITY[alarm.severity]}.${distance}${doubt}${back}`;
+  return `${severity}${distance}${doubt}${back}`;
 }
 
 export function AcknowledgeButton({ alarm }: { alarm: AlarmOut }) {

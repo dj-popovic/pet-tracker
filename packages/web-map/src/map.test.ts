@@ -24,7 +24,16 @@ test('a name is never read as HTML', () => {
 });
 
 test('every state has its own icon, not only its own color', () => {
-  const kinds = ['OUTSIDE', 'SUSPECT', 'FRESH', 'OLD', 'OFFLINE', 'APPROXIMATE'] as const;
+  const kinds = [
+    'LOST',
+    'OUTSIDE',
+    'SUSPECT',
+    'WALK',
+    'FRESH',
+    'OLD',
+    'OFFLINE',
+    'APPROXIMATE',
+  ] as const;
   const icons = kinds.map(
     (kind) => markerElement({ ...dog, kind }).querySelector('svg')?.innerHTML,
   );

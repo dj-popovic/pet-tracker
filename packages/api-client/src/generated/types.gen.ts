@@ -175,7 +175,7 @@ export type AlarmEventOut = {
 /**
  * AlarmEventType
  */
-export type AlarmEventType = 'OPENED' | 'CONFIRMED' | 'ACKNOWLEDGED' | 'RETURNED' | 'LEFT_AGAIN' | 'NOTE' | 'RESOLVED';
+export type AlarmEventType = 'OPENED' | 'CONFIRMED' | 'ACKNOWLEDGED' | 'RETURNED' | 'LEFT_AGAIN' | 'LOST_REPORTED' | 'NOTE' | 'RESOLVED';
 
 /**
  * AlarmOut
@@ -948,6 +948,72 @@ export type LogoutIn = {
 };
 
 /**
+ * LostKind
+ */
+export type LostKind = 'LOST' | 'STOLEN';
+
+/**
+ * LostReportClose
+ */
+export type LostReportClose = {
+    resolution?: AlarmResolution;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * LostReportIn
+ */
+export type LostReportIn = {
+    kind: LostKind;
+    /**
+     * Last Seen At
+     */
+    last_seen_at?: string | null;
+    /**
+     * Last Seen Note
+     */
+    last_seen_note?: string | null;
+};
+
+/**
+ * LostReportOut
+ */
+export type LostReportOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Pet Id
+     */
+    pet_id: string;
+    kind: LostKind;
+    /**
+     * Reported By
+     */
+    reported_by: string;
+    /**
+     * Reported At
+     */
+    reported_at: string;
+    /**
+     * Last Seen At
+     */
+    last_seen_at: string | null;
+    /**
+     * Last Seen Note
+     */
+    last_seen_note: string | null;
+    /**
+     * Closed At
+     */
+    closed_at: string | null;
+};
+
+/**
  * NoteIn
  */
 export type NoteIn = {
@@ -1267,6 +1333,37 @@ export type PageVetServiceOut = {
 };
 
 /**
+ * PauseIn
+ */
+export type PauseIn = {
+    reason: PauseReason;
+    /**
+     * Resume At
+     */
+    resume_at: string;
+};
+
+/**
+ * PauseOut
+ */
+export type PauseOut = {
+    reason: PauseReason;
+    /**
+     * Since
+     */
+    since: string;
+    /**
+     * Until
+     */
+    until: string;
+};
+
+/**
+ * PauseReason
+ */
+export type PauseReason = 'WALK' | 'TRANSPORT' | 'VET' | 'OTHER';
+
+/**
  * PerimeterIn
  *
  * A circle has `center` and `radius_m`, a polygon has `points`.
@@ -1328,6 +1425,7 @@ export type PerimeterOut = {
      */
     created_at: string;
     state: PerimeterMode;
+    pause: PauseOut | null;
     position_state: PetPositionState;
 };
 
@@ -1876,6 +1974,16 @@ export type ResolveIn = {
      * Note
      */
     note?: string | null;
+};
+
+/**
+ * ResumeIn
+ */
+export type ResumeIn = {
+    /**
+     * Confirm Outside
+     */
+    confirm_outside?: boolean;
 };
 
 /**
@@ -4162,6 +4270,74 @@ export type SetPerimeterResponses = {
 
 export type SetPerimeterResponse = SetPerimeterResponses[keyof SetPerimeterResponses];
 
+export type PausePerimeterData = {
+    body: PauseIn;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/perimeter/pause';
+};
+
+export type PausePerimeterErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type PausePerimeterError = PausePerimeterErrors[keyof PausePerimeterErrors];
+
+export type PausePerimeterResponses = {
+    /**
+     * Successful Response
+     */
+    200: PerimeterOut;
+};
+
+export type PausePerimeterResponse = PausePerimeterResponses[keyof PausePerimeterResponses];
+
+export type ResumePerimeterData = {
+    body: ResumeIn;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/perimeter/resume';
+};
+
+export type ResumePerimeterErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ResumePerimeterError = ResumePerimeterErrors[keyof ResumePerimeterErrors];
+
+export type ResumePerimeterResponses = {
+    /**
+     * Successful Response
+     */
+    200: PerimeterOut;
+};
+
+export type ResumePerimeterResponse = ResumePerimeterResponses[keyof ResumePerimeterResponses];
+
 export type ListAlarmsData = {
     body?: never;
     path?: never;
@@ -4343,3 +4519,141 @@ export type ResolveAlarmResponses = {
 };
 
 export type ResolveAlarmResponse = ResolveAlarmResponses[keyof ResolveAlarmResponses];
+
+export type GetLostReportData = {
+    body?: never;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/lost-report';
+};
+
+export type GetLostReportErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type GetLostReportError = GetLostReportErrors[keyof GetLostReportErrors];
+
+export type GetLostReportResponses = {
+    /**
+     * Response Get Lost Report
+     *
+     * Successful Response
+     */
+    200: LostReportOut | null;
+};
+
+export type GetLostReportResponse = GetLostReportResponses[keyof GetLostReportResponses];
+
+export type ReportLostData = {
+    body: LostReportIn;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/lost-report';
+};
+
+export type ReportLostErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ReportLostError = ReportLostErrors[keyof ReportLostErrors];
+
+export type ReportLostResponses = {
+    /**
+     * Successful Response
+     */
+    200: LostReportOut;
+};
+
+export type ReportLostResponse = ReportLostResponses[keyof ReportLostResponses];
+
+export type CloseLostReportData = {
+    body: LostReportClose;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/lost-report/close';
+};
+
+export type CloseLostReportErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type CloseLostReportError = CloseLostReportErrors[keyof CloseLostReportErrors];
+
+export type CloseLostReportResponses = {
+    /**
+     * Successful Response
+     */
+    200: LostReportOut;
+};
+
+export type CloseLostReportResponse = CloseLostReportResponses[keyof CloseLostReportResponses];
+
+export type ExportLostReportData = {
+    body?: never;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/lost-report/pdf';
+};
+
+export type ExportLostReportErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ExportLostReportError = ExportLostReportErrors[keyof ExportLostReportErrors];
+
+export type ExportLostReportResponses = {
+    /**
+     * Successful Response
+     */
+    200: Blob | File;
+};
+
+export type ExportLostReportResponse = ExportLostReportResponses[keyof ExportLostReportResponses];

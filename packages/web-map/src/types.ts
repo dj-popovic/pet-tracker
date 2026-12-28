@@ -2,6 +2,8 @@ export type LatLon = { lat: number; lon: number };
 
 export type MarkerKind =
   /** Pets, by their state. */
+  | 'LOST'
+  | 'WALK'
   | 'OUTSIDE'
   | 'SUSPECT'
   | 'INSIDE'

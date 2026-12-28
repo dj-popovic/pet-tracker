@@ -24,9 +24,11 @@ import {
 import { AlarmPage, AlarmsPage } from './pages/AlarmsPages';
 import { HistoryPage } from './pages/HistoryPage';
 import { LiveMapPage } from './pages/LiveMapPage';
+import { LostPage } from './pages/LostPage';
 import { LoginPage } from './pages/LoginPage';
 import { EditOwnerPage, NewOwnerPage, OwnerPage, OwnersPage } from './pages/OwnersPages';
 import { EditPetPage, NewPetPage, PetPage, PetsPage } from './pages/PetsPages';
+import { PausePage } from './pages/PausePage';
 import { PerimeterPage } from './pages/PerimeterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { TasksPage } from './pages/TasksPage';
@@ -92,6 +94,8 @@ export function App() {
         <Route path="/ljubimci/:id/izmena" element={<EditPetPage />} />
         <Route path="/ljubimci/:id/usluge/:serviceId" element={<VetServicePage />} />
         <Route path="/ljubimci/:id/perimetar" element={<PerimeterPage />} />
+        <Route path="/ljubimci/:id/pauza" element={<PausePage />} />
+        <Route path="/ljubimci/:id/nestanak" element={<LostPage />} />
         <Route path="/ljubimci/:id/istorija" element={<HistoryPage />} />
         <Route path="/ljubimci/:id/ugovori/:contractId" element={<ContractPage />} />
         <Route path="/oprema" element={<DevicesPage />} />

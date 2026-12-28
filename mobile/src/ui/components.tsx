@@ -162,6 +162,8 @@ type ButtonProps = {
   busy?: boolean;
   kind?: 'primary' | 'secondary' | 'danger' | 'link';
   icon?: LucideIcon;
+  /** The one thing people come to the screen for. */
+  big?: boolean;
   testID?: string;
 };
 
@@ -171,6 +173,7 @@ export function Button({
   busy = false,
   kind = 'primary',
   icon: Icon,
+  big = false,
   testID,
 }: ButtonProps) {
   const colors = useColors();
@@ -190,6 +193,7 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        big && styles.big,
         kind === 'primary' && { backgroundColor: colors.primary },
         (kind === 'secondary' || kind === 'danger') && {
           backgroundColor: colors.surface,
@@ -199,8 +203,12 @@ export function Button({
         (pressed || busy) && styles.pressed,
       ]}
     >
-      {busy ? <ActivityIndicator color={color} /> : Icon && <Icon size={22} color={color} />}
-      <Txt variant="label" style={{ color }}>
+      {busy ? (
+        <ActivityIndicator color={color} />
+      ) : (
+        Icon && <Icon size={big ? 28 : 22} color={color} />
+      )}
+      <Txt variant={big ? 'heading' : 'label'} style={{ color }}>
         {label}
       </Txt>
     </Pressable>
@@ -290,6 +298,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space.sm,
   },
+  big: { minHeight: 68 },
   pressed: { opacity: 0.7 },
   notice: {
     flexDirection: 'row',

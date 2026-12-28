@@ -8,12 +8,22 @@ from sqlalchemy import func, select
 
 from app.api.deps import ClientIp, CurrentUser
 from app.db import Db
-from app.models import Perimeter, PerimeterShape, PerimeterState, Point
+from app.errors import ApiError
+from app.models import (
+    Perimeter,
+    PerimeterMode,
+    PerimeterShape,
+    PerimeterState,
+    Pet,
+    PetStatus,
+    Point,
+    User,
+)
 from app.schemas.common import invalid
-from app.schemas.perimeter import PerimeterIn, PerimeterOut
-from app.services import audit, perimeter
+from app.schemas.perimeter import PauseIn, PerimeterIn, PerimeterOut, ResumeIn
+from app.services import audit, perimeter, walks
 from app.services.live import notify, perimeter_out
-from app.services.permissions import Permission
+from app.services.permissions import Permission, Scope, scope_for
 from app.services.records import get_pet
 
 router = APIRouter(prefix="/api/pets/{pet_id}/perimeter", tags=["perimeter"])
@@ -69,6 +79,59 @@ async def set_perimeter(
     details = {"pet_id": str(pet.id), "perimeter_id": str(drawn.id)}
     audit.record(db, "perimeter.changed", actor_id=user.id, ip=ip, details=details)
     await notify(db, pet.id)
+    result = perimeter_out(drawn, state)
+    await db.commit()
+    return result
+
+
+# --- walks -----------------------------------------------------------------
+
+
+async def _to_guard(db: Db, pet_id: uuid.UUID, user: User) -> tuple[Perimeter, PerimeterState]:
+    """The perimeter and its state, locked."""
+    pet = await get_pet(db, pet_id, user, Permission.PERIMETER_PAUSE)
+    state = await perimeter.lock_state(db, pet.id)
+    drawn = await perimeter.current(db, pet.id)
+    if state is None or drawn is None:
+        raise ApiError(409, "no_perimeter", "Nobody has drawn the perimeter yet")
+    return drawn, state
+
+
+@router.post("/pause")
+async def pause_perimeter(
+    pet_id: uuid.UUID, body: PauseIn, db: Db, user: CurrentUser, ip: ClientIp
+) -> PerimeterOut:
+    """Idempotent. During a pause it changes the reason and the end of it."""
+    drawn, state = await _to_guard(db, pet_id, user)
+    # Read after the lock: the pet may have been reported as lost in the meantime.
+    if await db.scalar(select(Pet.status).where(Pet.id == pet_id)) is PetStatus.LOST:
+        raise ApiError(409, "pet_is_lost", "The pet is reported as lost")
+    running = state.state is PerimeterMode.PAUSED
+    is_staff = scope_for(user.role, Permission.PERIMETER_PAUSE) is Scope.ALL
+    if await walks.pause(db, state, body.reason, body.resume_at, user, unlimited=is_staff):
+        action = "perimeter.pause_changed" if running else "perimeter.paused"
+        details = {
+            "pet_id": str(pet_id),
+            "reason": body.reason.value,
+            "resume_at": body.resume_at.isoformat(),
+        }
+        audit.record(db, action, actor_id=user.id, ip=ip, details=details)
+        await notify(db, pet_id)
+    result = perimeter_out(drawn, state)
+    await db.commit()
+    return result
+
+
+@router.post("/resume")
+async def resume_perimeter(
+    pet_id: uuid.UUID, body: ResumeIn, db: Db, user: CurrentUser, ip: ClientIp
+) -> PerimeterOut:
+    """Idempotent. `resume_outside` and `resume_unknown` ask for `confirm_outside`."""
+    drawn, state = await _to_guard(db, pet_id, user)
+    if await walks.resume(db, state, user, confirmed=body.confirm_outside):
+        details = {"pet_id": str(pet_id), "confirmed": body.confirm_outside}
+        audit.record(db, "perimeter.resumed", actor_id=user.id, ip=ip, details=details)
+        await notify(db, pet_id)
     result = perimeter_out(drawn, state)
     await db.commit()
     return result

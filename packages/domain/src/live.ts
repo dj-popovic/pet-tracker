@@ -1,5 +1,12 @@
 /** Live positions, the same in the panel and the mobile app. */
-import { ApiError, type LiveOut, type LivePetOut } from '@pet-tracker/api-client';
+import {
+  ApiError,
+  type LiveOut,
+  type LivePetOut,
+  type PauseOut,
+  type PauseReason,
+} from '@pet-tracker/api-client';
+import { formatUntil } from './dates';
 
 /** What `/api/ws/live` sends. The same as `LiveMessage` on the server. */
 type Message = {
@@ -265,11 +272,13 @@ export function placeState(pet: LivePetOut, now: number): PlaceState {
 }
 
 /** The place and the perimeter together. The most urgent ones are first. */
-export type TrackingState = 'OUTSIDE' | 'SUSPECT' | 'INSIDE' | PlaceState;
+export type TrackingState = 'LOST' | 'OUTSIDE' | 'SUSPECT' | 'WALK' | 'INSIDE' | PlaceState;
 
 export const TRACKING: Record<TrackingState, string> = {
+  LOST: 'Nestao',
   OUTSIDE: 'Van perimetra',
   SUSPECT: 'Provera lokacije',
+  WALK: 'U šetnji',
   INSIDE: 'Kod kuće',
   FRESH: 'Na vezi',
   OLD: 'Stara lokacija',
@@ -283,11 +292,38 @@ export const TRACKING: Record<TrackingState, string> = {
  */
 export function trackingState(pet: LivePetOut, now: number): TrackingState {
   const { perimeter } = pet;
+  if (pet.status === 'LOST') return 'LOST';
+  if (perimeter?.state === 'PAUSED') return 'WALK';
   const place = placeState(pet, now);
-  if (perimeter?.state !== 'ARMED') return place;
+  if (!perimeter) return place;
   const { position_state } = perimeter;
   if (position_state === 'OUTSIDE' || position_state === 'SUSPECT') return position_state;
   return position_state === 'INSIDE' && place === 'FRESH' ? 'INSIDE' : place;
+}
+
+const PAUSED: Record<PauseReason, string> = {
+  WALK: TRACKING.WALK,
+  TRANSPORT: 'U prevozu',
+  VET: 'Kod veterinara',
+  OTHER: 'Pauza',
+};
+
+/** Whether the time is over and nobody has said that the pet is back. */
+export function isOverdue({ until }: PauseOut, now: number): boolean {
+  return Date.parse(until) <= now;
+}
+
+/** "U šetnji do 18:30" */
+export function pauseText(pause: PauseOut, now: number): string {
+  const until = formatUntil(pause.until, now);
+  return `${PAUSED[pause.reason]}${isOverdue(pause, now) ? ', isteklo u' : ' do'} ${until}`;
+}
+
+/** The state of a pet in words. */
+export function trackingText(pet: LivePetOut, now: number): string {
+  const state = trackingState(pet, now);
+  const pause = pet.perimeter?.pause;
+  return state === 'WALK' && pause ? pauseText(pause, now) : TRACKING[state];
 }
 
 /** Name, owner, phone, IMEI or chip number, however they are typed. */

@@ -1,6 +1,6 @@
 # Testiranje korak po korak
 
-Pokriva faze 1–4. Svaka naredna faza dodaje svoje korake.
+Pokriva faze 1–5. Svaka naredna faza dodaje svoje korake.
 
 Idi redom: koraci koriste podatke iz prethodnih. Svaki red ima šta radiš i šta mora da se desi. Ako
 se desi nešto drugo, zapiši broj koraka i napravi snimak ekrana.
@@ -227,6 +227,45 @@ delu P. Za svaki scenario je drugi ljubimac, da se tragovi ne mešaju.
 | S20 | Zatvori Lunin alarm kao „Lažni alarm“                                            | Zatvara se i dok je napolju                                                        |
 | S21 | `--imei 000000000000003 --scenario escape_return --speed 60`, sačekaj 10 minuta  | Belin alarm se sam zatvara sa razlogom „Vratio se“, zatvorio „Sistem“              |
 | S22 | `--imei 000000000000008 --scenario late_batch --speed 60`                        | Đina: jedan alarm, iako lokacije stižu izmešane                                    |
+
+## N. Šetnja i nestanak
+
+Komande se pokreću iz foldera `tools`. Najkraća pauza u aplikaciji je 30 minuta. Za brže probe izaberi
+„Tačno vreme“ i upiši vreme nekoliko minuta unapred.
+
+### Šetnja (mobilna, vlasnik)
+
+| #   | Šta radiš                                                             | Šta mora da se desi                                                 |
+| --- | --------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| N1  | Kao `vlasnik1` → Reks → „Krećem u šetnju“                             | Razlog „Šetnja“ i 1 h su već izabrani                               |
+| N2  | Tačno vreme → upiši `99`, pa `1830`                                   | Prvo se odbija, a drugo piše „Danas“ ili „Sutra u 18:30“            |
+| N3  | Izaberi 30 min → Pauziraj perimetar                                   | „U šetnji do …“, plavi marker i na telefonu i u panelu              |
+| N4  | `--imei 000000000000001 --scenario walk --speed 60`                   | Reks se kreće po mapi, a alarma nema                                |
+| N5  | Produži → 1 h                                                         | Vreme se pomera za sat                                              |
+| N6  | Isključi internet → „Vratili smo se“                                  | Piše da perimetar nije promenjen, i dalje „U šetnji“                |
+| N7  | Uključi internet. `--scenario escape --speed 60`, pa „Vratili smo se“ | Pita da li da aktivira, jer je poslednja lokacija napolju. Odustani |
+| N8  | `--scenario inside`, posle pola minuta „Vratili smo se“               | „Kod kuće“, bez pitanja                                             |
+| N9  | „Krećem u šetnju“ → Za sve ljubimce: Da, pa „Vratili smo se, svi (2)“ | Menjaju se i Reks i Mica                                            |
+
+### Zaboravljeno dugme i predugačka šetnja
+
+| #   | Šta radiš                                                                                                                | Šta mora da se desi                                      |
+| --- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| N10 | Kao `vlasnik5` → Bobi → pauza do vremena 3 minuta unapred. `--imei 000000000000007 --scenario walk_forgotten --speed 60` | Kada vreme istekne, perimetar se sam aktivira            |
+| N11 | Đina → pauza isto. `--imei 000000000000008 --scenario walk_overdue --speed 60`                                           | Kada vreme istekne, aplikacija pita da li ste se vratili |
+| N12 | Ne radi ništa 30 minuta                                                                                                  | U panelu alarm „Šetnja traje predugo“                    |
+| N13 | Otvori alarm → Produži pauzu                                                                                             | Alarm se zatvara sa razlogom „Sa vlasnikom“              |
+
+### Nestanak
+
+| #   | Šta radiš                                                         | Šta mora da se desi                                                    |
+| --- | ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| N14 | Mobilna kao `vlasnik4` → Prijavi nestanak → Ukraden, vreme i opis | Traži potvrdu. Posle nje piše „Nestao“                                 |
+| N15 | Panel → Alarmi                                                    | Kritičan alarm „Prijavljen nestanak“ za Žuću                           |
+| N16 | Otvori alarm → Otvori potragu                                     | Trag, slike, opis, broj čipa, telefoni vlasnika i stanice              |
+| N17 | `--imei 000000000000006 --scenario escape`                        | Trag raste bez osvežavanja, a drugi alarm se ne otvara                 |
+| N18 | Izvezi izveštaj                                                   | PDF sa podacima, slikama i tabelom kretanja. Klik na mesto otvara mapu |
+| N19 | Zatvori prijavu, razlog „Pronađen“                                | Status je „Aktivan“, a alarm je zatvoren                               |
 
 ## H. Izgled
 

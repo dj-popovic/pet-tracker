@@ -19,6 +19,7 @@ import { CameraRefused, pickPhoto, sendPhoto, type PhotoFrom } from '@/photos';
 import { useLive } from '@/live';
 import { usePet, useVetServices } from '@/queries';
 import { Button, Notice, Txt } from './components';
+import { LostReport } from './LostReport';
 import { Card, Detail, Page, QueryView } from './page';
 import { PetPicture } from './PetPicture';
 import { space, useColors } from './theme';
@@ -27,17 +28,20 @@ export function PetDetails({ id }: { id: string }) {
   const pet = usePet(id);
   const services = useVetServices(id);
   const router = useRouter();
+  const { pets, now } = useLive();
   return (
     <QueryView query={pet}>
       {(data) => {
         const due = services.data ? reminders(data, services.data.items) : [];
+        // The live data knows first that somebody has reported it.
+        const status = pets?.find(({ pet_id }) => pet_id === id)?.status ?? data.status;
         const primary = data.photos.find(({ is_primary }) => is_primary);
         return (
           <Page onRefresh={() => Promise.all([pet.refetch(), services.refetch()])}>
             <View style={styles.header}>
               <PetPicture path={primary?.thumb_url} size={112} />
               <Txt variant="title">{data.name}</Txt>
-              {data.status !== 'ACTIVE' && <Txt>{PET_STATUS[data.status]}</Txt>}
+              {status !== 'ACTIVE' && <Txt>{PET_STATUS[status]}</Txt>}
             </View>
             {due.map(({ id: key, text, overdue }) => (
               <Notice key={key} kind={overdue ? 'error' : 'warning'}>
@@ -46,6 +50,7 @@ export function PetDetails({ id }: { id: string }) {
             ))}
             <Button label="Izmeni podatke" onPress={() => router.push(`/pet/${id}/edit`)} />
             <Collar petId={id} />
+            <LostReport pet={{ id, name: data.name, status }} now={now} />
             <Photos pet={data} />
             {describePet(data).map(({ title, rows }) => (
               <Card key={title} title={title}>

@@ -4,19 +4,20 @@ import {
   formatDateTime,
   placeState,
   POSITION_SOURCE,
-  TRACKING,
   trackingState,
-  type TrackingState,
+  trackingText,
 } from '@pet-tracker/domain';
 import { useMutation } from '@tanstack/react-query';
 import {
   BatteryMedium,
   Clock,
+  Footprints,
   House,
   LoaderCircle,
   Radio,
   RefreshCw,
   Search,
+  Siren,
   TriangleAlert,
   WifiOff,
 } from 'lucide-react-native';
@@ -27,6 +28,8 @@ import { PetPicture } from './PetPicture';
 import { space, useColors } from './theme';
 
 const ICON = {
+  LOST: Siren,
+  WALK: Footprints,
   OUTSIDE: TriangleAlert,
   SUSPECT: Search,
   INSIDE: House,
@@ -37,9 +40,13 @@ const ICON = {
 };
 
 /** The same color as the marker on the map. */
-export function TrackingBadge({ state }: { state: TrackingState }) {
+export function TrackingBadge({ pet, now }: { pet: LivePetOut; now: number }) {
   const colors = useColors();
+  const state = trackingState(pet, now);
+  const text = trackingText(pet, now);
   const color = {
+    LOST: colors.statusOutside,
+    WALK: colors.statusWalk,
     OUTSIDE: colors.statusOutside,
     SUSPECT: colors.statusChecking,
     INSIDE: colors.statusInside,
@@ -50,10 +57,10 @@ export function TrackingBadge({ state }: { state: TrackingState }) {
   }[state];
   const Icon = ICON[state];
   return (
-    <View accessible accessibilityLabel={TRACKING[state]} style={styles.row}>
-      <Icon size={18} color={color} />
-      <Txt variant="label" style={{ color }}>
-        {TRACKING[state]}
+    <View accessible accessibilityLabel={text} style={styles.row}>
+      <Icon size={18} color={color} style={styles.icon} />
+      <Txt variant="label" style={[styles.shrink, { color }]}>
+        {text}
       </Txt>
     </View>
   );
@@ -67,7 +74,7 @@ export function PetHeader({ pet, now }: { pet: LivePetOut; now: number }) {
       <PetPicture path={pet.photo?.thumb_url} size={56} />
       <View style={styles.fill}>
         <Txt variant="heading">{pet.name}</Txt>
-        <TrackingBadge state={trackingState(pet, now)} />
+        <TrackingBadge pet={pet} now={now} />
       </View>
       {battery !== null && (
         <View accessible accessibilityLabel={`Baterija ogrlice: ${battery}%`} style={styles.row}>
@@ -142,6 +149,8 @@ export function LocateButton({ pet }: { pet: LivePetOut }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  shrink: { flexShrink: 1 },
+  icon: { flexShrink: 0 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 4 },
 });

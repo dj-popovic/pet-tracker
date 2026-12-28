@@ -196,6 +196,8 @@ export function createLeafletMap(
     destroy() {
       resized.disconnect();
       map.remove();
+      // Leaflet finishes a zoom with a timer, also on a map that is gone, and then it throws.
+      Object.assign(map, { _animatingZoom: false });
     },
   };
 }

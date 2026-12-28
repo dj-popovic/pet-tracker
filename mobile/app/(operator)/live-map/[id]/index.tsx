@@ -18,12 +18,14 @@ import { useLive } from '@/live';
 import { usePet } from '@/queries';
 import { CallButton } from '@/ui/CallButton';
 import { Button, Txt } from '@/ui/components';
+import { LostReport } from '@/ui/LostReport';
 import { useStable } from '@/ui/MapScreen';
 import { MapView } from '@/ui/MapView';
 import { Card, Detail, Page, QueryView } from '@/ui/page';
 import { useHistory } from '@/ui/PetHistory';
 import { space, useColors } from '@/ui/theme';
 import { LastPlace, LocateButton, PetHeader } from '@/ui/Tracking';
+import { WalkActions } from '@/ui/WalkActions';
 
 /** What somebody needs who is looking for the pet: where it is, how it looks and behaves. */
 export default function OperatorPetScreen() {
@@ -34,42 +36,51 @@ export default function OperatorPetScreen() {
   const live = pets?.find(({ pet_id }) => pet_id === id);
   return (
     <QueryView query={pet}>
-      {(data) => (
-        <Page onRefresh={pet.refetch}>
-          {live ? (
-            <Card>
-              <PetHeader pet={live} now={now} />
-              <TodayMap pet={live} now={now} />
-              <LastPlace pet={live} now={now} />
-              <LocateButton pet={live} />
+      {(data) => {
+        const status = live?.status ?? data.status;
+        const { vet_clinic: clinic } = data;
+        return (
+          <Page onRefresh={pet.refetch}>
+            {live ? (
+              <Card>
+                <PetHeader pet={live} now={now} />
+                <TodayMap pet={live} now={now} />
+                <LastPlace pet={live} now={now} />
+                <LocateButton pet={live} />
+                <WalkActions pet={live} now={now} staff />
+              </Card>
+            ) : (
+              <Card title={data.name}>
+                <Txt>Ljubimac trenutno ne nosi uređaj.</Txt>
+              </Card>
+            )}
+            <CallButton phone={data.owner.phone} label="Pozovi vlasnika" />
+            {clinic?.phone && (
+              <CallButton kind="secondary" phone={clinic.phone} label="Pozovi veterinara" />
+            )}
+            <LostReport pet={{ id, name: data.name, status }} now={now} />
+            <Button
+              kind="secondary"
+              icon={History}
+              label="Istorija kretanja"
+              onPress={() => router.push(`/live-map/${id}/history`)}
+            />
+            <Photos pet={data} />
+            <Card title="Vlasnik i status">
+              <Detail label="Vlasnik" value={`${data.owner.first_name} ${data.owner.last_name}`} />
+              <Detail label="Telefon" value={data.owner.phone} />
+              <Detail label="Status ljubimca" value={PET_STATUS[status]} />
             </Card>
-          ) : (
-            <Card title={data.name}>
-              <Txt>Ljubimac trenutno ne nosi uređaj.</Txt>
-            </Card>
-          )}
-          <CallButton phone={data.owner.phone} label="Pozovi vlasnika" />
-          <Button
-            kind="secondary"
-            icon={History}
-            label="Istorija kretanja"
-            onPress={() => router.push(`/live-map/${id}/history`)}
-          />
-          <Photos pet={data} />
-          <Card title="Vlasnik i status">
-            <Detail label="Vlasnik" value={`${data.owner.first_name} ${data.owner.last_name}`} />
-            <Detail label="Telefon" value={data.owner.phone} />
-            <Detail label="Status ljubimca" value={PET_STATUS[data.status]} />
-          </Card>
-          {describePet(data).map(({ title, rows }) => (
-            <Card key={title} title={title}>
-              {rows.map((row) => (
-                <Detail key={row.label} {...row} />
-              ))}
-            </Card>
-          ))}
-        </Page>
-      )}
+            {describePet(data).map(({ title, rows }) => (
+              <Card key={title} title={title}>
+                {rows.map((row) => (
+                  <Detail key={row.label} {...row} />
+                ))}
+              </Card>
+            ))}
+          </Page>
+        );
+      }}
     </QueryView>
   );
 }

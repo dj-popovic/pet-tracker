@@ -3892,6 +3892,150 @@
         }
       }
     },
+    "/api/pets/{pet_id}/perimeter/pause": {
+      "post": {
+        "tags": [
+          "perimeter"
+        ],
+        "summary": "Pause Perimeter",
+        "description": "Idempotent. During a pause it changes the reason and the end of it.",
+        "operationId": "pause_perimeter",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pet_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Pet Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PauseIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerimeterOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/pets/{pet_id}/perimeter/resume": {
+      "post": {
+        "tags": [
+          "perimeter"
+        ],
+        "summary": "Resume Perimeter",
+        "description": "Idempotent. `resume_outside` and `resume_unknown` ask for `confirm_outside`.",
+        "operationId": "resume_perimeter",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pet_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Pet Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerimeterOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
     "/api/alarms": {
       "get": {
         "tags": [
@@ -4244,6 +4388,275 @@
                   "$ref": "#/components/schemas/AlarmDetailOut"
                 }
               }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/pets/{pet_id}/lost-report": {
+      "get": {
+        "tags": [
+          "lost"
+        ],
+        "summary": "Get Lost Report",
+        "description": "Empty when the pet is not lost.",
+        "operationId": "get_lost_report",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pet_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Pet Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/LostReportOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Lost Report"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lost"
+        ],
+        "summary": "Report Lost",
+        "description": "Idempotent: a report that is already open stays as it is.",
+        "operationId": "report_lost",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pet_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Pet Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LostReportIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LostReportOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/pets/{pet_id}/lost-report/close": {
+      "post": {
+        "tags": [
+          "lost"
+        ],
+        "summary": "Close Lost Report",
+        "operationId": "close_lost_report",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pet_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Pet Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LostReportClose"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LostReportOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/pets/{pet_id}/lost-report/pdf": {
+      "get": {
+        "tags": [
+          "lost"
+        ],
+        "summary": "Export Lost Report",
+        "description": "For the police or a vet. Only staff: it holds personal data and the pet's movement.",
+        "operationId": "export_lost_report",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pet_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Pet Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/pdf": {}
             }
           },
           "4XX": {
@@ -4648,6 +5061,7 @@
           "ACKNOWLEDGED",
           "RETURNED",
           "LEFT_AGAIN",
+          "LOST_REPORTED",
           "NOTE",
           "RESOLVED"
         ],
@@ -6473,6 +6887,149 @@
         "type": "object",
         "title": "LogoutIn"
       },
+      "LostKind": {
+        "type": "string",
+        "enum": [
+          "LOST",
+          "STOLEN"
+        ],
+        "title": "LostKind"
+      },
+      "LostReportClose": {
+        "properties": {
+          "resolution": {
+            "$ref": "#/components/schemas/AlarmResolution",
+            "default": "FOUND"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "LostReportClose"
+      },
+      "LostReportIn": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/LostKind"
+          },
+          "last_seen_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen At"
+          },
+          "last_seen_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "LostReportIn"
+      },
+      "LostReportOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "pet_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Pet Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LostKind"
+          },
+          "reported_by": {
+            "type": "string",
+            "title": "Reported By"
+          },
+          "reported_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Reported At"
+          },
+          "last_seen_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen At"
+          },
+          "last_seen_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen Note"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "pet_id",
+          "kind",
+          "reported_by",
+          "reported_at",
+          "last_seen_at",
+          "last_seen_note",
+          "closed_at"
+        ],
+        "title": "LostReportOut"
+      },
       "NoteIn": {
         "properties": {
           "note": {
@@ -7076,6 +7633,59 @@
         ],
         "title": "Page[VetServiceOut]"
       },
+      "PauseIn": {
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/PauseReason"
+          },
+          "resume_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Resume At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "resume_at"
+        ],
+        "title": "PauseIn"
+      },
+      "PauseOut": {
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/PauseReason"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Since"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "since",
+          "until"
+        ],
+        "title": "PauseOut"
+      },
+      "PauseReason": {
+        "type": "string",
+        "enum": [
+          "WALK",
+          "TRANSPORT",
+          "VET",
+          "OTHER"
+        ],
+        "title": "PauseReason"
+      },
       "PerimeterIn": {
         "properties": {
           "name": {
@@ -7203,6 +7813,16 @@
           "state": {
             "$ref": "#/components/schemas/PerimeterMode"
           },
+          "pause": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PauseOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "position_state": {
             "$ref": "#/components/schemas/PetPositionState"
           }
@@ -7218,6 +7838,7 @@
           "buffer_m",
           "created_at",
           "state",
+          "pause",
           "position_state"
         ],
         "title": "PerimeterOut"
@@ -8633,6 +9254,18 @@
           "resolution"
         ],
         "title": "ResolveIn"
+      },
+      "ResumeIn": {
+        "properties": {
+          "confirm_outside": {
+            "type": "boolean",
+            "title": "Confirm Outside",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ResumeIn"
       },
       "ReturnIn": {
         "properties": {

@@ -16,7 +16,7 @@ from app.config import get_settings
 from app.db import SessionLocal, engine
 from app.logs import configure_logging
 from app.models import WorkerHeartbeat
-from app.services import perimeter, rate_limit, tracking
+from app.services import perimeter, rate_limit, tracking, walks
 from app.services.traccar import Traccar, open_traccar
 
 logger = logging.getLogger(__name__)
@@ -107,6 +107,7 @@ async def main() -> None:
         await asyncio.gather(
             _repeat("tick", TICK_SECONDS, stop, tick),
             _repeat("perimeter", WATCH_SECONDS, stop, perimeter.sweep),
+            _repeat("walks", WATCH_SECONDS, stop, walks.sweep),
             _repeat("pace", WATCH_SECONDS, stop, lambda: pace.run(traccar)),
             _repeat("sync", SYNC_SECONDS, stop, lambda: tracking.sync_devices(traccar)),
             _repeat("catch_up", CATCH_UP_SECONDS, stop, lambda: catch_up.run(traccar)),

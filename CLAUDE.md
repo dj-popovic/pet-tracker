@@ -89,6 +89,10 @@ Pregledaj generisan fajl. Alembic ne primećuje izmene `CHECK` ograničenja.
   `next_standing`), a stanje se menja samo pod zaključanim redom (`lock_state`). Testovi:
   `backend/tests/test_perimeter.py`.
 - `backend/app/services/alarms.py`: otvaranje, vremenska linija i zatvaranje alarma.
+- `backend/app/services/walks.py`: pauza perimetra i šta se dešava kada istekne. `lost.py` i
+  `lost_pdf.py`: prijava nestanka i izveštaj. Redovi se uvek zaključavaju istim redom: ljubimac,
+  `perimeter_states`, pa alarmi.
+- `packages/domain/src/walks.ts`, `lost.ts`: forme i pravila za iste ekrane na panelu i telefonu.
 - `packages/domain/src/perimeter.ts`: crtanje perimetra. Ekran je `panel/src/pages/PerimeterPage.tsx`.
 - `backend/app/services/live.py`: veza uživo. Baza javlja promenu (`pg_notify`), a API je šalje
   samo onima koji smeju da je vide.

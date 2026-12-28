@@ -34,7 +34,7 @@ from app.models import (
     Position,
     User,
 )
-from app.schemas.perimeter import AlarmBrief, PerimeterOut
+from app.schemas.perimeter import AlarmBrief, PauseOut, PerimeterOut
 from app.schemas.positions import PositionOut
 from app.schemas.tracking import LiveDeviceOut, LiveMessage, LivePetOut
 from app.services import photos
@@ -74,6 +74,13 @@ def position_out(position: Position) -> PositionOut:
     )
 
 
+def _pause_out(state: PerimeterState) -> PauseOut | None:
+    reason, since, until = state.pause_reason, state.paused_at, state.planned_resume_at
+    if reason is None or since is None or until is None:
+        return None
+    return PauseOut(reason=reason, since=since, until=until)
+
+
 def perimeter_out(drawn: Perimeter, state: PerimeterState) -> PerimeterOut:
     return PerimeterOut(
         id=drawn.id,
@@ -85,6 +92,7 @@ def perimeter_out(drawn: Perimeter, state: PerimeterState) -> PerimeterOut:
         buffer_m=drawn.buffer_m,
         created_at=drawn.created_at,
         state=state.state,
+        pause=_pause_out(state),
         position_state=state.pet_position_state,
     )
 

@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
-from sqlalchemy import and_, case, func, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -33,7 +33,9 @@ from app.models import (
     PerimeterShape,
     PerimeterState,
     PerimeterStateLog,
+    Pet,
     PetPositionState,
+    PetStatus,
     Point,
     Position,
     StateReason,
@@ -64,6 +66,11 @@ class Rules(BaseModel):
     close_after_minutes: float = Field(default=10, gt=0, le=1440)
     # How often a collar sends while the pet may be out.
     fast_interval_s: int = Field(default=10, ge=5, le=300)
+    # A place older than this does not say where the pet is when a walk ends.
+    known_minutes: float = Field(default=10, gt=0, le=1440)
+    # How long an owner may leave the question about an overdue walk without an answer.
+    overdue_minutes: float = Field(default=30, gt=0, le=1440)
+    max_pause_hours: float = Field(default=12, gt=0, le=168)
 
 
 async def load_rules(db: AsyncSession) -> Rules:
@@ -101,7 +108,8 @@ class Standing:
     inside: int = 0
 
 
-def next_standing(now: Standing, vote: Vote, *, paused: bool) -> Standing:
+def next_standing(now: Standing, vote: Vote, *, quiet: bool) -> Standing:
+    """`quiet`: follow the pet without suspecting an escape."""
     if vote is Vote.BORDER:
         return now
     if vote is Vote.INSIDE:
@@ -111,7 +119,7 @@ def next_standing(now: Standing, vote: Vote, *, paused: bool) -> Standing:
     votes = now.outside + 1
     if now.position is _S.OUTSIDE or votes >= 2:
         return Standing(_S.OUTSIDE, votes, 0)
-    return Standing(now.position if paused else _S.SUSPECT, votes, 0)
+    return Standing(now.position if quiet else _S.SUSPECT, votes, 0)
 
 
 # --- a new position --------------------------------------------------------
@@ -127,29 +135,31 @@ async def lock_state(db: AsyncSession, pet_id: uuid.UUID) -> PerimeterState | No
     )
 
 
-def _move(
+def move(
     db: AsyncSession,
     state: PerimeterState,
     to: Standing,
     reason: StateReason,
     *,
+    mode: PerimeterMode | None = None,
     changed_by: uuid.UUID | None = None,
 ) -> bool:
-    """Returns whether the pet's state changed, and not only the votes."""
-    before = state.pet_position_state
+    """Returns whether the state changed, and not only the votes."""
+    before, mode_before = state.pet_position_state, state.state
+    mode = mode or mode_before
     state.outside_votes, state.inside_votes = to.outside, to.inside
-    if to.position is before:
+    if to.position is before and mode is mode_before:
         return False
     now = utcnow()
-    state.pet_position_state = to.position
+    state.state, state.pet_position_state = mode, to.position
     state.suspect_since = now if to.position is _S.SUSPECT else None
     db.add(
         PerimeterStateLog(
             pet_id=state.pet_id,
             at=now,
             changed_by_id=changed_by,
-            from_state=state.state,
-            to_state=state.state,
+            from_state=mode_before,
+            to_state=mode,
             from_position_state=before,
             to_position_state=to.position,
             reason=reason,
@@ -166,7 +176,7 @@ async def reset(
     changed_by: uuid.UUID | None = None,
 ) -> None:
     """Forget where the pet was. The next positions decide."""
-    _move(db, state, Standing(_S.UNKNOWN), reason, changed_by=changed_by)
+    move(db, state, Standing(_S.UNKNOWN), reason, changed_by=changed_by)
 
 
 async def _measure(db: AsyncSession, position: Position) -> tuple[Perimeter, float] | None:
@@ -204,12 +214,14 @@ async def evaluate(db: AsyncSession, position: Position) -> None:
     # A clock that is a few minutes fast must not hide the positions that follow.
     state.last_evaluated_fix_at = min(position.fix_time, now)
 
+    # During a search nobody needs to be told that the pet is out.
+    lost = await db.scalar(select(Pet.status).where(Pet.id == state.pet_id)) is PetStatus.LOST
+    quiet = lost or state.state is PerimeterMode.PAUSED
     vote = classify(distance_m, position.accuracy_m, drawn.buffer_m, await load_rules(db))
-    paused = state.state is PerimeterMode.PAUSED
     before = state.pet_position_state
     current = Standing(before, state.outside_votes, state.inside_votes)
-    changed = _move(db, state, next_standing(current, vote, paused=paused), StateReason.POSITION)
-    if paused:
+    changed = move(db, state, next_standing(current, vote, quiet=quiet), StateReason.POSITION)
+    if quiet:
         return
     after = state.pet_position_state
     if changed and after is _S.OUTSIDE:
@@ -240,6 +252,23 @@ def _suspect_limit(device: Device | None, rules: Rules) -> timedelta:
     return max(limit, 1.5 * interval)
 
 
+async def worn_device(db: AsyncSession, pet_id: uuid.UUID) -> Device | None:
+    return await db.scalar(
+        select(Device)
+        .join(DeviceAssignment)
+        .where(DeviceAssignment.pet_id == pet_id, DeviceAssignment.returned_at.is_(None))
+    )
+
+
+async def last_position(db: AsyncSession, pet_id: uuid.UUID) -> Position | None:
+    return await db.scalar(
+        select(Position)
+        .where(Position.pet_id == pet_id, Position.is_gps_valid)
+        .order_by(Position.fix_time.desc())
+        .limit(1)
+    )
+
+
 async def _give_up_waiting(db: AsyncSession, pet_id: uuid.UUID, rules: Rules) -> None:
     """A lost signal must not hide an escape."""
     state = await lock_state(db, pet_id)
@@ -250,21 +279,12 @@ async def _give_up_waiting(db: AsyncSession, pet_id: uuid.UUID, rules: Rules) ->
         or state.suspect_since is None
     ):
         return
-    device = await db.scalar(
-        select(Device)
-        .join(DeviceAssignment)
-        .where(DeviceAssignment.pet_id == pet_id, DeviceAssignment.returned_at.is_(None))
-    )
+    device = await worn_device(db, pet_id)
     now = utcnow()
     if now - state.suspect_since < _suspect_limit(device, rules):
         return
-    last = await db.scalar(
-        select(Position)
-        .where(Position.pet_id == pet_id, Position.is_gps_valid)
-        .order_by(Position.fix_time.desc())
-        .limit(1)
-    )
-    _move(db, state, Standing(_S.OUTSIDE, state.outside_votes), StateReason.TIME_LIMIT)
+    last = await last_position(db, pet_id)
+    move(db, state, Standing(_S.OUTSIDE, state.outside_votes), StateReason.TIME_LIMIT)
     await alarms.open_exit(
         db,
         pet_id,
@@ -341,9 +361,12 @@ class Pace:
         async with SessionLocal() as db:
             rules = await load_rules(db)
             usual = func.coalesce(Device.report_interval_s, DEFAULT_INTERVAL_S)
-            hurry = and_(
-                PerimeterState.state == PerimeterMode.ARMED,
-                PerimeterState.pet_position_state.in_((_S.SUSPECT, _S.OUTSIDE)),
+            hurry = or_(
+                Pet.status == PetStatus.LOST,
+                and_(
+                    PerimeterState.state == PerimeterMode.ARMED,
+                    PerimeterState.pet_position_state.in_((_S.SUSPECT, _S.OUTSIDE)),
+                ),
             )
             wanted = case((hurry, func.least(usual, rules.fast_interval_s)), else_=usual)
             rows = await db.execute(
@@ -356,6 +379,7 @@ class Pace:
                     ),
                     isouter=True,
                 )
+                .join(Pet, Pet.id == DeviceAssignment.pet_id, isouter=True)
                 .join(
                     PerimeterState, PerimeterState.pet_id == DeviceAssignment.pet_id, isouter=True
                 )

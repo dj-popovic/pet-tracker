@@ -21,7 +21,6 @@ import {
   toBody,
   toPatch,
   toValues,
-  trackingState,
   type FormValues,
 } from '@pet-tracker/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -31,6 +30,7 @@ import { useMe } from '../auth';
 import { useLive } from '../live';
 import { Details } from './Details';
 import { Page, QueryView } from './Page';
+import { PauseActions } from './PauseActions';
 import { RecordForm } from './RecordForm';
 import { LocateButton, TrackingBadge, TrackingDetails } from './Tracking';
 import { Badge, ButtonLink, Card, Notice } from './ui';
@@ -43,7 +43,7 @@ export function PetLocation({ petId }: { petId: string }) {
       <div className="flex flex-col gap-4">
         {pet && (
           <>
-            <TrackingBadge state={trackingState(pet, now)} />
+            <TrackingBadge pet={pet} now={now} />
             <TrackingDetails pet={pet} now={now} />
           </>
         )}
@@ -64,21 +64,23 @@ export function PetLocation({ petId }: { petId: string }) {
   );
 }
 
-/** The size, and a warning when there is none: such a pet has no alarms. */
+/** Whether it guards, the size, and a warning when there is none: such a pet has no alarms. */
 export function PetPerimeter({ petId }: { petId: string }) {
   const perimeter = useQuery({
     queryKey: ['perimeter', petId],
     queryFn: () => unwrap(getPerimeter({ path: { pet_id: petId } })),
   });
-  const { pets } = useLive();
-  const isTracked = pets?.some((item) => item.pet_id === petId) ?? false;
+  const live = useLive().pets?.find((item) => item.pet_id === petId);
   const link = `/ljubimci/${petId}/perimetar`;
   return (
     <Card title="Perimetar">
       <QueryView query={perimeter}>
-        {(data) =>
-          data ? (
+        {(loaded) => {
+          // The live data knows first that the owner has started a walk.
+          const data = live ? live.perimeter : loaded;
+          return data ? (
             <div className="flex flex-col gap-4">
+              {live?.status !== 'LOST' && <PauseActions petId={petId} perimeter={data} />}
               <Details
                 stacked
                 rows={[
@@ -101,12 +103,12 @@ export function PetPerimeter({ petId }: { petId: string }) {
             <div className="flex flex-col gap-4">
               <Notice kind="warning">
                 Perimetar nije nacrtan, pa nema alarma kada ljubimac izađe
-                {isTracked ? ', iako već nosi ogrlicu' : ''}.
+                {live ? ', iako već nosi ogrlicu' : ''}.
               </Notice>
               <ButtonLink to={link}>Nacrtaj perimetar</ButtonLink>
             </div>
-          )
-        }
+          );
+        }}
       </QueryView>
     </Card>
   );

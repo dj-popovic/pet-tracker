@@ -7,6 +7,7 @@ from app.api import (
     equipment,
     health,
     invitations,
+    lost,
     owners,
     perimeter,
     pets,
@@ -52,6 +53,7 @@ for module in (
     tracking,
     perimeter,
     alarms,
+    lost,
 ):
     app.include_router(module.router)
 app.include_router(tracking.internal)

@@ -41,7 +41,7 @@ class ResidenceType(enum.StrEnum):
 class PetStatus(enum.StrEnum):
     ACTIVE = "ACTIVE"
     INACTIVE = "INACTIVE"
-    # Set only by a lost report, which comes in phase 5.
+    # Set only by a lost report, see services/lost.py.
     LOST = "LOST"
     DECEASED = "DECEASED"
 

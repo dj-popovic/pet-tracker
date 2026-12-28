@@ -1,5 +1,6 @@
-import { execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import type { BrowserContext, Page } from '@playwright/test';
 
 export type Account = { role: string; email: string; password: string };
@@ -10,8 +11,9 @@ export const MOBILE_URL = process.env.MOBILE_URL ?? 'http://localhost:8091';
 // The output of `python -m app.seed --json`.
 const accounts = JSON.parse(process.env.SEED_ACCOUNTS ?? '[]') as Account[];
 
-export function account(role: string): Account {
-  const found = accounts.find((a) => a.role === role);
+/** The first one with this role, or the one with this address. */
+export function account(role: string, email?: string): Account {
+  const found = accounts.find((a) => a.role === role && (!email || a.email === email));
   if (!found) throw new Error(`SEED_ACCOUNTS has no ${role}`);
   return found;
 }
@@ -33,6 +35,16 @@ export function simulate(imei: string, scenario: string, ...options: string[]): 
     { cwd: `${root}/tools`, stdio: ['ignore', 'ignore', 'inherit'] },
   );
   return () => collar.kill();
+}
+
+/** Waits until the pet has gone the whole way, and the server has seen its end. */
+export async function simulated(imei: string, scenario: string, speed: number): Promise<void> {
+  await promisify(execFile)(
+    'python3',
+    ['-m', 'simulator', '--imei', imei, '--scenario', scenario, '--speed', String(speed)],
+    { cwd: `${root}/tools` },
+  );
+  await new Promise((resolve) => setTimeout(resolve, 2000));
 }
 
 const PIXEL =
