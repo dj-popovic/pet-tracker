@@ -59,6 +59,9 @@ test('the owner is called, takes the alarm over, and asks for help', async ({ pa
     stop();
     stop = simulate(PET.imei, 'inside', '--interval', '2');
     await phone.getByRole('button', { name: 'Zatvori', exact: true }).click();
+    await phone.getByRole('radio', { name: PET.name }).click();
+    // The news of the pause may come a moment later than the answer to the alarm.
+    await expect(back).toBeVisible();
     await comeBack();
   } finally {
     stop();
