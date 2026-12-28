@@ -14,8 +14,10 @@ se desi nešto drugo, zapiši broj koraka i napravi snimak ekrana.
 4. Na telefonu otvori **samo** link za Mobilnu aplikaciju (u adresi piše `-8091`). Prvo traži prijavu
    na tvoj GitHub nalog. Ako se posle prijave kao vlasnik pojavi „Panel je samo za zaposlene“, otvoren
    je pogrešan link, onaj sa `-8090`.
-5. Novu verziju preuzimaš u terminalu: `git pull && bash .devcontainer/start.sh`, pa osveži strane.
-6. Kada završiš: **Code → Codespaces → Stop codespace**, da ne troši besplatne sate.
+5. GitHub prijava za ove linkove ističe posle 3 sata. Ako tada sve počne da javlja grešku, osveži
+   stranu.
+6. Novu verziju preuzimaš u terminalu: `git pull && bash .devcontainer/start.sh`, pa osveži strane.
+7. Kada završiš: **Code → Codespaces → Stop codespace**, da ne troši besplatne sate.
 
 ## Pokretanje na računaru
 

@@ -34,7 +34,13 @@ async function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): P
 }
 
 export function configureApi(): void {
-  client.setConfig({ baseUrl: serverUrl(), credentials: 'omit', fetch: fetchWithTimeout });
+  client.setConfig({
+    baseUrl: serverUrl(),
+    // The app logs in with a token, never with a cookie. But in a browser, what is in front of the
+    // demo may need its own: GitHub Codespaces lets through only who is signed in to GitHub.
+    credentials: Platform.OS === 'web' ? 'same-origin' : 'omit',
+    fetch: fetchWithTimeout,
+  });
 }
 
 /** A public page of the panel, such as the privacy policy. */
