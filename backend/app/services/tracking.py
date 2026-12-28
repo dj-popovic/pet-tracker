@@ -13,8 +13,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.clock import utcnow
 from app.db import SessionLocal
-from app.models import Device, DeviceAssignment, EquipmentStatus, Point, Position, PositionSource
-from app.services import perimeter
+from app.models import (
+    Alarm,
+    AlarmSeverity,
+    AlarmStatus,
+    AlarmType,
+    Device,
+    DeviceAssignment,
+    EquipmentStatus,
+    Point,
+    Position,
+    PositionSource,
+)
+from app.services import alarms, perimeter
 from app.services.live import notify
 from app.services.traccar import Traccar, TraccarDevice, TraccarError, TraccarPosition
 
@@ -22,6 +33,8 @@ logger = logging.getLogger(__name__)
 
 MAX_AHEAD = timedelta(minutes=5)
 _KMH_PER_KNOT = 1.852
+# Traccar's names for a collar that was taken off or opened.
+_REMOVED = frozenset(("removing", "tampering"))
 # How many devices are asked for missed positions at the same time.
 _PARALLEL = 8
 
@@ -53,6 +66,11 @@ def _battery(position: TraccarPosition) -> int | None:
     return round(level)
 
 
+def says_removed(position: TraccarPosition) -> bool:
+    alarm = position.attributes.get("alarm")
+    return isinstance(alarm, str) and not _REMOVED.isdisjoint(alarm.split(","))
+
+
 async def _worn_at(
     db: AsyncSession, device_id: uuid.UUID, moment: datetime
 ) -> tuple[uuid.UUID, bool] | None:
@@ -72,6 +90,54 @@ async def _worn_at(
     )
     found = row.one_or_none()
     return (found[0], found[1]) if found else None
+
+
+async def _check_removal(
+    db: AsyncSession, device: Device, position: TraccarPosition, now: datetime
+) -> None:
+    """Open COLLAR_REMOVED once for each time that the collar is taken off."""
+    if not (device.supports_tamper_alarm and says_removed(position)):
+        return
+    # When it happened, not where: the place can be older.
+    worn = await _worn_at(db, device.id, position.device_time)
+    if worn is None or not worn[1]:
+        return
+    pet_id = worn[0]
+    await perimeter.lock_state(db, pet_id)
+    last = await db.scalar(
+        select(Alarm)
+        .where(Alarm.pet_id == pet_id, Alarm.type == AlarmType.COLLAR_REMOVED)
+        .order_by(Alarm.opened_at.desc())
+        .limit(1)
+        .execution_options(populate_existing=True)
+    )
+    if last:
+        if last.status is not AlarmStatus.RESOLVED:
+            return
+        reported = last.details.get("reported_at")
+        if reported and position.device_time <= datetime.fromisoformat(reported):
+            return
+        # Some collars repeat it in every message until they are put back on.
+        before = await db.scalar(
+            select(Position.raw)
+            .where(Position.device_id == device.id, Position.fix_time < position.fix_time)
+            .order_by(Position.fix_time.desc())
+            .limit(1)
+        )
+        if before and says_removed(TraccarPosition.model_validate(before)):
+            return
+    seen = await perimeter.last_position(db, pet_id)
+    await alarms.open_new(
+        db,
+        pet_id,
+        AlarmType.COLLAR_REMOVED,
+        AlarmSeverity.CRITICAL,
+        now,
+        device_id=device.id,
+        position_id=seen.id if seen else None,
+        details={"reported_at": position.device_time.isoformat()},
+    )
+    await notify(db, pet_id)
 
 
 async def ingest(db: AsyncSession, traccar_device_id: int, position: TraccarPosition) -> Outcome:
@@ -102,6 +168,22 @@ async def ingest(db: AsyncSession, traccar_device_id: int, position: TraccarPosi
     seen = min(position.server_time, now)
     device.last_seen_at = max(device.last_seen_at or seen, seen)
 
+    outcome = await _store(db, device, position, battery, now)
+    # After the place, so that the alarm shows where the collar was taken off.
+    await _check_removal(db, device, position, now)
+    return outcome
+
+
+async def _store(
+    db: AsyncSession,
+    device: Device,
+    position: TraccarPosition,
+    battery: int | None,
+    now: datetime,
+) -> Outcome:
+    # A collar that knows no place yet sends zeros.
+    if position.latitude == position.longitude == 0:
+        return Outcome.BAD_LOCATION
     try:
         location = Point(lat=position.latitude, lon=position.longitude)
     except ValueError:
@@ -144,17 +226,17 @@ async def ingest(db: AsyncSession, traccar_device_id: int, position: TraccarPosi
 async def register(db: AsyncSession, traccar: Traccar, device: Device) -> bool:
     """Tell Traccar about the device. Without this Traccar refuses its connection."""
     try:
-        device.traccar_device_id = await traccar.register(device.imei, device.imei)
+        device.traccar_device_id = await traccar.register(device.unique_id, device.unique_id)
     except TraccarError:
         # Perhaps it is there already, and only the answer was lost.
         try:
             known = {item.unique_id: item.id for item in await traccar.devices()}
         except TraccarError:
             known = {}
-        if device.imei not in known:
+        if device.unique_id not in known:
             logger.warning("device not registered in Traccar", extra={"device_id": str(device.id)})
             return False
-        device.traccar_device_id = known[device.imei]
+        device.traccar_device_id = known[device.unique_id]
     await db.flush()
     return True
 
@@ -169,13 +251,32 @@ async def sync_devices(traccar: Traccar) -> None:
             )
         )
         for device in waiting.all():
-            found = known.get(device.imei)
+            found = known.get(device.unique_id)
             if found:
                 device.traccar_device_id = found.id
             else:
                 await register(db, traccar, device)
+        await _rename(db, traccar, known.values())
         await _refresh_last_seen(db, known.values())
         await db.commit()
+
+
+async def rename(traccar: Traccar, device: Device) -> None:
+    """If Traccar does not answer, the worker does it later."""
+    if device.traccar_device_id is None:
+        return
+    try:
+        await traccar.rename(device.traccar_device_id, device.unique_id)
+    except TraccarError:
+        logger.warning("device not renamed in Traccar", extra={"device_id": str(device.id)})
+
+
+async def _rename(db: AsyncSession, traccar: Traccar, devices: Iterable[TraccarDevice]) -> None:
+    """Somebody corrected the number that the device sends."""
+    names = {item.id: item.unique_id for item in devices}
+    for device in await db.scalars(select(Device).where(Device.traccar_device_id.in_(names))):
+        if device.traccar_device_id and names[device.traccar_device_id] != device.unique_id:
+            await rename(traccar, device)
 
 
 async def _refresh_last_seen(db: AsyncSession, devices: Iterable[TraccarDevice]) -> None:
@@ -231,7 +332,8 @@ async def catch_up(traccar: Traccar, since: datetime) -> int:
                     )
                 )
                 for position in positions:
-                    if position.fix_time in known:
+                    # An alarm can come with the place of an older message.
+                    if position.fix_time in known and not says_removed(position):
                         continue
                     found += await ingest(db, traccar_id, position) is Outcome.STORED
                     # One by one: the same device may be sending right now.

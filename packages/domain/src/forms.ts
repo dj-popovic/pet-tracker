@@ -255,6 +255,12 @@ export const CLINIC_FORM: FormSection[] = [
 
 const DEVICE_FIELDS: FieldSpec[] = [
   { key: 'model', label: 'Model', kind: 'text', required: true },
+  {
+    key: 'tracker_id',
+    label: 'Broj koji ogrlica šalje',
+    hint: 'Samo ako se razlikuje od IMEI broja. Neke ogrlice šalju kraći.',
+    kind: 'text',
+  },
   { key: 'firmware', label: 'Verzija softvera', kind: 'text' },
   {
     key: 'report_interval_s',

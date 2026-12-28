@@ -234,7 +234,7 @@ async def evaluate(db: AsyncSession, position: Position) -> None:
 # --- jobs of the worker ----------------------------------------------------
 
 
-def _suspect_limit(device: Device | None, rules: Rules) -> timedelta:
+def suspect_limit(device: Device | None, rules: Rules) -> timedelta:
     limit = timedelta(minutes=rules.suspect_minutes)
     if device is None or device.supports_interval_command:
         return limit
@@ -272,7 +272,7 @@ async def _give_up_waiting(db: AsyncSession, pet_id: uuid.UUID, rules: Rules) ->
         return
     device = await worn_device(db, pet_id)
     now = utcnow()
-    if now - state.suspect_since < _suspect_limit(device, rules):
+    if now - state.suspect_since < suspect_limit(device, rules):
         return
     last = await last_position(db, pet_id)
     move(db, state, Standing(_S.OUTSIDE, state.outside_votes), StateReason.TIME_LIMIT)

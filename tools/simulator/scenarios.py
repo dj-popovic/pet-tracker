@@ -27,6 +27,8 @@ class Fix:
     speed_ms: float = 0
     accuracy: float = 8
     battery: int = 80
+    # The collar says that somebody took it off.
+    removed: bool = False
 
 
 Path = list[tuple[float, float, float]]
@@ -134,6 +136,18 @@ def escape_return(every: float, rng: random.Random) -> list[Fix]:
     return _follow([(0, 0, 0), (2, 20, 5), *_AWAY, (22, 20, 10), (35, 0, 0)], every, rng)
 
 
+def collar_removed(every: float, rng: random.Random) -> list[Fix]:
+    """In the yard. In the middle somebody takes the collar off, and it stays where it is."""
+    fixes = _follow(_YARD, every, rng)
+    middle = len(fixes) // 2
+    off = fixes[middle]
+    lies = [
+        replace(fix, east=off.east, north=off.north, speed_ms=0, removed=index == 0)
+        for index, fix in enumerate(fixes[middle:])
+    ]
+    return [*fixes[:middle], *lies]
+
+
 # `walk_forgotten` moves like `walk`. The difference is what the owner presses in the app.
 SCENARIOS: dict[str, Callable[[float, random.Random], list[Fix]]] = {
     "inside": inside,
@@ -148,4 +162,12 @@ SCENARIOS: dict[str, Callable[[float, random.Random], list[Fix]]] = {
     "low_battery": low_battery,
     "late_batch": late_batch,
     "escape_return": escape_return,
+    # Not in chapter 10, but COLLAR_REMOVED is in 7.1.
+    "collar_removed": collar_removed,
 }
+
+
+def scenario_from(name: str, every: float, seed: int, *, after: float) -> list[Fix]:
+    """The rest of the same way, when the collar is told to send more or less often."""
+    fixes = SCENARIOS[name](every, random.Random(seed))  # noqa: S311
+    return [fix for fix in fixes if fix.sent > after]

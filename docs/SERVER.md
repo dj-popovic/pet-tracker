@@ -19,7 +19,8 @@ Zaštita na samom serveru, pre bilo čega drugog:
 
 - prijava na server samo SSH ključem, bez lozinke, i automatska bezbednosna ažuriranja;
 - u zaštitnom zidu provajdera otvoreni samo portovi 22, 80 i 443. Docker sam otvara portove i
-  zaobilazi `ufw`, pa podesi zid kod provajdera. Port za ogrlice dolazi u fazi 8.
+  zaobilazi `ufw`, pa podesi zid kod provajdera. Port za ogrlice (5093)
+  otvori tek kada imaš ogrlicu, `docs/OGRLICA.md`.
 
 ## 2. Prvo pokretanje
 
@@ -154,6 +155,9 @@ Podešavanjima povećaj „Najstariju dozvoljenu verziju“, ali tek kada je nov
 
 Samo 80 i 443, kroz Caddy (`infra/caddy/routes.caddy`): panel, `/api` i `/health`. Traccar, baza i
 `/internal/*` se ne vide.
+
+Port za ogrlice je zatvoren dok u `.env` ne upišeš `COLLAR_BIND=0.0.0.0` (`docs/OGRLICA.md`). Port
+simulatora na serveru ne postoji.
 
 ## 7. Proba na računaru
 

@@ -39,6 +39,9 @@ Ogrlicu glumi simulator (`tools/simulator`, bez paketa; scenariji iz poglavlja 1
 cd tools && python3 -m simulator --imei 000000000000001 --scenario walk   # ili --imei all
 ```
 
+Sa `--protocol watch --tracker-id BROJ` glumi pravu ogrlicu: njen protokol, preko TCP-a, i prima komande.
+Izbor, povezivanje i proba prave ogrlice, i izveštaj `app.field_test`: `docs/OGRLICA.md`.
+
 Panel tokom razvoja: `pnpm --filter panel dev` (API ide na `localhost:8090`).
 Mobilna aplikacija: `docs/TELEFON.md`.
 
@@ -87,7 +90,8 @@ Pregledaj generisan fajl. Alembic ne primećuje izmene `CHECK` ograničenja.
 - `packages/api-client/src/errors.ts`: srpski tekst za svaki kod greške.
 - `packages/domain`: zajedničko za panel i telefon. Forme (`forms.ts`), srpski nazivi, datumi i
   podsetnici. Novo polje se dodaje tu, pa ga dobiju oba.
-- `backend/app/services/tracking.py`: prijem pozicija, uređaji u Traccaru, propuštene pozicije.
+- `backend/app/services/tracking.py`: prijem pozicija, uređaji u Traccaru, propuštene pozicije i alarm
+  „Skinuta ogrlica“. Traccar uređaj zna po `Device.unique_id`: broj koji ogrlica šalje, ili IMEI.
 - `backend/app/services/perimeter.py`: poglavlje 6. Pravila su čiste funkcije (`classify`,
   `next_standing`), a stanje se menja samo pod zaključanim redom (`lock_state`). Testovi:
   `backend/tests/test_perimeter.py`.

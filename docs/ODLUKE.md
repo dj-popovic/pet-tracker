@@ -157,6 +157,22 @@ prodavnicama nisu kupljeni, pa uslov faze 7 (TestFlight i zatvoreni test) nije i
 - **Rezervna kopija** svake noći, 14 dana. Vraćanje je isprobano na praznoj instalaciji 28.12.2026.
 - **Najstarija verzija aplikacije** je u podešavanjima. Bez interneta aplikacija radi dalje.
 
+## Urađeno u fazi 8 (bez prave ogrlice)
+
+Prava ogrlica nije kupljena, pa uslov faze 8 (14 dana na terenu) nije ispunjen. Sve ispod je isprobano
+sa simulatorom koji preko TCP-a glumi pravu ogrlicu. Izbor, povezivanje i proba su u `docs/OGRLICA.md`.
+
+- Podrazumevani protokol je Traccar-ov **`watch`** (port 5093). Menja se u `.env`, bez izmene koda.
+- Ogrlica može da šalje **broj koji nije IMEI**. Upisuje se posebno, a Traccar ga dobija odmah. Ako
+  Traccar tada ne radi, `worker` ga šalje kasnije.
+- Alarm **„Skinuta ogrlica“** se sada stvarno otvara: jednom za svako skidanje, i tokom pauze,
+  ali samo ako na panelu piše da uređaj to javlja. Zatvara ga čovek. Dok traje, na mapi ne piše „Kod kuće“.
+- Lokacija 0, 0 znači da je ogrlica nema, pa se ne koristi.
+- **Izveštaj sa terena** (`app.field_test`) poredi alarme sa zapisanim izlascima i računa kako bi prošle
+  druge tolerancije. Komanda je na serveru, a ne ekran, jer ga specifikacija ne traži.
+- Na serveru je port za ogrlice zatvoren dok se ne otvori podešavanjem. Protokol simulatora je tamo
+  ugašen, jer bi preko njega svako mogao da pošalje lokaciju.
+
 ## Otvoreno
 
 Sve što nije odlučeno, uz cene i šta faza 6 dobija u finalnoj verziji, stoji u `docs/OTVORENA-PITANJA.md`.

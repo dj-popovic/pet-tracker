@@ -758,6 +758,10 @@ export type DeviceIn = {
      */
     model: string;
     /**
+     * Tracker Id
+     */
+    tracker_id?: string | null;
+    /**
      * Sim Iccid
      */
     sim_iccid?: string | null;
@@ -803,6 +807,10 @@ export type DeviceOut = {
      * Imei
      */
     imei: string;
+    /**
+     * Tracker Id
+     */
+    tracker_id: string | null;
     /**
      * Model
      */
@@ -871,6 +879,10 @@ export type DevicePatch = {
      * Model
      */
     model?: string | null;
+    /**
+     * Tracker Id
+     */
+    tracker_id?: string | null;
     /**
      * Sim Iccid
      */

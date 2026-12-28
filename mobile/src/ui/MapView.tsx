@@ -13,6 +13,7 @@ import {
   Clock,
   Footprints,
   House,
+  LinkBroken,
   MapPin,
   MapPinOff,
   PawPrint,
@@ -20,9 +21,9 @@ import {
   Search,
   Siren,
   TriangleAlert,
+  type LucideIcon,
   User,
   WifiOff,
-  type LucideIcon,
 } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
@@ -45,6 +46,7 @@ const ICONS: Record<MarkerStyle['icon'], LucideIcon> = {
   alert: TriangleAlert,
   search: Search,
   siren: Siren,
+  linkBroken: LinkBroken,
   footprints: Footprints,
 };
 

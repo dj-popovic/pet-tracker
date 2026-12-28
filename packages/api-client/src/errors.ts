@@ -69,6 +69,7 @@ const MESSAGES: Record<string, string> = {
   photo_too_large: 'Slika je prevelika. Najviše 10 MB.',
   too_many_photos: 'Ljubimac može da ima najviše 20 slika.',
   imei_taken: 'Uređaj sa ovim IMEI brojem je već upisan.',
+  tracker_id_taken: 'Uređaj sa ovim brojem je već upisan.',
   inventory_code_taken: 'Ogrlica sa ovim inventarskim brojem je već upisana.',
   device_not_available: 'Ovaj uređaj više nije na stanju. Izaberite drugi.',
   collar_not_available: 'Ova ogrlica više nije na stanju. Izaberite drugu.',

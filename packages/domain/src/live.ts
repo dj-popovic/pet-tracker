@@ -274,10 +274,12 @@ export function placeState(pet: LivePetOut, now: number): PlaceState {
 }
 
 /** The place and the perimeter together. The most urgent ones are first. */
-export type TrackingState = 'LOST' | 'OUTSIDE' | 'SUSPECT' | 'WALK' | 'INSIDE' | PlaceState;
+export type TrackingState =
+  'LOST' | 'REMOVED' | 'OUTSIDE' | 'SUSPECT' | 'WALK' | 'INSIDE' | PlaceState;
 
 export const TRACKING: Record<TrackingState, string> = {
   LOST: 'Nestao',
+  REMOVED: 'Skinuta ogrlica',
   OUTSIDE: 'Van perimetra',
   SUSPECT: 'Provera lokacije',
   WALK: 'U šetnji',
@@ -295,6 +297,8 @@ export const TRACKING: Record<TrackingState, string> = {
 export function trackingState(pet: LivePetOut, now: number): TrackingState {
   const { perimeter } = pet;
   if (pet.status === 'LOST') return 'LOST';
+  // The place is of the collar. Nobody knows where the pet is.
+  if (pet.alarms.some(({ type }) => type === 'COLLAR_REMOVED')) return 'REMOVED';
   if (perimeter?.state === 'PAUSED') return 'WALK';
   const place = placeState(pet, now);
   if (!perimeter) return place;

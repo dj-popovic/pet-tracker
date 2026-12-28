@@ -243,6 +243,7 @@ async def _add_collars(db: AsyncSession) -> None:
             imei=imei(index),
             model=DEMO_MODEL,
             report_interval_s=10,
+            supports_tamper_alarm=True,
             status=EquipmentStatus.ASSIGNED,
         )
         cat = species is Species.CAT

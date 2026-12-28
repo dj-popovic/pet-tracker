@@ -18,8 +18,11 @@ services:
 
   traccar:
     <<: *logs
-    # The simulator's port is closed. The port of the real collars is opened in phase 8.
-    ports: !reset []
+    environment:
+      # Without the simulator's protocol, which anybody could use to send a place.
+      PROTOCOLS_ENABLE: ${COLLAR_PROTOCOL:-watch}
+    ports: !override # Closed to the internet until COLLAR_BIND=0.0.0.0, see docs/OGRLICA.md.
+      - '${COLLAR_BIND:-127.0.0.1}:${COLLAR_PORT:-5093}:${COLLAR_PORT:-5093}'
 
   caddy:
     <<: *logs

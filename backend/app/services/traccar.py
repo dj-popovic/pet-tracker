@@ -74,6 +74,10 @@ class Traccar:
         body = {"uniqueId": imei, "name": name}
         return int((await self._call("POST", "/api/devices", json=body)).json()["id"])
 
+    async def rename(self, device_id: int, unique_id: str) -> None:
+        body = {"id": device_id, "uniqueId": unique_id, "name": unique_id}
+        await self._call("PUT", f"/api/devices/{device_id}", json=body)
+
     async def delete(self, device_id: int) -> None:
         await self._call("DELETE", f"/api/devices/{device_id}")
 

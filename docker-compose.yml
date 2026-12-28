@@ -61,12 +61,15 @@ services:
       DATABASE_URL: jdbc:postgresql://db:5432/traccar
       DATABASE_USER: traccar
       DATABASE_PASSWORD: ${TRACCAR_DB_PASSWORD:?run python3 tools/init_env.py}
+      # The simulator's, and the one that the collars speak (docs/OGRLICA.md).
+      PROTOCOLS_ENABLE: osmand,${COLLAR_PROTOCOL:-watch}
       WEB_SERVICE_ACCOUNT_TOKEN: ${TRACCAR_API_TOKEN:?run python3 tools/init_env.py}
       FORWARD_URL: http://api:8000/internal/traccar/positions
       FORWARD_HEADER: 'Authorization: Bearer ${TRACCAR_FORWARD_TOKEN:?run python3 tools/init_env.py}'
     ports:
       # For the simulator on this computer. Not reachable from the network.
       - '127.0.0.1:${SIMULATOR_PORT:-5055}:5055'
+      - '127.0.0.1:${COLLAR_PORT:-5093}:${COLLAR_PORT:-5093}'
     volumes:
       - ./infra/traccar/traccar.xml:/opt/traccar/conf/traccar.xml:ro
     depends_on:

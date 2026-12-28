@@ -4,8 +4,7 @@
     <!-- https://www.traccar.org/configuration-file/ -->
     <!-- Secrets and the database come from environment variables, see docker-compose.yml. -->
 
-    <!-- Only the simulator's protocol. The protocol of the real collar is added in phase 8. -->
-    <entry key='protocols.enable'>osmand</entry>
+    <!-- Which protocols are on is PROTOCOLS_ENABLE in docker-compose.yml. -->
     <entry key='osmand.port'>5055</entry>
 
     <entry key='forward.enable'>true</entry>

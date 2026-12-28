@@ -69,7 +69,7 @@ def _happened(alarm: Alarm) -> tuple[str, str]:
         left = alarms.by_sex(pet, "napustio", "napustila")
         return f"{pet.name} je van perimetra", f"{pet.name} je {left} dozvoljeni prostor."
     if alarm.type is AlarmType.COLLAR_REMOVED:
-        return f"{pet.name}: skinuta ogrlica", f"Neko je skinuo ogrlicu ljubimcu {pet.name}."
+        return f"{pet.name}: skinuta ogrlica", f"Ogrlica ljubimca {pet.name} javlja da je skinuta."
     if alarm.type is AlarmType.PET_REPORTED_LOST:
         gone = alarms.by_sex(pet, "nestao", "nestala")
         return f"{pet.name} je {gone}", f"Vlasnik je prijavio da je {pet.name} {gone}."

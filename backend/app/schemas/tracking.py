@@ -34,6 +34,7 @@ FreeStatus = Literal[
     EquipmentStatus.LOST,
     EquipmentStatus.RETIRED,
 ]
+TrackerId = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[A-Za-z0-9]{4,20}$")]
 Imei = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[0-9]{15}$")]
 
 
@@ -42,6 +43,8 @@ Imei = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[0-9]{
 
 class DeviceFields(In):
     model: ShortText
+    # Empty: it sends its IMEI.
+    tracker_id: Annotated[TrackerId | None, BlankToNone] = None
     sim_iccid: Annotated[
         Annotated[str, StringConstraints(strip_whitespace=True, max_length=22)] | None, BlankToNone
     ] = None
@@ -125,6 +128,7 @@ class AssignmentOut(Out):
 class DeviceOut(Out):
     id: uuid.UUID
     imei: str
+    tracker_id: str | None
     model: str
     protocol: str | None
     # False: Traccar does not know the device yet, so it cannot send positions.

@@ -26,7 +26,8 @@ def away(fix: Fix) -> float:
 
 
 def test_every_scenario_of_the_specification_exists() -> None:
-    assert list(SCENARIOS) == NAMES
+    # COLLAR_REMOVED is from chapter 7.1.
+    assert list(SCENARIOS) == [*NAMES, "collar_removed"]
 
 
 @pytest.mark.parametrize("name", NAMES)

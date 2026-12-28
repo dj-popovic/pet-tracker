@@ -224,6 +224,9 @@ test('the state joins the perimeter and the age of the place', () => {
     isOld: true,
     label: 'Reks, U šetnji do 12:30, Stara lokacija',
   });
+  // The collar lies at home, which says nothing about the pet.
+  const alarm = { type: 'COLLAR_REMOVED' } as LivePetOut['alarms'][number];
+  expect(trackingState({ ...inside('INSIDE'), alarms: [alarm] }, fresh)).toBe('REMOVED');
   // While somebody is looking for it, nothing else matters.
   expect(trackingState({ ...walking, status: 'LOST' }, offline)).toBe('LOST');
 

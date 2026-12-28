@@ -13,6 +13,7 @@ import {
   Clock,
   Footprints,
   House,
+  LinkBroken,
   LoaderCircle,
   Radio,
   Search,
@@ -25,6 +26,7 @@ import { Button, Notice } from './ui';
 
 const LOOK = {
   LOST: { icon: Siren, color: 'text-status-outside' },
+  REMOVED: { icon: LinkBroken, color: 'text-status-outside' },
   WALK: { icon: Footprints, color: 'text-status-walk' },
   OUTSIDE: { icon: TriangleAlert, color: 'text-status-outside' },
   SUSPECT: { icon: Search, color: 'text-status-checking' },

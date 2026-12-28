@@ -60,6 +60,8 @@ class Device(Base):
     __tablename__ = "devices"
 
     imei: Mapped[str] = mapped_column(String(15), unique=True)
+    # How the device names itself to Traccar, when that is not its IMEI. Many send a shorter number.
+    tracker_id: Mapped[str | None] = mapped_column(String(20), unique=True)
     model: Mapped[str] = mapped_column(String(100))
     protocol: Mapped[str | None] = mapped_column(String(50))
     # Empty until Traccar accepts the device. The worker keeps trying.
@@ -87,9 +89,15 @@ class Device(Base):
 
     __table_args__ = (
         CheckConstraint("imei ~ '^[0-9]{15}$'", name="imei_format"),
+        CheckConstraint("tracker_id ~ '^[A-Za-z0-9]{4,20}$'", name="tracker_id_format"),
         CheckConstraint("battery_percent BETWEEN 0 AND 100", name="battery_range"),
         CheckConstraint("report_interval_s > 0", name="interval_positive"),
     )
+
+    @property
+    def unique_id(self) -> str:
+        """Its name in Traccar."""
+        return self.tracker_id or self.imei
 
 
 class Collar(Base):

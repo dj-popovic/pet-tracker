@@ -37,6 +37,8 @@ export function alarmText(alarm: AlarmOut): string {
       return 'Ogrlica se ne javlja. Možda je prazna baterija, ili nema mobilne mreže.';
     case 'LOW_BATTERY':
       return `Baterija ogrlice je na ${alarm.battery_percent ?? '–'}%. Treba je napuniti.`;
+    case 'COLLAR_REMOVED':
+      return 'Ogrlica javlja da je skinuta. Mapa pokazuje gde je ogrlica, a ne gde je ljubimac.';
     case 'PERIMETER_EXIT':
       break;
     default:

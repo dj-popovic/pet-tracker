@@ -242,6 +242,7 @@ export function DevicePage() {
               rows={[
                 ['Stanje', <StatusBadge key="status" status={data.status} />],
                 ['Model', data.model],
+                ['Broj koji ogrlica šalje', data.tracker_id ?? 'IMEI'],
                 ['Verzija softvera', data.firmware],
                 ['Poslednje javljanje', formatTime(data.last_seen_at)],
                 ['Poslednja GPS lokacija', formatTime(data.last_fix_at)],

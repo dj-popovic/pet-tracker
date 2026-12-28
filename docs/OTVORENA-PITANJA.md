@@ -124,7 +124,7 @@ Isto kao u poglavlju 13 specifikacije. Neke stvari traju nedeljama, pa ih počni
 | 6.5 | Nalog za pozive i SMS, i registracija imena pošiljaoca za Srbiju | Finalna verzija: pozivi i SMS                 |
 | 6.6 | Pravnik za politiku privatnosti i uslove korišćenja              | Objava, uz pitanja 5.1–5.5                    |
 | 6.7 | Domen i server u EU                                              | Puštanje u rad, `docs/SERVER.md`              |
-| 6.8 | Prva prava ogrlica i SIM kartica                                 | Faza 8                                        |
+| 6.8 | Prva prava ogrlica i SIM kartica (`docs/OGRLICA.md`)             | 14 dana probe na terenu                       |
 | 6.9 | Lični Google Play nalog: 12 testera tokom 14 dana u nizu         | Objava, samo ako nalog nije na firmu          |
 
 ## 7. Nije provereno
@@ -137,11 +137,21 @@ Ovo ne može da se proveri u okruženju u kom se piše kod.
 | 7.2 | Google mape sa pravim ključem: marker, satelit, prevlačenje tačaka perimetra  | Kada stigne 6.1, koraci S1–S9       |
 | 7.3 | Pravljenje aplikacije kroz EAS                                                | `docs/TELEFON.md`                   |
 | 7.4 | Pokretanje kroz GitHub Codespaces                                             | Početak fajla `docs/TESTIRANJE.md`  |
-| 7.5 | Češće slanje na pravoj ogrlici (simulator ne prima komande)                   | Faza 8                              |
+| 7.5 | Komande, senzor skidanja, tačnost i baterija prave ogrlice                    | `docs/OGRLICA.md`, delovi 3 i 5     |
 | 7.6 | HTTPS sertifikat na pravom domenu i rad na pravom serveru                     | `docs/SERVER.md`, deo 2             |
 | 7.7 | Objava u prodavnicama                                                         | `docs/PRODAVNICE.md`                |
 
-## 8. Ostavljeno za kasnije faze
+## 8. Faza 8: prava ogrlica
 
-- Faza 8: port za ogrlice je na serveru zatvoren dok se ne izabere uređaj i njegov protokol.
+| #   | Pitanje                                             | Sada                                  | Predlog                                                                                |
+| --- | --------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------- |
+| 8.1 | Koju ogrlicu kupiti za probu?                       | Nijedna nije kupljena                 | Jedan TK911 Pro 4G za psa, ako prodavac potvrdi da nema mikrofon                       |
+| 8.2 | Koju ogrlicu za mačke i male pse?                   | Nije nađena                           | Posle probe sa psom. Laki modeli traže LTE-M mrežu, pa pitati operatere                |
+| 8.3 | Koji operater za SIM kartice, i po kojoj ceni?      | Cene nisu nađene                      | Tražiti ponudu za kartice za uređaje od mts, Yettel i A1                               |
+| 8.4 | Koliko lažnih i propuštenih alarma je prihvatljivo? | Specifikacija ne kaže                 | `docs/OGRLICA.md`, „Kada je dobro“                                                     |
+| 8.5 | Da li se alarm „Skinuta ogrlica“ nekad zatvara sam? | Ne, zatvara ga čovek                  | Ostaviti: sistem ne zna da li je ogrlica opet na ljubimcu                              |
+| 8.6 | Skidanje ogrlice tokom šetnje ili pauze             | Otvara kritičan alarm, kao i kod kuće | Ostaviti, jer kradljivac može da je skine baš u šetnji. Proveriti u probi koliko smeta |
+
+## 9. Ostavljeno za kasnije
+
 - OpenStreetMap je samo za razvoj. Za rad sa korisnicima potrebni su Google ključevi.

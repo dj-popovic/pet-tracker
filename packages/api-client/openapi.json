@@ -8175,6 +8175,18 @@
             "minLength": 1,
             "title": "Model"
           },
+          "tracker_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9]{4,20}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tracker Id"
+          },
           "sim_iccid": {
             "anyOf": [
               {
@@ -8271,6 +8283,17 @@
           "imei": {
             "type": "string",
             "title": "Imei"
+          },
+          "tracker_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tracker Id"
           },
           "model": {
             "type": "string",
@@ -8419,6 +8442,7 @@
         "required": [
           "id",
           "imei",
+          "tracker_id",
           "model",
           "protocol",
           "is_registered",
@@ -8452,6 +8476,18 @@
               }
             ],
             "title": "Model"
+          },
+          "tracker_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9]{4,20}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tracker Id"
           },
           "sim_iccid": {
             "anyOf": [

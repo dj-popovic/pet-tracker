@@ -1,0 +1,41 @@
+{
+  "id": 4584,
+  "attributes": {
+    "sat": 9,
+    "rssi": 80,
+    "batteryLevel": 76,
+    "steps": 0,
+    "alarm": "removing",
+    "distance": 5402694.532318063,
+    "totalDistance": 5402694.532318063,
+    "motion": false
+  },
+  "deviceId": 25,
+  "protocol": "watch",
+  "serverTime": "2026-12-28T14:44:12.460+00:00",
+  "deviceTime": "2026-12-28T14:44:12.000+00:00",
+  "fixTime": "2026-12-28T14:44:12.000+00:00",
+  "outdated": false,
+  "valid": true,
+  "latitude": 45.25,
+  "longitude": 19.85,
+  "altitude": 0.0,
+  "speed": 0.0,
+  "course": 0.0,
+  "address": null,
+  "accuracy": 0.0,
+  "network": {
+    "radioType": "gsm",
+    "considerIp": false,
+    "cellTowers": [
+      {
+        "cellId": 5678,
+        "locationAreaCode": 1234,
+        "mobileCountryCode": 220,
+        "mobileNetworkCode": 3,
+        "signalStrength": -120
+      }
+    ]
+  },
+  "geofenceIds": null
+}

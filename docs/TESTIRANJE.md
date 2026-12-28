@@ -322,6 +322,30 @@ docker compose exec api python -m app.admin reset-totp admin@example.com
 
 Proba rezervne kopije i vraćanja je u `docs/SERVER.md`.
 
+## K. Prava ogrlica (simulirana)
+
+Ovde simulator priča protokolom prave ogrlice, preko porta 5093, i prima komande. Prvo podesi uređaj:
+
+| #   | Šta radiš                                                                                | Šta mora da se desi                                                |
+| --- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| K1  | Panel kao admin → Uređaji i ogrlice → `000000000000007` → Izmeni podatke                 | Postoji polje „Broj koji ogrlica šalje“                            |
+| K2  | Broj `9000000007`, slanje na 60, prima komandu: Da, javlja skidanje: Da → Sačuvaj izmene | Sve se vidi na strani uređaja                                      |
+| K3  | Isti broj upiši i na drugom uređaju                                                      | Greška pored polja: broj je zauzet                                 |
+| K4  | `escape_return` (komanda ispod), gledaj terminal                                         | „komanda: UPLOAD,10“ kada Bobi izađe, a „UPLOAD,60“ posle povratka |
+| K5  | Dok K4 radi: Mapa uživo → Bobi → Osveži lokaciju                                         | U terminalu „komanda: CR“                                          |
+| K6  | `collar_removed` umesto `escape_return`                                                  | Alarm „Skinuta ogrlica“, a na mapi isto piše umesto „Kod kuće“     |
+| K7  | Mobilna kao `vlasnik5` → Početna → Bobi                                                  | Isti alarm, i objašnjenje da mapa pokazuje ogrlicu, a ne ljubimca  |
+| K8  | Zatvori alarm na panelu                                                                  | Na mapi više ne piše „Skinuta ogrlica“                             |
+| K9  | `docker compose exec -T api python -m app.field_test 000000000000007 --days 1`           | Izveštaj: koliko se često javlja, prekidi, baterija, alarmi        |
+| K10 | Na kraju obriši broj na strani uređaja                                                   | Obični scenariji iz dela P opet rade                               |
+
+```bash
+cd tools
+python3 -m simulator --imei 000000000000007 --scenario escape_return --protocol watch --tracker-id 9000000007 --interval 60 --speed 10
+```
+
+Povezivanje prave ogrlice i proba od 14 dana: `docs/OGRLICA.md`.
+
 ## H. Izgled
 
 | #   | Šta radiš                                       | Šta mora da se desi                       |

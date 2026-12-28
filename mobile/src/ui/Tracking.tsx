@@ -13,6 +13,7 @@ import {
   Clock,
   Footprints,
   House,
+  LinkBroken,
   LoaderCircle,
   Radio,
   RefreshCw,
@@ -29,6 +30,7 @@ import { space, useColors } from './theme';
 
 const ICON = {
   LOST: Siren,
+  REMOVED: LinkBroken,
   WALK: Footprints,
   OUTSIDE: TriangleAlert,
   SUSPECT: Search,
@@ -46,6 +48,7 @@ export function TrackingBadge({ pet, now }: { pet: LivePetOut; now: number }) {
   const text = trackingText(pet, now);
   const color = {
     LOST: colors.statusOutside,
+    REMOVED: colors.statusOutside,
     WALK: colors.statusWalk,
     OUTSIDE: colors.statusOutside,
     SUSPECT: colors.statusChecking,

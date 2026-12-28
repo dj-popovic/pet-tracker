@@ -48,7 +48,7 @@ from app.services.live import notify, offline_at
 from app.services.permissions import Permission
 from app.services.records import apply, get_pet, matches, save
 from app.services.traccar import TraccarDep, TraccarError
-from app.services.tracking import register
+from app.services.tracking import register, rename
 
 router = APIRouter(prefix="/api", tags=["equipment"])
 
@@ -140,7 +140,7 @@ async def list_devices(
     if pet_id:
         query = query.where(DeviceAssignment.pet_id == pet_id)
     if q:
-        columns = (Device.imei, Device.model, Device.sim_phone, Pet.name)
+        columns = (Device.imei, Device.tracker_id, Device.model, Device.sim_phone, Pet.name)
         query = query.where(matches(q, *columns, User.first_name, User.last_name))
     ids = query.with_only_columns(Device.id).subquery()
     total = await db.scalar(select(func.count()).select_from(ids)) or 0
@@ -178,11 +178,15 @@ async def update_device(
     db: Db,
     actor: Manager,
     ip: ClientIp,
+    traccar: TraccarDep,
 ) -> DeviceOut:
     device = await _locked(db, Device, device_id)
     merged = merge(DeviceEdit, device, body)
     _check_status(device.status, merged.status)
     changed = apply(device, merged.model_dump())
+    await save(db)
+    if "tracker_id" in changed:
+        await rename(traccar, device)
     active = await _active(db, device_id)
     if changed:
         details = {"device_id": str(device.id), "fields": changed}

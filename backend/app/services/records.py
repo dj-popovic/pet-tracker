@@ -22,6 +22,7 @@ _CONFLICTS = {
     "uq_users_email_lower": ("email_taken", "email"),
     "uq_pets_microchip_number": ("microchip_taken", "microchip_number"),
     "uq_devices_imei": ("imei_taken", "imei"),
+    "uq_devices_tracker_id": ("tracker_id_taken", "tracker_id"),
     "uq_collars_inventory_code": ("inventory_code_taken", "inventory_code"),
     "uq_service_contracts_current": ("contract_exists", "status"),
 }

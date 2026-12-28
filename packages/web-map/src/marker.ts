@@ -28,6 +28,8 @@ const ICONS = {
   search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
   siren:
     '<path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/>',
+  linkBroken:
+    '<path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/><path d="M17 20v2"/><path d="M2 7h2"/><path d="M20 17h2"/><path d="M7 2v2"/>',
   footprints:
     '<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/>',
   user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
@@ -41,6 +43,7 @@ const isHandle = (kind: MarkerKind): kind is HandleKind => kind === 'CORNER' || 
 /** Pets are put in groups when they are close to each other. */
 export const PET_KINDS = new Set<MarkerKind>([
   'LOST',
+  'REMOVED',
   'WALK',
   'OUTSIDE',
   'SUSPECT',
@@ -53,6 +56,7 @@ export const PET_KINDS = new Set<MarkerKind>([
 /** A filled marker is a place that is current. The icon says the same as the color. */
 export const MARKER_STYLE: Record<MarkerKind, MarkerStyle> = {
   LOST: { color: statusOutside, filled: true, icon: 'siren' },
+  REMOVED: { color: statusOutside, filled: true, icon: 'linkBroken' },
   WALK: { color: statusWalk, filled: true, icon: 'footprints' },
   OUTSIDE: { color: statusOutside, filled: true, icon: 'alert' },
   SUSPECT: { color: statusChecking, filled: true, icon: 'search' },

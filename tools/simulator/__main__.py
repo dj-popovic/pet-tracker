@@ -2,6 +2,9 @@
 
 python3 -m simulator --imei 000000000000001 --scenario escape --speed 10
 
+`--protocol watch --tracker-id 1234567890` plays a real collar, which also receives commands.
+See docs/OGRLICA.md.
+
 With `--speed` the walk starts in the past and ends now, because the server refuses positions
 from the future.
 """
@@ -19,6 +22,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from . import watch
 from .scenarios import SCENARIOS, Fix
 
 HOMES: dict[str, list[float]] = json.loads(
@@ -36,7 +40,7 @@ def place(home: list[float], fix: Fix) -> tuple[float, float]:
 def message(imei: str, home: list[float], fix: Fix, started: float) -> dict[str, str]:
     """https://www.traccar.org/osmand/"""
     lat, lon = place(home, fix)
-    return {
+    values = {
         "id": imei,
         "timestamp": str(round(started + fix.at)),
         "lat": f"{lat:.6f}",
@@ -45,6 +49,8 @@ def message(imei: str, home: list[float], fix: Fix, started: float) -> dict[str,
         "accuracy": str(fix.accuracy),
         "batt": str(fix.battery),
     }
+    # Traccar keeps a value it does not know under the same name, and this is its own name.
+    return values | ({"alarm": "removing"} if fix.removed else {})
 
 
 def send(url: str, values: dict[str, str]) -> None:
@@ -104,6 +110,9 @@ def main() -> None:
     parser.add_argument("--interval", type=float, default=10, help="sekundi između dva slanja")
     parser.add_argument("--home", help="mesto za uređaj koji nije probni, npr. 45.2571,19.8479")
     parser.add_argument("--url", default="http://127.0.0.1:5055")
+    parser.add_argument("--protocol", default="osmand", choices=("osmand", "watch"))
+    parser.add_argument("--tracker-id", help="broj koji ogrlica šalje (samo za --protocol watch)")
+    parser.add_argument("--collar-port", type=int, default=5093, help="za --protocol watch")
     parser.add_argument("--seed", type=int, default=1, help="isti broj daje isto kretanje")
     args = parser.parse_args()
     if args.speed <= 0 or args.interval <= 0:
@@ -112,6 +121,22 @@ def main() -> None:
         HOMES[args.imei] = [float(part) for part in args.home.split(",")]
     if args.imei != "all" and args.imei not in HOMES:
         parser.error("nepoznat uređaj, dodaj --home ŠIRINA,DUŽINA")
+
+    if args.protocol == "watch":
+        if not args.tracker_id or args.imei == "all":
+            parser.error("--protocol watch traži jedan --imei i --tracker-id")
+        host = urllib.parse.urlsplit(args.url).hostname or "127.0.0.1"
+        watch.run(
+            args.imei,
+            args.tracker_id,
+            (host, args.collar_port),
+            HOMES[args.imei],
+            scenario=args.scenario,
+            speed=args.speed,
+            every=args.interval,
+            seed=args.seed,
+        )
+        return
 
     imeis = sorted(HOMES) if args.imei == "all" else [args.imei]
     failed: list[str] = []

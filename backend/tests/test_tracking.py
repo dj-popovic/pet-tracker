@@ -80,6 +80,10 @@ class FakeTraccar:
             case "POST", "/api/commands/send":
                 self.commands.append(body)
                 return httpx.Response(200, json=body)
+            case "PUT", _:
+                device = next(d for d in self.devices if d["id"] == body["id"])
+                device["uniqueId"] = body["uniqueId"]
+                return httpx.Response(200, json=device)
             case "DELETE", _:
                 return httpx.Response(204)
         return httpx.Response(404)
