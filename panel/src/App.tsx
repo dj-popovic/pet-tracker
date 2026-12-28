@@ -22,6 +22,7 @@ import {
   ReturnDevicePage,
 } from './pages/EquipmentPages';
 import { AlarmPage, AlarmsPage } from './pages/AlarmsPages';
+import { DutyPage, NewShiftPage, ShiftPage } from './pages/DutyPages';
 import { HistoryPage } from './pages/HistoryPage';
 import { LiveMapPage } from './pages/LiveMapPage';
 import { LostPage } from './pages/LostPage';
@@ -110,12 +111,15 @@ export function App() {
         <Route path="/veterinari/nova" element={<NewClinicPage />} />
         <Route path="/veterinari/:id" element={<ClinicPage />} />
         <Route path="/zadaci" element={<TasksPage />} />
+        <Route path="/dezurstva" element={<DutyPage />} />
         {me.data.role === 'ADMIN' && (
           <>
             <Route path="/oprema/uredjaji/novi" element={<NewDevicePage />} />
             <Route path="/oprema/uredjaji/:id/izmena" element={<EditDevicePage />} />
             <Route path="/oprema/uredjaji/:id/povracaj" element={<ReturnDevicePage />} />
             <Route path="/oprema/zaduzenje" element={<AssignPage />} />
+            <Route path="/dezurstva/novo" element={<NewShiftPage />} />
+            <Route path="/dezurstva/:id" element={<ShiftPage />} />
             <Route path="/korisnici" element={<UsersPage />} />
             <Route path="/korisnici/novi" element={<NewUserPage />} />
             <Route path="/korisnici/:id" element={<UserPage />} />

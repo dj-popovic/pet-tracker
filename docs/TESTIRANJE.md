@@ -267,6 +267,32 @@ Komande se pokreću iz foldera `tools`. Najkraća pauza u aplikaciji je 30 minut
 | N18 | Izvezi izveštaj                                                   | PDF sa podacima, slikama i tabelom kretanja. Klik na mesto otvara mapu |
 | N19 | Zatvori prijavu, razlog „Pronađen“                                | Status je „Aktivan“, a alarm je zatvoren                               |
 
+## O. Obaveštenja, pozivi i dežurstva (simulirano)
+
+Ništa se ne šalje i ništa se ne plaća. Obaveštenja i pozivi se vide samo u otvorenoj aplikaciji i na
+stranici alarma u panelu. Ako je neki alarm od ranije ostao otvoren, i on zove: zatvori ga u panelu.
+
+Drži otvorene i mobilnu (kao `vlasnik1`) i panel (kao admin).
+
+| #   | Šta radiš                                                           | Šta mora da se desi                                                                 |
+| --- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| O1  | Mobilna → Profil → Isprobaj alarm                                   | Crveno obaveštenje preko ekrana, i vreme poslednje probe                            |
+| O2  | Panel → „Uključi zvuk“                                              | Čuje se zvuk, i dugme piše da je uključen                                           |
+| O3  | `--imei 000000000000002 --scenario escape --speed 60`               | Mica: obaveštenje na telefonu, a u panelu crveni karton na svakoj strani, sa zvukom |
+| O4  | Panel → otvori alarm                                                | Ko je obavešten i šta sledi, sa vremenima                                           |
+| O5  | Sačekaj 2 minuta                                                    | Na telefonu ekran poziva. U panelu „zvoni“ i dugmad za odgovor                      |
+| O6  | „Ne javljam se“                                                     | Alarm i dalje niko nije preuzeo. Posle 2 minuta se zove dežurni                     |
+| O7  | Mobilna → Početna → Izlazak iz perimetra → „Vidim, idem po njega“   | Pozivi prestaju, a u panelu piše ko je preuzeo                                      |
+| O8  | Ne radi ništa 15 minuta                                             | Aplikacija pita da li vam treba pomoć. Bez odgovora za 5 minuta alarm ide dežurnom  |
+| O9  | „Treba mi pomoć“                                                    | U panelu piše da vlasnik traži pomoć, a zove se dežurni                             |
+| O10 | „Sa mnom je“                                                        | Alarm je zatvoren, a perimetar pauziran na sat vremena                              |
+| O11 | Profil → Isključi obaveštenja, pa ponovi O3 (prvo „Vratili smo se“) | Upozorenje na početnoj, a poziv stiže odmah                                         |
+| O12 | Mobilna kao operater → Alarmi                                       | Kritični koji čekaju su prvi. „Preuzmi alarm“ jednim dodirom                        |
+| O13 | Mobilna kao operater → Dežurstvo                                    | Da li sada dežura i kada je sledeći put                                             |
+| O14 | Panel → Dežurstva                                                   | Ko dežura, raspored i upozorenje za vreme bez dežurnog                              |
+| O15 | Klik na vreme bez dežurnog → izaberi osobu i kraj → Sačuvaj         | Dežurstvo je dodato, a upozorenje je manje ili ga nema                              |
+| O16 | `--imei 000000000000005 --scenario low_battery --speed 60`          | Garfild: alarm „Slaba baterija“, a ispod 10% i zadatak „Prazna baterija“            |
+
 ## H. Izgled
 
 | #   | Šta radiš                                       | Šta mora da se desi                       |

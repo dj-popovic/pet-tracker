@@ -92,6 +92,11 @@ Pregledaj generisan fajl. Alembic ne primećuje izmene `CHECK` ograničenja.
 - `backend/app/services/walks.py`: pauza perimetra i šta se dešava kada istekne. `lost.py` i
   `lost_pdf.py`: prijava nestanka i izveštaj. Redovi se uvek zaključavaju istim redom: ljubimac,
   `perimeter_states`, pa alarmi.
+- `backend/app/services/escalation.py`: ko se i kada obaveštava (poglavlje 7). `dispatch.py` izvršava
+  korake i prima odgovore, a `collar_watch.py` pazi na ogrlice bez veze i baterije. `messages.py`
+  šalje: za sada samo upisuje u bazu, **ništa ne napušta sistem** i ne sme bez potvrde vlasnika
+  projekta, jer se plaća. Redove zaključavaj sa `key_share=True` kada na njih pokazuju druge tabele.
+- `mobile/src/ui/SimulatedMessages.tsx`: simulirana obaveštenja i pozivi na telefonu.
 - `packages/domain/src/walks.ts`, `lost.ts`: forme i pravila za iste ekrane na panelu i telefonu.
 - `packages/domain/src/perimeter.ts`: crtanje perimetra. Ekran je `panel/src/pages/PerimeterPage.tsx`.
 - `backend/app/services/live.py`: veza uživo. Baza javlja promenu (`pg_notify`), a API je šalje

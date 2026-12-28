@@ -11,9 +11,9 @@ import {
   ALARM_SEVERITY,
   ALARM_STATUS,
   ALARM_TYPE,
+  alarmText,
   formatDateTime,
   formatDuration,
-  formatMeters,
 } from '@pet-tracker/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
@@ -51,24 +51,24 @@ export function AlarmBadge({ alarm }: { alarm: AlarmBrief }) {
   return <Badge tone={TONE[alarm.status]}>{ALARM_STATUS[alarm.status]}</Badge>;
 }
 
-/** One sentence about what is known. */
-export function alarmText(alarm: AlarmOut): string {
-  const severity = `Ozbiljnost: ${ALARM_SEVERITY[alarm.severity]}.`;
-  if (alarm.type === 'WALK_OVERDUE') {
-    return `${severity} Vreme pauze je isteklo, a vlasnik nije odgovorio na podsetnik. Pozovite ga.`;
-  }
-  if (alarm.type !== 'PERIMETER_EXIT') return severity;
-  const distance =
-    alarm.distance_m === null
-      ? ''
-      : ` Pri otvaranju je bio ${formatMeters(alarm.distance_m)} od perimetra.`;
-  const doubt = alarm.confirmed
-    ? ''
-    : ' Izlazak nije potvrđen: javila se samo jedna lokacija napolju, a zatim nijedna.';
-  const back = alarm.returned_at
-    ? ` Vratio se u perimetar ${formatDateTime(alarm.returned_at)}.`
-    : '';
-  return `${severity}${distance}${doubt}${back}`;
+/** How serious it is and what is known. */
+export function AlarmText({ alarm }: { alarm: AlarmOut }) {
+  return (
+    <p>
+      Ozbiljnost: {ALARM_SEVERITY[alarm.severity].toLowerCase()}. {alarmText(alarm)}
+      {alarm.type === 'WALK_OVERDUE' && ' Vlasnik nije odgovorio na podsetnik. Pozovite ga.'}
+    </p>
+  );
+}
+
+/** The owner pressed "Treba mi pomoć", or does not answer. */
+export function HelpNeeded({ alarm }: { alarm: AlarmOut }) {
+  if (!alarm.help_needed_at) return null;
+  return (
+    <Notice kind="error">
+      Vlasnik traži pomoć ili ne odgovara, od {formatDateTime(alarm.help_needed_at)}.
+    </Notice>
+  );
 }
 
 export function AcknowledgeButton({ alarm }: { alarm: AlarmOut }) {
@@ -108,7 +108,8 @@ export function OpenAlarm({ alarm, now }: { alarm: AlarmOut; now: number }) {
             Traje {formatDuration(alarm.opened_at, now)}
           </span>
         </p>
-        <p className="text-text-muted">{alarmText(alarm)}</p>
+        <AlarmText alarm={alarm} />
+        <HelpNeeded alarm={alarm} />
         <p>
           {alarm.owner_name}, <PhoneLink phone={alarm.owner_phone} />
           {alarm.acknowledged_by && (

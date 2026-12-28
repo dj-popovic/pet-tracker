@@ -134,7 +134,7 @@ export function DataTable<T extends { id: string }>({
 }: {
   columns: Column<T>[];
   items: T[];
-  rowLink: (item: T) => string;
+  rowLink?: (item: T) => string;
 }) {
   return (
     <div className="bg-surface border-border overflow-x-auto rounded-2xl border">
@@ -156,7 +156,7 @@ export function DataTable<T extends { id: string }>({
             >
               {columns.map(({ title, cell }, index) => (
                 <td key={title} className="px-4 py-3">
-                  {index === 0 ? (
+                  {index === 0 && rowLink ? (
                     // The link covers the whole row.
                     <Link
                       to={rowLink(item)}

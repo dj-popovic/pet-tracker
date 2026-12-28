@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router';
 import { useLogout } from '../auth';
 import { ADMIN_PAGES, PAGES, type Page } from '../navigation';
+import { AlarmBar } from './AlarmBar';
 import { Notice } from './ui';
 
 export function Shell({ user }: { user: UserOut }) {
@@ -63,9 +64,12 @@ export function Shell({ user }: { user: UserOut }) {
           </div>
         </div>
       </aside>
-      <main ref={main} id="sadrzaj" tabIndex={-1} className="flex-1 overflow-y-auto">
-        <Outlet />
-      </main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <AlarmBar />
+        <main ref={main} id="sadrzaj" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

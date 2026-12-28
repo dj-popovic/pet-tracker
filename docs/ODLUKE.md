@@ -107,6 +107,31 @@ glas INSIDE vodi u INSIDE, a OUTSIDE ide redovnim putem. `jitter` šalje tačnos
 - Podsetnik, vest o automatskom aktiviranju i potvrda svake pauze kao obaveštenja na telefonu su
   faza 6. Do tada se vide samo u aplikaciji.
 
+## Urađeno u fazi 6 (probna verzija)
+
+Faza 6 je napravljena kao pregled, bez ijedne usluge koja se plaća. **Ništa ne napušta sistem**:
+svako obaveštenje, SMS i poziv je samo red u tabeli `notifications`, a vidi se u aplikaciji i na
+stranici alarma u panelu. Na simuliran poziv se „odgovara“ na ekranu. Bez odgovora ističe za 45 s.
+Server odbija da se pokrene kao produkcija dok su poruke simulirane.
+
+- Raspored je iz poglavlja 7 i radi do kraja: vlasnik, dežurni, rezervni kontakt i administrator,
+  pa ponavljanje na 10 minuta tokom sat vremena (od +17 do +67 min). Vremena su u bazi
+  (`app_settings`, `escalation.`).
+- Kada su obaveštenja isključena, vlasnik se odmah zove telefonom.
+- Kada alarm preuzme vlasnik ili rezervni kontakt, posle 15 minuta pitamo vlasnika da li mu treba
+  pomoć. Bez odgovora za 5 minuta alarm ide dežurnom operateru.
+- „Sa mnom je“ pauzira perimetar na 1 h i zatvara alarm. „Treba mi pomoć“ odmah zove dežurnog.
+- Ponovni izlazak dok je alarm otvoren ponovo pokreće raspored.
+- Kada niko ne dežura, alarmi stižu administratoru. Panel upozorava na takva vremena 7 dana unapred.
+- Ogrlica bez veze: obaveštenje, posle 15 min SMS. Pozivi samo ako je ljubimac napolju ili nestao.
+- Baterija ispod 20% je obaveštenje vlasniku, a ispod 10% isti alarm postaje ozbiljniji i otvara se
+  zadatak operateru. Alarm se zatvara kada baterija dostigne 25%.
+- Alarm za predugu šetnju šalje samo obaveštenje, bez poziva, kao u specifikaciji.
+- U SMS-u nema lokacije, samo link koji otvara aplikaciju. Bez kvačica je i staje u jednu poruku.
+- Potvrda svake pauze, podsetnik posle šetnje i vest o aktiviranju stižu vlasniku kao obaveštenja.
+- Umesto tabele `mobile_devices` postoji samo prekidač po korisniku. Prava tabela, po telefonu,
+  dolazi sa pravim obaveštenjima.
+
 ## Otvoreno
 
-Sve što nije odlučeno, uz predloge za fazu 6, stoji u `docs/OTVORENA-PITANJA.md`.
+Sve što nije odlučeno, uz cene i šta faza 6 dobija u finalnoj verziji, stoji u `docs/OTVORENA-PITANJA.md`.

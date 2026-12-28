@@ -106,6 +106,15 @@ export const ALARM_EVENT: Record<AlarmEventType, string> = {
   NOTE: 'Beleška',
   RESOLVED: 'Alarm zatvoren',
   LOST_REPORTED: 'Prijavljen nestanak',
+  RAISED: 'Alarm je postao ozbiljniji',
+  PUSH_SENT: 'Poslato obaveštenje',
+  SMS_SENT: 'Poslat SMS',
+  CALL_STARTED: 'Automatski poziv',
+  CALL_VOICEMAIL: 'Javila se govorna pošta',
+  CALL_NO_ANSWER: 'Niko se nije javio na poziv',
+  HELP_OFFERED: 'Vlasnik je pitan da li mu treba pomoć',
+  HELP_NEEDED: 'Vlasnik traži pomoć',
+  HANDED_OVER: 'Vlasnik nije odgovorio, alarm ide dežurnom operateru',
 };
 
 /** The other reasons mean nothing for such an alarm, and the server refuses them. */

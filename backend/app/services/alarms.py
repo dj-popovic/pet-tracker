@@ -1,4 +1,4 @@
-"""Opening, following and closing alarms (chapter 7). Escalation comes in phase 6.
+"""Opening, following and closing alarms (chapter 7), each with its escalation.
 
 Whoever changes an alarm of the perimeter must hold the lock on the pet's `perimeter_states`.
 """
@@ -18,7 +18,14 @@ from app.models import (
     AlarmSeverity,
     AlarmStatus,
     AlarmType,
+    Channel,
+    Notification,
+    Pet,
+    Sex,
+    User,
 )
+from app.services import escalation
+from app.services.messages import Person, person, send
 
 
 def add_event(
@@ -31,6 +38,17 @@ def add_event(
     note: str | None = None,
 ) -> None:
     db.add(AlarmEvent(alarm_id=alarm.id, type=type_, at=at, actor_id=actor_id, note=note))
+
+
+def by_sex(pet: Pet, male: str, female: str) -> str:
+    return female if pet.sex is Sex.FEMALE else male
+
+
+def release(alarm: Alarm) -> None:
+    """Nobody is taking care of it any more."""
+    alarm.status = AlarmStatus.OPEN
+    alarm.acknowledged_by = alarm.acknowledged_contact = None
+    alarm.acknowledged_via = alarm.acknowledged_at = None
 
 
 async def find_open(db: AsyncSession, pet_id: uuid.UUID, type_: AlarmType) -> Alarm | None:
@@ -70,6 +88,7 @@ async def open_new(
     db.add(alarm)
     await db.flush()
     add_event(db, alarm, AlarmEventType.OPENED, at, actor_id=actor_id)
+    await escalation.start(db, alarm, at)
     return alarm
 
 
@@ -88,7 +107,10 @@ async def open_exit(
     if alarm is not None:
         alarm.returned_at = None
         alarm.confirmed = alarm.confirmed or confirmed
+        # Whoever took it over believes that it ended, so everything starts again.
+        release(alarm)
         add_event(db, alarm, AlarmEventType.LEFT_AGAIN, at)
+        await escalation.start(db, alarm, at)
         return alarm
     return await open_new(
         db,
@@ -115,9 +137,27 @@ async def mark_returned(db: AsyncSession, pet_id: uuid.UUID, at: datetime) -> No
     if alarm and alarm.returned_at is None:
         alarm.returned_at = at
         add_event(db, alarm, AlarmEventType.RETURNED, at)
+        await escalation.cancel(db, alarm.id)
+        await _tell_all(db, alarm)
 
 
-def close(
+async def _tell_all(db: AsyncSession, alarm: Alarm) -> None:
+    """Everybody who heard about the escape also hears that it is over."""
+    told = await db.scalars(
+        select(Notification).where(Notification.alarm_id == alarm.id).order_by(Notification.sent_at)
+    )
+    rows = list(told)
+    accounts = await db.scalars(
+        select(User).where(User.id.in_({row.user_id for row in rows}), User.is_active)
+    )
+    others = {row.phone: Person(row.recipient, row.phone) for row in rows if not row.user_id}
+    back = by_sex(alarm.pet, "se vratio", "se vratila")
+    title, text = f"{alarm.pet.name} {back}", f"{alarm.pet.name} {back} u perimetar."
+    send(db, Channel.PUSH, [person(user) for user in accounts], title, text, alarm=alarm)
+    send(db, Channel.SMS, list(others.values()), title, text, alarm=alarm)
+
+
+async def close(
     db: AsyncSession,
     alarm: Alarm,
     at: datetime,
@@ -131,4 +171,6 @@ def close(
     alarm.resolution_note = note
     alarm.resolved_at = at
     alarm.resolved_by_id = actor_id
+    alarm.help_needed_at = None
+    await escalation.cancel(db, alarm.id)
     add_event(db, alarm, AlarmEventType.RESOLVED, at, actor_id=actor_id, note=note)

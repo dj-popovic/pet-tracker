@@ -1,29 +1,17 @@
-import type { LivePetOut, PetOut, PositionOut } from '@pet-tracker/api-client';
-import {
-  describePet,
-  exactPoints,
-  localToday,
-  perimeterAreas,
-  PET_STATUS,
-  petMarkers,
-  trackParts,
-} from '@pet-tracker/domain';
-import type { MapMarker } from '@pet-tracker/web-map/types';
+import type { PetOut } from '@pet-tracker/api-client';
+import { describePet, PET_STATUS } from '@pet-tracker/domain';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { History } from 'lucide-react-native';
-import { useState } from 'react';
-import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet } from 'react-native';
 import { photoSource } from '@/api';
 import { useLive } from '@/live';
 import { usePet } from '@/queries';
 import { CallButton } from '@/ui/CallButton';
 import { Button, Txt } from '@/ui/components';
 import { LostReport } from '@/ui/LostReport';
-import { useStable } from '@/ui/MapScreen';
-import { MapView } from '@/ui/MapView';
 import { Card, Detail, Page, QueryView } from '@/ui/page';
-import { useHistory } from '@/ui/PetHistory';
-import { space, useColors } from '@/ui/theme';
+import { space } from '@/ui/theme';
+import { TodayMap } from '@/ui/TodayMap';
 import { LastPlace, LocateButton, PetHeader } from '@/ui/Tracking';
 import { WalkActions } from '@/ui/WalkActions';
 
@@ -85,39 +73,6 @@ export default function OperatorPetScreen() {
   );
 }
 
-/** Today's way, which grows as new places arrive. */
-function TodayMap({ pet, now }: { pet: LivePetOut; now: number }) {
-  const colors = useColors();
-  const history = useHistory(pet.pet_id, localToday());
-  const [added, setAdded] = useState<PositionOut[]>([]);
-  const { position } = pet;
-  if (position && added.at(-1)?.time !== position.time) setAdded([...added, position]);
-
-  const known = exactPoints(history.data?.points ?? []);
-  const end = known.at(-1)?.time ?? '';
-  const newer = added.filter(({ time }) => Date.parse(time) > (Date.parse(end) || 0));
-  const points = [...known, ...newer];
-  const markers: MapMarker[] = petMarkers(pet, now, true);
-  if (pet.residence) {
-    markers.unshift({ ...pet.residence, id: 'home', kind: 'HOME', label: 'Mesto boravka' });
-  }
-  const content = useStable({
-    markers,
-    areas: perimeterAreas(pet),
-    track: trackParts(points).map((part) => part.map(({ lat, lon }) => ({ lat, lon }))),
-  });
-  return (
-    <View style={[styles.map, { borderColor: colors.border }]}>
-      <MapView
-        label={`Današnji trag: ${pet.name}`}
-        content={content}
-        focus={points.length > 0 ? points : markers}
-        focusKey={String(history.isSuccess)}
-      />
-    </View>
-  );
-}
-
 function Photos({ pet }: { pet: PetOut }) {
   if (pet.photos.length === 0) return null;
   return (
@@ -135,7 +90,6 @@ function Photos({ pet }: { pet: PetOut }) {
 }
 
 const styles = StyleSheet.create({
-  map: { height: 320, borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
   photos: { gap: space.sm + 4 },
   photo: { width: 240, height: 240, borderRadius: 16 },
 });

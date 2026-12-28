@@ -12,6 +12,7 @@ import { AppState } from 'react-native';
 import { configureApi } from '@/api';
 import { liveFeed } from '@/live';
 import { session, useSession, useSyncUser } from '@/session';
+import { SimulatedMessages } from '@/ui/SimulatedMessages';
 import { useColors } from '@/ui/theme';
 
 export { ErrorBoundary } from 'expo-router';
@@ -77,27 +78,33 @@ function Screens() {
   if (loading) return null;
   const start = role === null ? 'auth/login' : role === 'OWNER' ? '(owner)' : '(operator)';
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: colors.background },
-      }}
-    >
-      {/* Never shown: "/" always leads to the first screen of the current user. */}
-      <Stack.Protected guard={false} redirectTo={start}>
-        <Stack.Screen name="index" />
-      </Stack.Protected>
-      <Stack.Protected guard={role === null} redirectTo={start}>
-        <Stack.Screen name="auth/login" />
-        <Stack.Screen name="auth/reset-password" />
-        <Stack.Screen name="auth/invitation" />
-      </Stack.Protected>
-      <Stack.Protected guard={role === 'OWNER'} redirectTo={start}>
-        <Stack.Screen name="(owner)" />
-      </Stack.Protected>
-      <Stack.Protected guard={role === 'OPERATOR' || role === 'ADMIN'} redirectTo={start}>
-        <Stack.Screen name="(operator)" />
-      </Stack.Protected>
-    </Stack>
+    <>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
+        {/* Never shown: "/" always leads to the first screen of the current user. */}
+        <Stack.Protected guard={false} redirectTo={start}>
+          <Stack.Screen name="index" />
+        </Stack.Protected>
+        <Stack.Protected guard={role === null} redirectTo={start}>
+          <Stack.Screen name="auth/login" />
+          <Stack.Screen name="auth/reset-password" />
+          <Stack.Screen name="auth/invitation" />
+        </Stack.Protected>
+        <Stack.Protected guard={role !== null} redirectTo={start}>
+          <Stack.Screen name="alarm/[id]" />
+        </Stack.Protected>
+        <Stack.Protected guard={role === 'OWNER'} redirectTo={start}>
+          <Stack.Screen name="(owner)" />
+        </Stack.Protected>
+        <Stack.Protected guard={role === 'OPERATOR' || role === 'ADMIN'} redirectTo={start}>
+          <Stack.Screen name="(operator)" />
+        </Stack.Protected>
+      </Stack>
+      {role !== null && <SimulatedMessages />}
+    </>
   );
 }

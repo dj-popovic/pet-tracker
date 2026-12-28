@@ -4,10 +4,12 @@ from fastapi.routing import APIRoute
 from app.api import (
     alarms,
     auth,
+    duty,
     equipment,
     health,
     invitations,
     lost,
+    messages,
     owners,
     perimeter,
     pets,
@@ -54,6 +56,8 @@ for module in (
     perimeter,
     alarms,
     lost,
+    duty,
+    messages,
 ):
     app.include_router(module.router)
 app.include_router(tracking.internal)

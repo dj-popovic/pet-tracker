@@ -24,7 +24,7 @@ export const PAGES: Page[] = [
   { path: '/oprema', label: 'Uređaji i ogrlice', icon: Radio },
   { path: '/veterinari', label: 'Veterinarske stanice', icon: Building2 },
   { path: '/zadaci', label: 'Zadaci', icon: ClipboardList },
-  { path: '/dezurstva', label: 'Dežurstva', icon: CalendarClock, phase: 6 },
+  { path: '/dezurstva', label: 'Dežurstva', icon: CalendarClock },
 ];
 
 /** Hidden from operators here. The server refuses them as well. */

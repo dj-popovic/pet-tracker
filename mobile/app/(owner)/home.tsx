@@ -1,12 +1,14 @@
-import { perimeterAreas, petMarkers } from '@pet-tracker/domain';
+import { ALARM_TYPE, perimeterAreas, petMarkers } from '@pet-tracker/domain';
 import { NOVI_SAD, type MapMarker } from '@pet-tracker/web-map/types';
-import { useIsFocused } from 'expo-router';
-import { LocateFixed, PawPrint, User } from 'lucide-react-native';
+import { useIsFocused, useRouter } from 'expo-router';
+import { LocateFixed, PawPrint, Siren, User } from 'lucide-react-native';
 import { useState } from 'react';
+import { useNotifications } from '@/alarms';
 import { useLive } from '@/live';
 import { useMyPlace } from '@/myPlace';
 import { Chips } from '@/ui/Chips';
-import { Notice } from '@/ui/components';
+import { Button, Notice } from '@/ui/components';
+import { PUSH_OFF } from '@/ui/NotificationsCard';
 import { MapButton } from '@/ui/MapButton';
 import { LiveWaiting, MapScreen, useStable } from '@/ui/MapScreen';
 import { MapView } from '@/ui/MapView';
@@ -17,6 +19,8 @@ import { WalkActions } from '@/ui/WalkActions';
 
 export default function HomeScreen() {
   const { pets, error, now } = useLive();
+  const router = useRouter();
+  const notifications = useNotifications();
   const me = useMyPlace(useIsFocused());
   const [chosen, setChosen] = useState<string>();
   // Changes when the user asks to see the pet again.
@@ -68,6 +72,30 @@ export default function HomeScreen() {
       }
     >
       <PetHeader pet={pet} now={now} />
+      {/* Of every pet, not only of the one on the map. */}
+      {pets.flatMap(({ pet_id, name, alarms }) =>
+        alarms.map((alarm) => (
+          <Button
+            key={alarm.id}
+            kind="danger"
+            icon={Siren}
+            label={[pet_id !== pet.pet_id && name, ALARM_TYPE[alarm.type]]
+              .filter(Boolean)
+              .join(': ')}
+            onPress={() => router.push(`/alarm/${alarm.id}`)}
+          />
+        )),
+      )}
+      {notifications.data?.push_enabled === false && (
+        <>
+          <Notice kind="error">{PUSH_OFF}</Notice>
+          <Button
+            kind="secondary"
+            label="Podešavanje obaveštenja"
+            onPress={() => router.push('/profile')}
+          />
+        </>
+      )}
       {error !== null && (
         <Notice kind="error">Nema veze sa serverom. Lokacija se trenutno ne osvežava.</Notice>
       )}

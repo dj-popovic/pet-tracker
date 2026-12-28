@@ -29,7 +29,7 @@ def _out(task: OperatorTask) -> TaskOut:
         pet_id=task.pet_id,
         pet_name=task.pet.name,
         owner_name=f"{owner.first_name} {owner.last_name}",
-        changes=task.details["changes"],
+        changes=task.details.get("changes", []),
         created_at=task.created_at,
         completed_at=task.completed_at,
         completed_by=UserOut.model_validate(done_by) if done_by else None,

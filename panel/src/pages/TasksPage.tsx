@@ -6,7 +6,7 @@ import { NavLink, useSearchParams } from 'react-router';
 import { Page, QueryView } from '../components/Page';
 import { Button, ButtonLink, Card, EmptyState, Notice } from '../components/ui';
 
-const TITLE = { CHECK_PERIMETER: 'Proveri perimetar' };
+const TITLE = { CHECK_PERIMETER: 'Proveri perimetar', LOW_BATTERY: 'Prazna baterija' };
 
 export function TasksPage() {
   const [params] = useSearchParams();
@@ -75,6 +75,11 @@ function Task({ task }: { task: TaskOut }) {
       <p className="text-text-muted">
         Vlasnik: {task.owner_name}. Otvoren {formatDateTime(task.created_at)}
       </p>
+      {task.type === 'LOW_BATTERY' && (
+        <p className="mt-4">
+          Baterija ogrlice je ispod 10%. Proverite sa vlasnikom da li ju je napunio.
+        </p>
+      )}
       <ul className="my-4 flex flex-col gap-2">
         {task.changes.map((change, index) => (
           // The list only grows, so the position is a stable key.
@@ -98,7 +103,9 @@ function Task({ task }: { task: TaskOut }) {
         </p>
       ) : (
         <div className="flex flex-wrap gap-3">
-          <ButtonLink to={`/ljubimci/${task.pet_id}/perimetar`}>Otvori perimetar</ButtonLink>
+          {task.type === 'CHECK_PERIMETER' && (
+            <ButtonLink to={`/ljubimci/${task.pet_id}/perimetar`}>Otvori perimetar</ButtonLink>
+          )}
           <Button
             type="button"
             kind="secondary"

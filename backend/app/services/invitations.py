@@ -43,7 +43,7 @@ async def invite(
 ) -> tuple[Invitation, EmailMessage]:
     """A new invitation replaces the previous one."""
     # One at a time per user.
-    await db.refresh(user, with_for_update=True)
+    await db.refresh(user, with_for_update={"key_share": True})
     if user.password_hash is not None:
         raise ApiError(409, "already_accepted", "This user already has a password")
     if not user.is_active:

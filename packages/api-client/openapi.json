@@ -4214,8 +4214,132 @@
           "alarms"
         ],
         "summary": "Acknowledge Alarm",
-        "description": "Idempotent: whoever was first keeps it.",
+        "description": "Idempotent: whoever was first keeps it. An owner who is asked about help says no.",
         "operationId": "acknowledge_alarm",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alarm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Alarm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlarmDetailOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/alarms/{alarm_id}/need-help": {
+      "post": {
+        "tags": [
+          "alarms"
+        ],
+        "summary": "Ask For Help",
+        "description": "Idempotent. The operator on duty is told and called at once.",
+        "operationId": "ask_for_help",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alarm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Alarm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlarmDetailOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/alarms/{alarm_id}/with-me": {
+      "post": {
+        "tags": [
+          "alarms"
+        ],
+        "summary": "Pet Is With Me",
+        "description": "Idempotent. The perimeter is paused for an hour, which also closes the alarm.",
+        "operationId": "pet_is_with_me",
         "security": [
           {
             "HTTPBearer": []
@@ -4681,6 +4805,565 @@
           }
         }
       }
+    },
+    "/api/duty-shifts": {
+      "get": {
+        "tags": [
+          "duty"
+        ],
+        "summary": "List Shifts",
+        "operationId": "list_shifts",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DutyOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "duty"
+        ],
+        "summary": "Create Shift",
+        "operationId": "create_shift",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShiftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/duty-shifts/{shift_id}": {
+      "put": {
+        "tags": [
+          "duty"
+        ],
+        "summary": "Update Shift",
+        "operationId": "update_shift",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "shift_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Shift Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShiftIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "duty"
+        ],
+        "summary": "Delete Shift",
+        "operationId": "delete_shift",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "shift_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Shift Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/me/messages": {
+      "get": {
+        "tags": [
+          "messages"
+        ],
+        "summary": "List My Messages",
+        "description": "What a phone would show now: a ringing call and pushes that nobody closed, newest first.",
+        "operationId": "list_my_messages",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MessageOut"
+                  },
+                  "type": "array",
+                  "title": "Response List My Messages"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/me/messages/{message_id}/close": {
+      "post": {
+        "tags": [
+          "messages"
+        ],
+        "summary": "Close Message",
+        "description": "The user has seen a push.",
+        "operationId": "close_message",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Message Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/simulation/calls/{call_id}/answer": {
+      "post": {
+        "tags": [
+          "messages"
+        ],
+        "summary": "Answer Simulated Call",
+        "description": "Stands in for the called person. The staff may do it for anybody, an owner for themselves.",
+        "operationId": "answer_simulated_call",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "call_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Call Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallAnswerIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/me/notifications": {
+      "get": {
+        "tags": [
+          "messages"
+        ],
+        "summary": "Get My Notifications",
+        "operationId": "get_my_notifications",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "messages"
+        ],
+        "summary": "Update My Notifications",
+        "description": "Stands in for the permission that the phone gives to the app.",
+        "operationId": "update_my_notifications",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/me/test-alarm": {
+      "post": {
+        "tags": [
+          "messages"
+        ],
+        "summary": "Send Test Alarm",
+        "operationId": "send_test_alarm",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -4893,6 +5576,29 @@
             ],
             "title": "Distance M"
           },
+          "battery_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery Percent"
+          },
+          "help_needed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Help Needed At"
+          },
           "acknowledged_by": {
             "anyOf": [
               {
@@ -4976,6 +5682,34 @@
             },
             "type": "array",
             "title": "Events"
+          },
+          "help_offered": {
+            "type": "boolean",
+            "title": "Help Offered"
+          },
+          "duty": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DutyContact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageOut"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "next_steps": {
+            "items": {
+              "$ref": "#/components/schemas/NextStepOut"
+            },
+            "type": "array",
+            "title": "Next Steps"
           }
         },
         "type": "object",
@@ -4994,6 +5728,8 @@
           "owner_phone",
           "position",
           "distance_m",
+          "battery_percent",
+          "help_needed_at",
           "acknowledged_by",
           "acknowledged_via",
           "acknowledged_at",
@@ -5001,7 +5737,11 @@
           "resolved_at",
           "resolution",
           "resolution_note",
-          "events"
+          "events",
+          "help_offered",
+          "duty",
+          "messages",
+          "next_steps"
         ],
         "title": "AlarmDetailOut"
       },
@@ -5062,6 +5802,15 @@
           "RETURNED",
           "LEFT_AGAIN",
           "LOST_REPORTED",
+          "RAISED",
+          "PUSH_SENT",
+          "SMS_SENT",
+          "CALL_STARTED",
+          "CALL_VOICEMAIL",
+          "CALL_NO_ANSWER",
+          "HELP_OFFERED",
+          "HELP_NEEDED",
+          "HANDED_OVER",
           "NOTE",
           "RESOLVED"
         ],
@@ -5152,6 +5901,29 @@
             ],
             "title": "Distance M"
           },
+          "battery_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery Percent"
+          },
+          "help_needed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Help Needed At"
+          },
           "acknowledged_by": {
             "anyOf": [
               {
@@ -5246,6 +6018,8 @@
           "owner_phone",
           "position",
           "distance_m",
+          "battery_percent",
+          "help_needed_at",
           "acknowledged_by",
           "acknowledged_via",
           "acknowledged_at",
@@ -5482,6 +6256,35 @@
           "file"
         ],
         "title": "Body_upload_photo"
+      },
+      "CallAnswerIn": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "enum": [
+              "CONFIRMED",
+              "VOICEMAIL",
+              "NO_ANSWER"
+            ],
+            "title": "Answer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "title": "CallAnswerIn",
+        "description": "What the called person did."
+      },
+      "Channel": {
+        "type": "string",
+        "enum": [
+          "PUSH",
+          "SMS",
+          "CALL"
+        ],
+        "title": "Channel"
       },
       "ClientKind": {
         "type": "string",
@@ -6451,6 +7254,57 @@
         "type": "object",
         "title": "DevicePatch"
       },
+      "DutyContact": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "phone"
+        ],
+        "title": "DutyContact"
+      },
+      "DutyLevel": {
+        "type": "string",
+        "enum": [
+          "PRIMARY",
+          "BACKUP"
+        ],
+        "title": "DutyLevel"
+      },
+      "DutyOut": {
+        "properties": {
+          "shifts": {
+            "items": {
+              "$ref": "#/components/schemas/ShiftOut"
+            },
+            "type": "array",
+            "title": "Shifts"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/GapOut"
+            },
+            "type": "array",
+            "title": "Gaps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shifts",
+          "gaps"
+        ],
+        "title": "DutyOut",
+        "description": "Those that are not over yet. An operator gets only their own."
+      },
       "EquipmentStatus": {
         "type": "string",
         "enum": [
@@ -6508,6 +7362,26 @@
           "email"
         ],
         "title": "ForgotPasswordIn"
+      },
+      "GapOut": {
+        "properties": {
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "GapOut"
       },
       "HealthOut": {
         "properties": {
@@ -7030,6 +7904,97 @@
         ],
         "title": "LostReportOut"
       },
+      "MessageOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MessageStatus"
+          },
+          "recipient": {
+            "type": "string",
+            "title": "Recipient"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "alarm_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alarm Id"
+          },
+          "is_loud": {
+            "type": "boolean",
+            "title": "Is Loud"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Sent At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "channel",
+          "status",
+          "recipient",
+          "title",
+          "body",
+          "alarm_id",
+          "is_loud",
+          "sent_at"
+        ],
+        "title": "MessageOut",
+        "description": "A push, an SMS or a call. All of them are simulated for now: nothing leaves the system."
+      },
+      "MessageStatus": {
+        "type": "string",
+        "enum": [
+          "SENT",
+          "RINGING",
+          "CONFIRMED",
+          "VOICEMAIL",
+          "NO_ANSWER"
+        ],
+        "title": "MessageStatus"
+      },
+      "NextStepOut": {
+        "properties": {
+          "step": {
+            "$ref": "#/components/schemas/StepKind"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Due At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step",
+          "due_at"
+        ],
+        "title": "NextStepOut"
+      },
       "NoteIn": {
         "properties": {
           "note": {
@@ -7045,6 +8010,46 @@
           "note"
         ],
         "title": "NoteIn"
+      },
+      "NotificationsIn": {
+        "properties": {
+          "push_enabled": {
+            "type": "boolean",
+            "title": "Push Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "push_enabled"
+        ],
+        "title": "NotificationsIn"
+      },
+      "NotificationsOut": {
+        "properties": {
+          "push_enabled": {
+            "type": "boolean",
+            "title": "Push Enabled"
+          },
+          "last_test_alarm_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Test Alarm At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "push_enabled",
+          "last_test_alarm_at"
+        ],
+        "title": "NotificationsOut"
       },
       "OwnerIn": {
         "properties": {
@@ -9315,6 +10320,71 @@
         ],
         "title": "Sex"
       },
+      "ShiftIn": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "level": {
+            "$ref": "#/components/schemas/DutyLevel"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "user_id",
+          "starts_at",
+          "ends_at",
+          "level"
+        ],
+        "title": "ShiftIn"
+      },
+      "ShiftOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserOut"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "level": {
+            "$ref": "#/components/schemas/DutyLevel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user",
+          "starts_at",
+          "ends_at",
+          "level"
+        ],
+        "title": "ShiftOut"
+      },
       "Species": {
         "type": "string",
         "enum": [
@@ -9368,6 +10438,26 @@
           "role"
         ],
         "title": "StaffIn"
+      },
+      "StepKind": {
+        "type": "string",
+        "enum": [
+          "FIRST_PUSH",
+          "PUSH_AGAIN",
+          "OWNER_CALL",
+          "DUTY_CALL",
+          "BACKUP_CALL",
+          "REPEAT",
+          "HELP",
+          "OFFER_HELP",
+          "HAND_OVER",
+          "OWNER_SMS",
+          "LOST_DUTY",
+          "LOST_ADMIN",
+          "BATTERY_LOW",
+          "BATTERY_EMPTY"
+        ],
+        "title": "StepKind"
       },
       "TaskOut": {
         "properties": {
@@ -9444,7 +10534,8 @@
       "TaskType": {
         "type": "string",
         "enum": [
-          "CHECK_PERIMETER"
+          "CHECK_PERIMETER",
+          "LOW_BATTERY"
         ],
         "title": "TaskType"
       },

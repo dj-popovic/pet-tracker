@@ -242,30 +242,6 @@ export function Notice({
   );
 }
 
-/** Placeholder for a screen of a later phase. */
-export function EmptyScreen({
-  icon: Icon,
-  title,
-  phase,
-}: {
-  icon: LucideIcon;
-  title: string;
-  phase: number;
-}) {
-  const colors = useColors();
-  return (
-    <View style={[styles.empty, { backgroundColor: colors.background }]}>
-      <Icon size={48} color={colors.textMuted} />
-      <Txt variant="title" style={styles.centered}>
-        {title}
-      </Txt>
-      <Txt style={[styles.centered, { color: colors.textMuted }]}>
-        Ovaj ekran stiže u fazi {phase}.
-      </Txt>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   title: { fontFamily: font.semibold, fontSize: 26, lineHeight: 34 },
@@ -273,7 +249,6 @@ const styles = StyleSheet.create({
   body: { fontFamily: font.regular, fontSize: 17, lineHeight: 25 },
   label: { fontFamily: font.medium, fontSize: 17, lineHeight: 25 },
   note: { fontFamily: font.regular, fontSize: 15, lineHeight: 21 },
-  centered: { textAlign: 'center' },
   formPage: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: space.lg },
   form: { width: '100%', maxWidth: 440, gap: space.md },
   formHeader: { alignItems: 'center', gap: space.sm, marginBottom: space.sm },
@@ -308,11 +283,4 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   noticeText: { flex: 1 },
-  empty: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.sm,
-    padding: space.lg,
-  },
 });

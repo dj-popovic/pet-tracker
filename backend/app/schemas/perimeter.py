@@ -18,8 +18,10 @@ from app.models import (
     Point,
 )
 from app.schemas.common import In, Note, OptionalNote, ShortText
+from app.schemas.escalation import MessageOut
 from app.schemas.pets import PhotoOut
 from app.schemas.positions import PositionOut
+from app.services.escalation import StepKind
 
 MIN_RADIUS_M = 30
 
@@ -93,6 +95,10 @@ class AlarmOut(AlarmBrief):
     position: PositionOut | None
     # From the perimeter.
     distance_m: int | None
+    # Only for LOW_BATTERY.
+    battery_percent: int | None
+    # The owner asked for help or stopped answering, and nobody has taken it over since.
+    help_needed_at: datetime | None
     acknowledged_by: str | None
     acknowledged_via: AcknowledgedVia | None
     acknowledged_at: datetime | None
@@ -112,9 +118,27 @@ class AlarmEventOut(BaseModel):
     note: str | None
 
 
+class DutyContact(BaseModel):
+    name: str
+    phone: str
+
+
+class NextStepOut(BaseModel):
+    # REPEAT for each of the repeated calls.
+    step: StepKind
+    due_at: datetime
+
+
 class AlarmDetailOut(AlarmOut):
     # Oldest first.
     events: list[AlarmEventOut]
+    # The owner is asked whether they need help.
+    help_offered: bool
+    # Whom to call now: the first operator on duty. Only while the alarm is open.
+    duty: DutyContact | None
+    # What was sent and what comes next, only for the staff.
+    messages: list[MessageOut]
+    next_steps: list[NextStepOut]
 
 
 class NoteIn(In):

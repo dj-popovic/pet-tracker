@@ -122,6 +122,14 @@ export type AlarmDetailOut = {
      */
     distance_m: number | null;
     /**
+     * Battery Percent
+     */
+    battery_percent: number | null;
+    /**
+     * Help Needed At
+     */
+    help_needed_at: string | null;
+    /**
      * Acknowledged By
      */
     acknowledged_by: string | null;
@@ -147,6 +155,19 @@ export type AlarmDetailOut = {
      * Events
      */
     events: Array<AlarmEventOut>;
+    /**
+     * Help Offered
+     */
+    help_offered: boolean;
+    duty: DutyContact | null;
+    /**
+     * Messages
+     */
+    messages: Array<MessageOut>;
+    /**
+     * Next Steps
+     */
+    next_steps: Array<NextStepOut>;
 };
 
 /**
@@ -175,7 +196,7 @@ export type AlarmEventOut = {
 /**
  * AlarmEventType
  */
-export type AlarmEventType = 'OPENED' | 'CONFIRMED' | 'ACKNOWLEDGED' | 'RETURNED' | 'LEFT_AGAIN' | 'LOST_REPORTED' | 'NOTE' | 'RESOLVED';
+export type AlarmEventType = 'OPENED' | 'CONFIRMED' | 'ACKNOWLEDGED' | 'RETURNED' | 'LEFT_AGAIN' | 'LOST_REPORTED' | 'RAISED' | 'PUSH_SENT' | 'SMS_SENT' | 'CALL_STARTED' | 'CALL_VOICEMAIL' | 'CALL_NO_ANSWER' | 'HELP_OFFERED' | 'HELP_NEEDED' | 'HANDED_OVER' | 'NOTE' | 'RESOLVED';
 
 /**
  * AlarmOut
@@ -222,6 +243,14 @@ export type AlarmOut = {
      * Distance M
      */
     distance_m: number | null;
+    /**
+     * Battery Percent
+     */
+    battery_percent: number | null;
+    /**
+     * Help Needed At
+     */
+    help_needed_at: string | null;
     /**
      * Acknowledged By
      */
@@ -349,6 +378,23 @@ export type BodyUploadPhoto = {
     file: Blob | File;
     kind?: PhotoKind | null;
 };
+
+/**
+ * CallAnswerIn
+ *
+ * What the called person did.
+ */
+export type CallAnswerIn = {
+    /**
+     * Answer
+     */
+    answer: 'CONFIRMED' | 'VOICEMAIL' | 'NO_ANSWER';
+};
+
+/**
+ * Channel
+ */
+export type Channel = 'PUSH' | 'SMS' | 'CALL';
 
 /**
  * ClientKind
@@ -732,6 +778,41 @@ export type DevicePatch = {
 };
 
 /**
+ * DutyContact
+ */
+export type DutyContact = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Phone
+     */
+    phone: string;
+};
+
+/**
+ * DutyLevel
+ */
+export type DutyLevel = 'PRIMARY' | 'BACKUP';
+
+/**
+ * DutyOut
+ *
+ * Those that are not over yet. An operator gets only their own.
+ */
+export type DutyOut = {
+    /**
+     * Shifts
+     */
+    shifts: Array<ShiftOut>;
+    /**
+     * Gaps
+     */
+    gaps: Array<GapOut>;
+};
+
+/**
  * EquipmentStatus
  */
 export type EquipmentStatus = 'IN_STOCK' | 'ASSIGNED' | 'IN_SERVICE' | 'LOST' | 'RETIRED';
@@ -764,6 +845,20 @@ export type ForgotPasswordIn = {
      * Email
      */
     email: string;
+};
+
+/**
+ * GapOut
+ */
+export type GapOut = {
+    /**
+     * Starts At
+     */
+    starts_at: string;
+    /**
+     * Ends At
+     */
+    ends_at: string;
 };
 
 /**
@@ -1014,6 +1109,60 @@ export type LostReportOut = {
 };
 
 /**
+ * MessageOut
+ *
+ * A push, an SMS or a call. All of them are simulated for now: nothing leaves the system.
+ */
+export type MessageOut = {
+    /**
+     * Id
+     */
+    id: string;
+    channel: Channel;
+    status: MessageStatus;
+    /**
+     * Recipient
+     */
+    recipient: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Alarm Id
+     */
+    alarm_id: string | null;
+    /**
+     * Is Loud
+     */
+    is_loud: boolean;
+    /**
+     * Sent At
+     */
+    sent_at: string;
+};
+
+/**
+ * MessageStatus
+ */
+export type MessageStatus = 'SENT' | 'RINGING' | 'CONFIRMED' | 'VOICEMAIL' | 'NO_ANSWER';
+
+/**
+ * NextStepOut
+ */
+export type NextStepOut = {
+    step: StepKind;
+    /**
+     * Due At
+     */
+    due_at: string;
+};
+
+/**
  * NoteIn
  */
 export type NoteIn = {
@@ -1021,6 +1170,30 @@ export type NoteIn = {
      * Note
      */
     note: string;
+};
+
+/**
+ * NotificationsIn
+ */
+export type NotificationsIn = {
+    /**
+     * Push Enabled
+     */
+    push_enabled: boolean;
+};
+
+/**
+ * NotificationsOut
+ */
+export type NotificationsOut = {
+    /**
+     * Push Enabled
+     */
+    push_enabled: boolean;
+    /**
+     * Last Test Alarm At
+     */
+    last_test_alarm_at: string | null;
 };
 
 /**
@@ -2011,6 +2184,45 @@ export type Role = 'ADMIN' | 'OPERATOR' | 'OWNER';
 export type Sex = 'MALE' | 'FEMALE';
 
 /**
+ * ShiftIn
+ */
+export type ShiftIn = {
+    /**
+     * User Id
+     */
+    user_id: string;
+    /**
+     * Starts At
+     */
+    starts_at: string;
+    /**
+     * Ends At
+     */
+    ends_at: string;
+    level: DutyLevel;
+};
+
+/**
+ * ShiftOut
+ */
+export type ShiftOut = {
+    /**
+     * Id
+     */
+    id: string;
+    user: UserOut;
+    /**
+     * Starts At
+     */
+    starts_at: string;
+    /**
+     * Ends At
+     */
+    ends_at: string;
+    level: DutyLevel;
+};
+
+/**
  * Species
  */
 export type Species = 'DOG' | 'CAT' | 'OTHER';
@@ -2040,6 +2252,11 @@ export type StaffIn = {
      */
     role: 'ADMIN' | 'OPERATOR';
 };
+
+/**
+ * StepKind
+ */
+export type StepKind = 'FIRST_PUSH' | 'PUSH_AGAIN' | 'OWNER_CALL' | 'DUTY_CALL' | 'BACKUP_CALL' | 'REPEAT' | 'HELP' | 'OFFER_HELP' | 'HAND_OVER' | 'OWNER_SMS' | 'LOST_DUTY' | 'LOST_ADMIN' | 'BATTERY_LOW' | 'BATTERY_EMPTY';
 
 /**
  * TaskOut
@@ -2080,7 +2297,7 @@ export type TaskOut = {
 /**
  * TaskType
  */
-export type TaskType = 'CHECK_PERIMETER';
+export type TaskType = 'CHECK_PERIMETER' | 'LOW_BATTERY';
 
 /**
  * TokensOut
@@ -4452,6 +4669,74 @@ export type AcknowledgeAlarmResponses = {
 
 export type AcknowledgeAlarmResponse = AcknowledgeAlarmResponses[keyof AcknowledgeAlarmResponses];
 
+export type AskForHelpData = {
+    body?: never;
+    path: {
+        /**
+         * Alarm Id
+         */
+        alarm_id: string;
+    };
+    query?: never;
+    url: '/api/alarms/{alarm_id}/need-help';
+};
+
+export type AskForHelpErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type AskForHelpError = AskForHelpErrors[keyof AskForHelpErrors];
+
+export type AskForHelpResponses = {
+    /**
+     * Successful Response
+     */
+    200: AlarmDetailOut;
+};
+
+export type AskForHelpResponse = AskForHelpResponses[keyof AskForHelpResponses];
+
+export type PetIsWithMeData = {
+    body?: never;
+    path: {
+        /**
+         * Alarm Id
+         */
+        alarm_id: string;
+    };
+    query?: never;
+    url: '/api/alarms/{alarm_id}/with-me';
+};
+
+export type PetIsWithMeErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type PetIsWithMeError = PetIsWithMeErrors[keyof PetIsWithMeErrors];
+
+export type PetIsWithMeResponses = {
+    /**
+     * Successful Response
+     */
+    200: AlarmDetailOut;
+};
+
+export type PetIsWithMeResponse = PetIsWithMeResponses[keyof PetIsWithMeResponses];
+
 export type AddAlarmNoteData = {
     body: NoteIn;
     path: {
@@ -4657,3 +4942,315 @@ export type ExportLostReportResponses = {
 };
 
 export type ExportLostReportResponse = ExportLostReportResponses[keyof ExportLostReportResponses];
+
+export type ListShiftsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/duty-shifts';
+};
+
+export type ListShiftsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListShiftsError = ListShiftsErrors[keyof ListShiftsErrors];
+
+export type ListShiftsResponses = {
+    /**
+     * Successful Response
+     */
+    200: DutyOut;
+};
+
+export type ListShiftsResponse = ListShiftsResponses[keyof ListShiftsResponses];
+
+export type CreateShiftData = {
+    body: ShiftIn;
+    path?: never;
+    query?: never;
+    url: '/api/duty-shifts';
+};
+
+export type CreateShiftErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type CreateShiftError = CreateShiftErrors[keyof CreateShiftErrors];
+
+export type CreateShiftResponses = {
+    /**
+     * Successful Response
+     */
+    201: ShiftOut;
+};
+
+export type CreateShiftResponse = CreateShiftResponses[keyof CreateShiftResponses];
+
+export type DeleteShiftData = {
+    body?: never;
+    path: {
+        /**
+         * Shift Id
+         */
+        shift_id: string;
+    };
+    query?: never;
+    url: '/api/duty-shifts/{shift_id}';
+};
+
+export type DeleteShiftErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type DeleteShiftError = DeleteShiftErrors[keyof DeleteShiftErrors];
+
+export type DeleteShiftResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteShiftResponse = DeleteShiftResponses[keyof DeleteShiftResponses];
+
+export type UpdateShiftData = {
+    body: ShiftIn;
+    path: {
+        /**
+         * Shift Id
+         */
+        shift_id: string;
+    };
+    query?: never;
+    url: '/api/duty-shifts/{shift_id}';
+};
+
+export type UpdateShiftErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type UpdateShiftError = UpdateShiftErrors[keyof UpdateShiftErrors];
+
+export type UpdateShiftResponses = {
+    /**
+     * Successful Response
+     */
+    200: ShiftOut;
+};
+
+export type UpdateShiftResponse = UpdateShiftResponses[keyof UpdateShiftResponses];
+
+export type ListMyMessagesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/me/messages';
+};
+
+export type ListMyMessagesErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListMyMessagesError = ListMyMessagesErrors[keyof ListMyMessagesErrors];
+
+export type ListMyMessagesResponses = {
+    /**
+     * Response List My Messages
+     *
+     * Successful Response
+     */
+    200: Array<MessageOut>;
+};
+
+export type ListMyMessagesResponse = ListMyMessagesResponses[keyof ListMyMessagesResponses];
+
+export type CloseMessageData = {
+    body?: never;
+    path: {
+        /**
+         * Message Id
+         */
+        message_id: string;
+    };
+    query?: never;
+    url: '/api/me/messages/{message_id}/close';
+};
+
+export type CloseMessageErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type CloseMessageError = CloseMessageErrors[keyof CloseMessageErrors];
+
+export type CloseMessageResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type CloseMessageResponse = CloseMessageResponses[keyof CloseMessageResponses];
+
+export type AnswerSimulatedCallData = {
+    body: CallAnswerIn;
+    path: {
+        /**
+         * Call Id
+         */
+        call_id: string;
+    };
+    query?: never;
+    url: '/api/simulation/calls/{call_id}/answer';
+};
+
+export type AnswerSimulatedCallErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type AnswerSimulatedCallError = AnswerSimulatedCallErrors[keyof AnswerSimulatedCallErrors];
+
+export type AnswerSimulatedCallResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type AnswerSimulatedCallResponse = AnswerSimulatedCallResponses[keyof AnswerSimulatedCallResponses];
+
+export type GetMyNotificationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/me/notifications';
+};
+
+export type GetMyNotificationsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type GetMyNotificationsError = GetMyNotificationsErrors[keyof GetMyNotificationsErrors];
+
+export type GetMyNotificationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: NotificationsOut;
+};
+
+export type GetMyNotificationsResponse = GetMyNotificationsResponses[keyof GetMyNotificationsResponses];
+
+export type UpdateMyNotificationsData = {
+    body: NotificationsIn;
+    path?: never;
+    query?: never;
+    url: '/api/me/notifications';
+};
+
+export type UpdateMyNotificationsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type UpdateMyNotificationsError = UpdateMyNotificationsErrors[keyof UpdateMyNotificationsErrors];
+
+export type UpdateMyNotificationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: NotificationsOut;
+};
+
+export type UpdateMyNotificationsResponse = UpdateMyNotificationsResponses[keyof UpdateMyNotificationsResponses];
+
+export type SendTestAlarmData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/me/test-alarm';
+};
+
+export type SendTestAlarmErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type SendTestAlarmError = SendTestAlarmErrors[keyof SendTestAlarmErrors];
+
+export type SendTestAlarmResponses = {
+    /**
+     * Successful Response
+     */
+    200: NotificationsOut;
+};
+
+export type SendTestAlarmResponse = SendTestAlarmResponses[keyof SendTestAlarmResponses];

@@ -63,7 +63,7 @@ async def get_owner(
     db: AsyncSession, owner_id: uuid.UUID, user: User, *, lock: bool = False
 ) -> Owner:
     query = select(Owner).where(Owner.id == owner_id)
-    owner = await db.scalar(query.with_for_update() if lock else query)
+    owner = await db.scalar(query.with_for_update(key_share=True) if lock else query)
     if owner is None:
         raise not_found()
     ensure_access(user.role, user.id, Permission.PET_EDIT, resource_owner_id=owner.user_id)
@@ -139,7 +139,7 @@ async def address_changed(
     if old == new:
         return
     # One task per pet, also when two addresses change at the same time.
-    await db.execute(select(Pet.id).where(Pet.id == pet_id).with_for_update())
+    await db.execute(select(Pet.id).where(Pet.id == pet_id).with_for_update(key_share=True))
     task = await db.scalar(
         select(OperatorTask).where(
             OperatorTask.pet_id == pet_id,

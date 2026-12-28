@@ -1,7 +1,7 @@
 # Otvorena pitanja
 
-Sve što čeka tvoj odgovor, tvoju pripremu ili proveru. Prelazimo ga zajedno na kraju, a pitanja za
-fazu 6 je najbolje rešiti pre te faze. Kada je nešto rešeno, seli se u `docs/ODLUKE.md`.
+Sve što čeka tvoj odgovor, tvoju pripremu ili proveru. Prelazimo ga zajedno na kraju. Kada je nešto
+rešeno, seli se u `docs/ODLUKE.md`.
 
 Gde piše „Sada“, sistem već tako radi i može da ostane.
 
@@ -10,7 +10,7 @@ Gde piše „Sada“, sistem već tako radi i može da ostane.
 | #   | Pitanje                                                                     | Sada                                                     | Predlog                                                                                         |
 | --- | --------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | 1.1 | Da li praćenje staje kada je ugovor SUSPENDED ili ENDED?                    | Ne staje. Praćenje zavisi samo od zadužene ogrlice       | Kod ENDED otvoriti zadatak „Preuzmi ogrlicu“, a praćenje gasi povraćaj. SUSPENDED ne gasi ništa |
-| 1.2 | Alarm „Nema GPS lokacije“, kada je ogrlica na mreži, a dugo nema GPS        | Ne postoji. Na mapi piše „Stara lokacija“                | Dodati u fazi 6, srednje ozbiljnosti. Prag od bar 2 sata, jer u kući GPS često ne radi          |
+| 1.2 | Alarm „Nema GPS lokacije“, kada je ogrlica na mreži, a dugo nema GPS        | Ne postoji. Na mapi piše „Stara lokacija“                | Dodati, srednje ozbiljnosti. Prag od bar 2 sata, jer u kući GPS često ne radi                   |
 | 1.3 | Koliko sme da traje „Provera lokacije“ kada stižu samo pozicije blizu ivice | Rok od 3 minuta teče i dalje, pa može da se otvori alarm | Ostaviti: bolje lažni alarm nego propušteno bekstvo                                             |
 | 1.4 | Šta kada ogrlica koja je na vezi šalje samo neprecizne pozicije             | Ne ulaze u proveru perimetra. Vide se kao „Približno“    | Ostaviti, a pokriva ga 1.2                                                                      |
 
@@ -39,39 +39,66 @@ Gde piše „Sada“, sistem već tako radi i može da ostane.
 | 3.4  | Izveštaj sadrži kretanje od 24 h pre nego što je ljubimac poslednji put viđen, telefon i adresu vlasnika i rezervni kontakt |
 | 3.5  | Vlasnik može sam da zatvori prijavu nestanka. Kradljivac sa njegovim telefonom bi to takođe mogao                           |
 | 3.6  | Pauza može da se započne i kada je ljubimac već napolju. Time se zatvara otvoren alarm za izlazak                           |
-| 3.7  | Pauziranje ne traži lozinku ni otisak prsta. Zaštita je potvrda na sve uređaje vlasnika, a ona stiže u fazi 6               |
+| 3.7  | Pauziranje ne traži lozinku ni otisak prsta. Zaštita je potvrda na sve uređaje vlasnika, za sada simulirana                 |
 | 3.8  | Ljubimcu bez ogrlice pauza se po isteku samo ukida, bez podsetnika i alarma                                                 |
 | 3.9  | Prijava nestanka može samo za ljubimca sa statusom „Aktivan“                                                                |
 | 3.10 | Operater može da pauzira perimetar i sa telefona, a ne samo iz panela                                                       |
 
-## 4. Predlozi za fazu 6 (obaveštenja, pozivi, eskalacija)
+## 4. Faza 6: od probne do finalne verzije
 
-| #   | Predlog                                                                                                   |
-| --- | --------------------------------------------------------------------------------------------------------- |
-| 4.1 | Ponovni izlazak dok je alarm otvoren ponovo pokreće eskalaciju                                            |
-| 4.2 | Provera posle 15 minuta važi i kada alarm preuzme operater                                                |
-| 4.3 | Alarm za predugu šetnju (WALK_OVERDUE) se eskalira pozivom                                                |
-| 4.4 | Jedan niz poziva po ljubimcu, i kada ima više kritičnih alarma                                            |
-| 4.5 | Baterija na 10% podiže ozbiljnost postojećeg alarma umesto da otvori novi                                 |
-| 4.6 | Kada alarm preuzme rezervni kontakt, pitanje posle 15 minuta ide vlasniku, pa operateru                   |
-| 4.7 | Pozivi na 10 minuta traju sat vremena računato od +17 min                                                 |
-| 4.8 | Potvrda svake pauze, podsetnik posle šetnje i „Perimetar je ponovo aktivan“ stižu na sve uređaje vlasnika |
+### Pitanja
+
+| #   | Pitanje                                                                | Sada                                    |
+| --- | ---------------------------------------------------------------------- | --------------------------------------- |
+| 4.1 | Da li i operatera pitati posle 15 minuta da li mu treba pomoć?         | Ne. Pita se samo vlasnik                |
+| 4.2 | Da li alarm za predugu šetnju da se eskalira pozivom?                  | Ne, samo obaveštenje                    |
+| 4.3 | Jedan niz poziva po ljubimcu i kada ima više kritičnih alarma?         | Svaki alarm ima svoj niz                |
+| 4.4 | Pitanje posle 15 min kada alarm preuzme rezervni kontakt: ko odgovara? | Vlasnik, pa dežurni operater            |
+| 4.5 | Koji provajder poziva i SMS poruka?                                    | Nijedan. Odluka je tvoja, uz cene ispod |
+| 4.6 | Koliki je dnevni limit troška za poruke, i ko dobija upozorenje?       | Nema ga, jer se ništa ne plaća          |
+
+### Cene
+
+Provereno 28.12.2026. pretragom, bez otvaranja naloga. Pre izbora ih potvrdi kod provajdera.
+
+| Šta                         | Cena                                                                             | Izvor                                                                                    |
+| --------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Twilio, poziv na mobilni    | 0,8211 USD/min, na fiksni 0,597. Provera sekretarice 0,0075                      | https://www.twilio.com/en-us/voice/pricing/rs                                            |
+| Twilio, SMS                 | oko 0,41 USD po poruci                                                           | https://www.twilio.com/en-us/sms/pricing/rs                                              |
+| Infobip, poziv              | 0,578 EUR/min                                                                    | https://www.infobip.com/voice/pricing                                                    |
+| Infobip, SMS                | Za Srbiju nije nađena                                                            | https://www.infobip.com/sms/pricing                                                      |
+| Apple Developer             | 99 USD godišnje                                                                  | https://developer.apple.com/programs/whats-included/                                     |
+| Google Play                 | 25 USD jednom (posredan izvor)                                                   | https://capgo.app/blog/how-to-create-apple-developer-and-google-play-developer-accounts/ |
+| Expo, pravljenje aplikacije | Besplatno do 15 Android i 15 iOS mesečno, pa od 19 USD                           | https://expo.dev/pricing                                                                 |
+| Google mape                 | Panel: 10.000 otvaranja mesečno besplatno, pa 7 USD na 1.000. Telefon: besplatno | https://developers.google.com/maps/billing-and-pricing/pricing                           |
+| Server (Hetzner, 4–8 GB)    | oko 20 do 36 EUR mesečno bez PDV-a. Jeftiniji često nije dostupan                | https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/                              |
+
+Nije potvrđeno: da li provajder ima srpski broj za prikaz, da li glas čita srpski, koliko košta
+registracija imena pošiljaoca i da li su obaveštenja preko servisa Expo besplatna.
+
+### Šta finalna verzija dodaje
+
+- Prava obaveštenja, koja zvone i kada je aplikacija zatvorena: `expo-notifications`, tabela
+  `mobile_devices`, provera isporuke, gašenje obaveštenja pri odjavi na tom telefonu.
+- Pravi pozivi i SMS poruke, provera potpisa provajdera i prepoznavanje govorne pošte.
+- Dnevni limit troška sa upozorenjem administratoru, i mejl kao dodatni kanal.
+- Link iz SMS-a koji radi i kada aplikacija nije instalirana (traži domen).
 
 ## 5. Šta pripremaš ti
 
 Isto kao u poglavlju 13 specifikacije. Neke stvari traju nedeljama, pa ih počni ranije.
 
-| #   | Šta                                                              | Potrebno za                                  |
-| --- | ---------------------------------------------------------------- | -------------------------------------------- |
-| 5.1 | Google Cloud projekat, tri ključa za mape i ograničenje troška   | Satelitski prikaz i mape na Android telefonu |
-| 5.2 | Apple Developer nalog i Google Play nalog, najbolje na firmu     | Instalacija na iPhone, objava                |
-| 5.3 | Zahtev Apple-u za Critical Alerts                                | Faza 6: alarm koji zvoni i u tihom režimu    |
-| 5.4 | Firebase projekat                                                | Faza 6: obaveštenja na Androidu              |
-| 5.5 | Nalog za pozive i SMS, i registracija imena pošiljaoca za Srbiju | Faza 6                                       |
-| 5.6 | Politika privatnosti na javnoj adresi                            | Faza 7                                       |
-| 5.7 | Domen i server u EU                                              | Faza 7                                       |
-| 5.8 | Prva prava ogrlica i SIM kartica                                 | Faza 8                                       |
-| 5.9 | Lični Google Play nalog: 12 testera tokom 14 dana u nizu         | Objava, samo ako nalog nije na firmu         |
+| #   | Šta                                                              | Potrebno za                                   |
+| --- | ---------------------------------------------------------------- | --------------------------------------------- |
+| 5.1 | Google Cloud projekat, tri ključa za mape i ograničenje troška   | Satelitski prikaz i mape na Android telefonu  |
+| 5.2 | Apple Developer nalog i Google Play nalog, najbolje na firmu     | Instalacija na iPhone, objava                 |
+| 5.3 | Zahtev Apple-u za Critical Alerts                                | Finalna verzija: alarm zvoni i u tihom režimu |
+| 5.4 | Firebase projekat                                                | Finalna verzija: obaveštenja na Androidu      |
+| 5.5 | Nalog za pozive i SMS, i registracija imena pošiljaoca za Srbiju | Finalna verzija: pozivi i SMS                 |
+| 5.6 | Politika privatnosti na javnoj adresi                            | Faza 7                                        |
+| 5.7 | Domen i server u EU                                              | Faza 7                                        |
+| 5.8 | Prva prava ogrlica i SIM kartica                                 | Faza 8                                        |
+| 5.9 | Lični Google Play nalog: 12 testera tokom 14 dana u nizu         | Objava, samo ako nalog nije na firmu          |
 
 ## 6. Nije provereno
 

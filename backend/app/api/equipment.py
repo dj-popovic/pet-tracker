@@ -96,7 +96,7 @@ async def _active(db: Db, device_id: uuid.UUID) -> DeviceAssignment | None:
 
 
 async def _locked[M: (Device, Collar)](db: Db, model: type[M], row_id: uuid.UUID) -> M:
-    row = await db.scalar(select(model).where(model.id == row_id).with_for_update())
+    row = await db.scalar(select(model).where(model.id == row_id).with_for_update(key_share=True))
     if row is None:
         raise not_found()
     return row
@@ -236,7 +236,9 @@ async def assign_device(
     device = await _locked(db, Device, device_id)
     if device.status is not EquipmentStatus.IN_STOCK:
         raise ApiError(409, "device_not_available", "The device is not in stock")
-    pet = await db.scalar(select(Pet).where(Pet.id == body.pet_id).with_for_update(of=Pet))
+    pet = await db.scalar(
+        select(Pet).where(Pet.id == body.pet_id).with_for_update(of=Pet, key_share=True)
+    )
     if pet is None:
         raise invalid({"pet_id": "not_found"})
     if pet.status in (PetStatus.INACTIVE, PetStatus.DECEASED):
@@ -250,7 +252,7 @@ async def assign_device(
         raise ApiError(409, "pet_has_device", "The pet already wears a device")
     if body.collar_id:
         collar = await db.scalar(
-            select(Collar).where(Collar.id == body.collar_id).with_for_update()
+            select(Collar).where(Collar.id == body.collar_id).with_for_update(key_share=True)
         )
         if collar is None:
             raise invalid({"collar_id": "not_found"})

@@ -29,13 +29,15 @@ import { useParams } from 'react-router';
 import {
   AcknowledgeButton,
   AlarmBadge,
-  alarmText,
+  AlarmText,
+  HelpNeeded,
   OpenAlarm,
   useAlarmChanges,
 } from '../components/Alarms';
 import { Details, PhoneLink } from '../components/Details';
 import { DataTable, type Column } from '../components/List';
 import { MapView, useStable } from '../components/MapView';
+import { Messages } from '../components/Messages';
 import { Page, QueryView } from '../components/Page';
 import { PauseActions } from '../components/PauseActions';
 import { TrackingBadge } from '../components/Tracking';
@@ -127,11 +129,12 @@ const CLOSED_COLUMNS: Column<AlarmOut>[] = [
 
 export function AlarmPage() {
   const { id = '' } = useParams();
-  const { refetchInterval } = useAlarmChanges();
+  useAlarmChanges();
   const alarm = useQuery({
     queryKey: ['alarms', id],
     queryFn: () => unwrap(getAlarm({ path: { alarm_id: id } })),
-    refetchInterval,
+    // Messages and answers to calls are not in the live data.
+    refetchInterval: ({ state }) => (state.data?.status === 'RESOLVED' ? false : 5000),
   });
   const title = alarm.data ? `${alarm.data.pet_name}: ${ALARM_TYPE[alarm.data.type]}` : 'Alarm';
   return (
@@ -178,7 +181,8 @@ function Alarm({ alarm }: { alarm: AlarmDetailOut }) {
                 )}
               </span>
             </p>
-            <p>{alarmText(alarm)}</p>
+            <AlarmText alarm={alarm} />
+            <HelpNeeded alarm={alarm} />
             {isOpen && (
               <div className="flex flex-wrap gap-3">
                 <AcknowledgeButton alarm={alarm} />
@@ -195,6 +199,7 @@ function Alarm({ alarm }: { alarm: AlarmDetailOut }) {
             )}
           </div>
         </Card>
+        <Messages alarm={alarm} />
         <Card title="Tok događaja">
           <Timeline alarm={alarm} />
           <NoteForm alarm={alarm} />

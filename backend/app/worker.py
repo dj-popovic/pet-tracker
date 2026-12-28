@@ -1,5 +1,5 @@
-"""Background process: watches the time limits of perimeters, keeps devices and positions in
-step, and reports that it is alive.
+"""Background process: watches time limits and collars, carries out the escalation,
+keeps devices and positions in step, and reports that it is alive.
 """
 
 import asyncio
@@ -16,13 +16,15 @@ from app.config import get_settings
 from app.db import SessionLocal, engine
 from app.logs import configure_logging
 from app.models import WorkerHeartbeat
-from app.services import perimeter, rate_limit, tracking, walks
+from app.services import collar_watch, dispatch, perimeter, rate_limit, tracking, walks
 from app.services.traccar import Traccar, open_traccar
 
 logger = logging.getLogger(__name__)
 
 TICK_SECONDS = 15
 WATCH_SECONDS = 5
+# People wait for these.
+SEND_SECONDS = 2
 SYNC_SECONDS = 60
 CATCH_UP_SECONDS = 5 * 60
 
@@ -108,6 +110,8 @@ async def main() -> None:
             _repeat("tick", TICK_SECONDS, stop, tick),
             _repeat("perimeter", WATCH_SECONDS, stop, perimeter.sweep),
             _repeat("walks", WATCH_SECONDS, stop, walks.sweep),
+            _repeat("collars", WATCH_SECONDS, stop, collar_watch.sweep),
+            _repeat("escalation", SEND_SECONDS, stop, dispatch.sweep),
             _repeat("pace", WATCH_SECONDS, stop, lambda: pace.run(traccar)),
             _repeat("sync", SYNC_SECONDS, stop, lambda: tracking.sync_devices(traccar)),
             _repeat("catch_up", CATCH_UP_SECONDS, stop, lambda: catch_up.run(traccar)),

@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptInvitationData, AcceptInvitationErrors, AcceptInvitationResponses, AcknowledgeAlarmData, AcknowledgeAlarmErrors, AcknowledgeAlarmResponses, AddAlarmNoteData, AddAlarmNoteErrors, AddAlarmNoteResponses, AssignDeviceData, AssignDeviceErrors, AssignDeviceResponses, CloseLostReportData, CloseLostReportErrors, CloseLostReportResponses, CompleteTaskData, CompleteTaskErrors, CompleteTaskResponses, CreateClinicData, CreateClinicErrors, CreateClinicResponses, CreateCollarData, CreateCollarErrors, CreateCollarResponses, CreateContractData, CreateContractErrors, CreateContractResponses, CreateDeviceData, CreateDeviceErrors, CreateDeviceResponses, CreateOwnerData, CreateOwnerErrors, CreateOwnerResponses, CreatePetData, CreatePetErrors, CreatePetResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateVetServiceData, CreateVetServiceErrors, CreateVetServiceResponses, DeleteClinicData, DeleteClinicErrors, DeleteClinicResponses, DeleteCollarData, DeleteCollarErrors, DeleteCollarResponses, DeleteDeviceData, DeleteDeviceErrors, DeleteDeviceResponses, DeletePhotoData, DeletePhotoErrors, DeletePhotoResponses, DeleteVetServiceData, DeleteVetServiceErrors, DeleteVetServiceResponses, ExportLostReportData, ExportLostReportErrors, ExportLostReportResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetAlarmData, GetAlarmErrors, GetAlarmResponses, GetClinicData, GetClinicErrors, GetClinicResponses, GetCollarData, GetCollarErrors, GetCollarResponses, GetDeviceData, GetDeviceErrors, GetDeviceResponses, GetLivePositionsData, GetLivePositionsErrors, GetLivePositionsResponses, GetLostReportData, GetLostReportErrors, GetLostReportResponses, GetMeData, GetMeErrors, GetMeResponses, GetOwnerDetailsData, GetOwnerDetailsErrors, GetOwnerDetailsResponses, GetPerimeterData, GetPerimeterErrors, GetPerimeterResponses, GetPetDetailsData, GetPetDetailsErrors, GetPetDetailsResponses, GetPhotoFileData, GetPhotoFileErrors, GetPhotoFileResponses, GetUserData, GetUserErrors, GetUserResponses, HealthData, HealthErrors, HealthResponses, ListAlarmsData, ListAlarmsErrors, ListAlarmsResponses, ListClinicsData, ListClinicsErrors, ListClinicsResponses, ListCollarsData, ListCollarsErrors, ListCollarsResponses, ListContractsData, ListContractsErrors, ListContractsResponses, ListDeviceAssignmentsData, ListDeviceAssignmentsErrors, ListDeviceAssignmentsResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListOwnersData, ListOwnersErrors, ListOwnersResponses, ListPetsData, ListPetsErrors, ListPetsResponses, ListPositionsData, ListPositionsErrors, ListPositionsResponses, ListTasksData, ListTasksErrors, ListTasksResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVetServicesData, ListVetServicesErrors, ListVetServicesResponses, LocateNowData, LocateNowErrors, LocateNowResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, PausePerimeterData, PausePerimeterErrors, PausePerimeterResponses, RefreshData, RefreshErrors, RefreshResponses, ReportLostData, ReportLostErrors, ReportLostResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, ResolveAlarmData, ResolveAlarmErrors, ResolveAlarmResponses, ResumePerimeterData, ResumePerimeterErrors, ResumePerimeterResponses, ReturnDeviceData, ReturnDeviceErrors, ReturnDeviceResponses, SendInvitationData, SendInvitationErrors, SendInvitationResponses, SetPerimeterData, SetPerimeterErrors, SetPerimeterResponses, UpdateClinicData, UpdateClinicErrors, UpdateClinicResponses, UpdateCollarData, UpdateCollarErrors, UpdateCollarResponses, UpdateContractData, UpdateContractErrors, UpdateContractResponses, UpdateDeviceData, UpdateDeviceErrors, UpdateDeviceResponses, UpdateOwnerData, UpdateOwnerErrors, UpdateOwnerResponses, UpdatePetData, UpdatePetErrors, UpdatePetResponses, UpdatePhotoData, UpdatePhotoErrors, UpdatePhotoResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVetServiceData, UpdateVetServiceErrors, UpdateVetServiceResponses, UploadPhotoData, UploadPhotoErrors, UploadPhotoResponses } from './types.gen';
+import type { AcceptInvitationData, AcceptInvitationErrors, AcceptInvitationResponses, AcknowledgeAlarmData, AcknowledgeAlarmErrors, AcknowledgeAlarmResponses, AddAlarmNoteData, AddAlarmNoteErrors, AddAlarmNoteResponses, AnswerSimulatedCallData, AnswerSimulatedCallErrors, AnswerSimulatedCallResponses, AskForHelpData, AskForHelpErrors, AskForHelpResponses, AssignDeviceData, AssignDeviceErrors, AssignDeviceResponses, CloseLostReportData, CloseLostReportErrors, CloseLostReportResponses, CloseMessageData, CloseMessageErrors, CloseMessageResponses, CompleteTaskData, CompleteTaskErrors, CompleteTaskResponses, CreateClinicData, CreateClinicErrors, CreateClinicResponses, CreateCollarData, CreateCollarErrors, CreateCollarResponses, CreateContractData, CreateContractErrors, CreateContractResponses, CreateDeviceData, CreateDeviceErrors, CreateDeviceResponses, CreateOwnerData, CreateOwnerErrors, CreateOwnerResponses, CreatePetData, CreatePetErrors, CreatePetResponses, CreateShiftData, CreateShiftErrors, CreateShiftResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateVetServiceData, CreateVetServiceErrors, CreateVetServiceResponses, DeleteClinicData, DeleteClinicErrors, DeleteClinicResponses, DeleteCollarData, DeleteCollarErrors, DeleteCollarResponses, DeleteDeviceData, DeleteDeviceErrors, DeleteDeviceResponses, DeletePhotoData, DeletePhotoErrors, DeletePhotoResponses, DeleteShiftData, DeleteShiftErrors, DeleteShiftResponses, DeleteVetServiceData, DeleteVetServiceErrors, DeleteVetServiceResponses, ExportLostReportData, ExportLostReportErrors, ExportLostReportResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetAlarmData, GetAlarmErrors, GetAlarmResponses, GetClinicData, GetClinicErrors, GetClinicResponses, GetCollarData, GetCollarErrors, GetCollarResponses, GetDeviceData, GetDeviceErrors, GetDeviceResponses, GetLivePositionsData, GetLivePositionsErrors, GetLivePositionsResponses, GetLostReportData, GetLostReportErrors, GetLostReportResponses, GetMeData, GetMeErrors, GetMeResponses, GetMyNotificationsData, GetMyNotificationsErrors, GetMyNotificationsResponses, GetOwnerDetailsData, GetOwnerDetailsErrors, GetOwnerDetailsResponses, GetPerimeterData, GetPerimeterErrors, GetPerimeterResponses, GetPetDetailsData, GetPetDetailsErrors, GetPetDetailsResponses, GetPhotoFileData, GetPhotoFileErrors, GetPhotoFileResponses, GetUserData, GetUserErrors, GetUserResponses, HealthData, HealthErrors, HealthResponses, ListAlarmsData, ListAlarmsErrors, ListAlarmsResponses, ListClinicsData, ListClinicsErrors, ListClinicsResponses, ListCollarsData, ListCollarsErrors, ListCollarsResponses, ListContractsData, ListContractsErrors, ListContractsResponses, ListDeviceAssignmentsData, ListDeviceAssignmentsErrors, ListDeviceAssignmentsResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListMyMessagesData, ListMyMessagesErrors, ListMyMessagesResponses, ListOwnersData, ListOwnersErrors, ListOwnersResponses, ListPetsData, ListPetsErrors, ListPetsResponses, ListPositionsData, ListPositionsErrors, ListPositionsResponses, ListShiftsData, ListShiftsErrors, ListShiftsResponses, ListTasksData, ListTasksErrors, ListTasksResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVetServicesData, ListVetServicesErrors, ListVetServicesResponses, LocateNowData, LocateNowErrors, LocateNowResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, PausePerimeterData, PausePerimeterErrors, PausePerimeterResponses, PetIsWithMeData, PetIsWithMeErrors, PetIsWithMeResponses, RefreshData, RefreshErrors, RefreshResponses, ReportLostData, ReportLostErrors, ReportLostResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, ResolveAlarmData, ResolveAlarmErrors, ResolveAlarmResponses, ResumePerimeterData, ResumePerimeterErrors, ResumePerimeterResponses, ReturnDeviceData, ReturnDeviceErrors, ReturnDeviceResponses, SendInvitationData, SendInvitationErrors, SendInvitationResponses, SendTestAlarmData, SendTestAlarmErrors, SendTestAlarmResponses, SetPerimeterData, SetPerimeterErrors, SetPerimeterResponses, UpdateClinicData, UpdateClinicErrors, UpdateClinicResponses, UpdateCollarData, UpdateCollarErrors, UpdateCollarResponses, UpdateContractData, UpdateContractErrors, UpdateContractResponses, UpdateDeviceData, UpdateDeviceErrors, UpdateDeviceResponses, UpdateMyNotificationsData, UpdateMyNotificationsErrors, UpdateMyNotificationsResponses, UpdateOwnerData, UpdateOwnerErrors, UpdateOwnerResponses, UpdatePetData, UpdatePetErrors, UpdatePetResponses, UpdatePhotoData, UpdatePhotoErrors, UpdatePhotoResponses, UpdateShiftData, UpdateShiftErrors, UpdateShiftResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVetServiceData, UpdateVetServiceErrors, UpdateVetServiceResponses, UploadPhotoData, UploadPhotoErrors, UploadPhotoResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -933,7 +933,7 @@ export const getAlarm = <ThrowOnError extends boolean = false>(options: Options<
 /**
  * Acknowledge Alarm
  *
- * Idempotent: whoever was first keeps it.
+ * Idempotent: whoever was first keeps it. An owner who is asked about help says no.
  */
 export const acknowledgeAlarm = <ThrowOnError extends boolean = false>(options: Options<AcknowledgeAlarmData, ThrowOnError>): RequestResult<AcknowledgeAlarmResponses, AcknowledgeAlarmErrors, ThrowOnError> => (options.client ?? client).post<AcknowledgeAlarmResponses, AcknowledgeAlarmErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }, {
@@ -942,6 +942,36 @@ export const acknowledgeAlarm = <ThrowOnError extends boolean = false>(options: 
             type: 'apiKey'
         }],
     url: '/api/alarms/{alarm_id}/acknowledge',
+    ...options
+});
+
+/**
+ * Ask For Help
+ *
+ * Idempotent. The operator on duty is told and called at once.
+ */
+export const askForHelp = <ThrowOnError extends boolean = false>(options: Options<AskForHelpData, ThrowOnError>): RequestResult<AskForHelpResponses, AskForHelpErrors, ThrowOnError> => (options.client ?? client).post<AskForHelpResponses, AskForHelpErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/alarms/{alarm_id}/need-help',
+    ...options
+});
+
+/**
+ * Pet Is With Me
+ *
+ * Idempotent. The perimeter is paused for an hour, which also closes the alarm.
+ */
+export const petIsWithMe = <ThrowOnError extends boolean = false>(options: Options<PetIsWithMeData, ThrowOnError>): RequestResult<PetIsWithMeResponses, PetIsWithMeErrors, ThrowOnError> => (options.client ?? client).post<PetIsWithMeResponses, PetIsWithMeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/alarms/{alarm_id}/with-me',
     ...options
 });
 
@@ -1044,5 +1074,159 @@ export const exportLostReport = <ThrowOnError extends boolean = false>(options: 
             type: 'apiKey'
         }],
     url: '/api/pets/{pet_id}/lost-report/pdf',
+    ...options
+});
+
+/**
+ * List Shifts
+ */
+export const listShifts = <ThrowOnError extends boolean = false>(options?: Options<ListShiftsData, ThrowOnError>): RequestResult<ListShiftsResponses, ListShiftsErrors, ThrowOnError> => (options?.client ?? client).get<ListShiftsResponses, ListShiftsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/duty-shifts',
+    ...options
+});
+
+/**
+ * Create Shift
+ */
+export const createShift = <ThrowOnError extends boolean = false>(options: Options<CreateShiftData, ThrowOnError>): RequestResult<CreateShiftResponses, CreateShiftErrors, ThrowOnError> => (options.client ?? client).post<CreateShiftResponses, CreateShiftErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/duty-shifts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Shift
+ */
+export const deleteShift = <ThrowOnError extends boolean = false>(options: Options<DeleteShiftData, ThrowOnError>): RequestResult<DeleteShiftResponses, DeleteShiftErrors, ThrowOnError> => (options.client ?? client).delete<DeleteShiftResponses, DeleteShiftErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/duty-shifts/{shift_id}',
+    ...options
+});
+
+/**
+ * Update Shift
+ */
+export const updateShift = <ThrowOnError extends boolean = false>(options: Options<UpdateShiftData, ThrowOnError>): RequestResult<UpdateShiftResponses, UpdateShiftErrors, ThrowOnError> => (options.client ?? client).put<UpdateShiftResponses, UpdateShiftErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/duty-shifts/{shift_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List My Messages
+ *
+ * What a phone would show now: a ringing call and pushes that nobody closed, newest first.
+ */
+export const listMyMessages = <ThrowOnError extends boolean = false>(options?: Options<ListMyMessagesData, ThrowOnError>): RequestResult<ListMyMessagesResponses, ListMyMessagesErrors, ThrowOnError> => (options?.client ?? client).get<ListMyMessagesResponses, ListMyMessagesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/me/messages',
+    ...options
+});
+
+/**
+ * Close Message
+ *
+ * The user has seen a push.
+ */
+export const closeMessage = <ThrowOnError extends boolean = false>(options: Options<CloseMessageData, ThrowOnError>): RequestResult<CloseMessageResponses, CloseMessageErrors, ThrowOnError> => (options.client ?? client).post<CloseMessageResponses, CloseMessageErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/me/messages/{message_id}/close',
+    ...options
+});
+
+/**
+ * Answer Simulated Call
+ *
+ * Stands in for the called person. The staff may do it for anybody, an owner for themselves.
+ */
+export const answerSimulatedCall = <ThrowOnError extends boolean = false>(options: Options<AnswerSimulatedCallData, ThrowOnError>): RequestResult<AnswerSimulatedCallResponses, AnswerSimulatedCallErrors, ThrowOnError> => (options.client ?? client).post<AnswerSimulatedCallResponses, AnswerSimulatedCallErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/simulation/calls/{call_id}/answer',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get My Notifications
+ */
+export const getMyNotifications = <ThrowOnError extends boolean = false>(options?: Options<GetMyNotificationsData, ThrowOnError>): RequestResult<GetMyNotificationsResponses, GetMyNotificationsErrors, ThrowOnError> => (options?.client ?? client).get<GetMyNotificationsResponses, GetMyNotificationsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/me/notifications',
+    ...options
+});
+
+/**
+ * Update My Notifications
+ *
+ * Stands in for the permission that the phone gives to the app.
+ */
+export const updateMyNotifications = <ThrowOnError extends boolean = false>(options: Options<UpdateMyNotificationsData, ThrowOnError>): RequestResult<UpdateMyNotificationsResponses, UpdateMyNotificationsErrors, ThrowOnError> => (options.client ?? client).patch<UpdateMyNotificationsResponses, UpdateMyNotificationsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/me/notifications',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Send Test Alarm
+ */
+export const sendTestAlarm = <ThrowOnError extends boolean = false>(options?: Options<SendTestAlarmData, ThrowOnError>): RequestResult<SendTestAlarmResponses, SendTestAlarmErrors, ThrowOnError> => (options?.client ?? client).post<SendTestAlarmResponses, SendTestAlarmErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/me/test-alarm',
     ...options
 });

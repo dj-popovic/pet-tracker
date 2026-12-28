@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useMyContact } from '@/queries';
 import { AccountScreen } from '@/ui/AccountScreen';
 import { Button, Notice } from '@/ui/components';
+import { NotificationsCard } from '@/ui/NotificationsCard';
 import { Card, Detail, QueryView } from '@/ui/page';
 
 export default function ProfileScreen() {
@@ -9,6 +10,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   return (
     <AccountScreen>
+      <NotificationsCard />
       <QueryView query={contact}>
         {(data) =>
           data && (

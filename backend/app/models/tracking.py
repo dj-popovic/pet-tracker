@@ -68,6 +68,8 @@ class Device(Base):
     sim_phone: Mapped[str | None] = mapped_column(String(16))
     sim_operator: Mapped[str | None] = mapped_column(String(100))
     battery_percent: Mapped[int | None]
+    # The limit in percent that people were last told about. Empty again after charging.
+    battery_told: Mapped[int | None]
     # The last sign of life. A device can be connected without a new GPS fix.
     last_seen_at: Mapped[datetime | None]
     last_fix_at: Mapped[datetime | None]

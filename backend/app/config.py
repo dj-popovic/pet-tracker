@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     secret_key: str = Field(min_length=32)
     # Only the logging adapter exists so far; a real one is chosen before going live.
     email_provider: Literal["log"] = "log"
+    # Push, SMS and calls are only shown on the screen: see services/messages.py.
+    messages_provider: Literal["simulated"] = "simulated"
     log_level: str = "INFO"
     traccar_url: str = "http://traccar:8082"
     traccar_api_token: str = Field(min_length=16)
@@ -31,6 +33,8 @@ class Settings(BaseSettings):
     def _safe_in_production(self) -> Self:
         if self.environment == "production" and self.email_provider == "log":
             raise ValueError("a real email provider is required: reset codes would go to the log")
+        if self.environment == "production" and self.messages_provider == "simulated":
+            raise ValueError("a real provider is required: nobody would hear about an alarm")
         return self
 
 

@@ -38,7 +38,7 @@ test.describe('on the phone', () => {
     await page.getByRole('tab', { name: 'Mapa' }).click();
     await page.getByLabel('Ime, vlasnik, telefon, IMEI ili broj čipa').fill('reks');
     await page.getByLabel('Prikaži listu').click();
-    await page.getByRole('button', { name: /Reks/ }).click();
+    await page.getByRole('button', { name: /^Reks/ }).click();
     await expect(page.getByLabel('Današnji trag: Reks')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Pozovi vlasnika' })).toBeVisible();
     await expect(page.getByText('Identifikacija', { exact: true })).toBeVisible();

@@ -23,6 +23,12 @@ export async function login(page: Page, { email, password }: Pick<Account, 'emai
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Lozinka').fill(password);
   await page.getByRole('button', { name: 'Prijavi se' }).click();
+  // A simulated notification may come over any screen of the mobile app. It can also leave on its
+  // own, and the next one takes its place, so nothing waits for it.
+  const close = page.getByRole('button', { name: 'Zatvori obaveštenje' });
+  await page.addLocatorHandler(close, () => close.click({ timeout: 1000 }).catch(() => {}), {
+    noWaitAfter: true,
+  });
 }
 
 const root = fileURLToPath(new URL('../..', import.meta.url));

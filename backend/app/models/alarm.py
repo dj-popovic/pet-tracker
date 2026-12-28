@@ -60,6 +60,18 @@ class AlarmEventType(enum.StrEnum):
     LEFT_AGAIN = "LEFT_AGAIN"
     # The search goes on under an alarm of its own.
     LOST_REPORTED = "LOST_REPORTED"
+    # A weak battery got weaker, or the pet is out while its collar is silent.
+    RAISED = "RAISED"
+    PUSH_SENT = "PUSH_SENT"
+    SMS_SENT = "SMS_SENT"
+    CALL_STARTED = "CALL_STARTED"
+    CALL_VOICEMAIL = "CALL_VOICEMAIL"
+    CALL_NO_ANSWER = "CALL_NO_ANSWER"
+    # The owner took the alarm over, but the pet is still out.
+    HELP_OFFERED = "HELP_OFFERED"
+    HELP_NEEDED = "HELP_NEEDED"
+    # From the owner, who did not answer, to the operator on duty.
+    HANDED_OVER = "HANDED_OVER"
     NOTE = "NOTE"
     RESOLVED = "RESOLVED"
 
@@ -86,6 +98,8 @@ class Alarm(Base):
     # A backup contact has no account.
     acknowledged_contact: Mapped[str | None] = mapped_column(String(200))
     acknowledged_at: Mapped[datetime | None]
+    # The owner asked for help or stopped answering. Empty again when somebody takes it over.
+    help_needed_at: Mapped[datetime | None]
     # Since when the pet is back inside. Empty again if it leaves again.
     returned_at: Mapped[datetime | None]
     # Empty when the system did it.

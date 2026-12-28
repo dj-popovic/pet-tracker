@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,7 +25,6 @@ from app.models import (
     AlarmResolution,
     AlarmStatus,
     AlarmType,
-    AppSetting,
     Device,
     DeviceAssignment,
     Perimeter,
@@ -42,6 +41,7 @@ from app.models import (
 )
 from app.services import alarms
 from app.services.live import notify
+from app.services.settings import load_settings
 from app.services.traccar import Traccar, TraccarError
 
 logger = logging.getLogger(__name__)
@@ -74,16 +74,7 @@ class Rules(BaseModel):
 
 
 async def load_rules(db: AsyncSession) -> Rules:
-    prefix = "perimeter."
-    rows = await db.execute(
-        select(AppSetting.key, AppSetting.value).where(AppSetting.key.startswith(prefix))
-    )
-    try:
-        return Rules.model_validate({key.removeprefix(prefix): value for key, value in rows})
-    except ValidationError as exc:
-        # Guarding with the defaults is better than not guarding.
-        logger.error("wrong settings", extra={"fields": [e["loc"] for e in exc.errors()]})
-        return Rules()
+    return await load_settings(db, "perimeter.", Rules)
 
 
 class Vote(enum.Enum):
@@ -309,7 +300,7 @@ async def _close_returned(db: AsyncSession, pet_id: uuid.UUID, rules: Rules) -> 
         or now - alarm.returned_at < timedelta(minutes=rules.close_after_minutes)
     ):
         return
-    alarms.close(db, alarm, now, AlarmResolution.RETURNED)
+    await alarms.close(db, alarm, now, AlarmResolution.RETURNED)
     await notify(db, pet_id)
 
 

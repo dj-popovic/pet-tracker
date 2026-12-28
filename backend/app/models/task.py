@@ -15,6 +15,7 @@ from app.models.user import User
 class TaskType(enum.StrEnum):
     # The pet moved: its perimeter stays as it is until an operator checks it.
     CHECK_PERIMETER = "CHECK_PERIMETER"
+    LOW_BATTERY = "LOW_BATTERY"
 
 
 class OperatorTask(Base):

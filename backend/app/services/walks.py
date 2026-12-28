@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.clock import utcnow
+from app.clock import LOCAL_ZONE, utcnow
 from app.db import SessionLocal
 from app.errors import ApiError
 from app.models import (
@@ -16,9 +16,11 @@ from app.models import (
     AlarmResolution,
     AlarmSeverity,
     AlarmType,
+    Channel,
     PauseReason,
     PerimeterMode,
     PerimeterState,
+    Pet,
     PetPositionState,
     StateReason,
     User,
@@ -26,6 +28,7 @@ from app.models import (
 from app.schemas.common import invalid
 from app.services import alarms
 from app.services.live import notify
+from app.services.messages import person, send
 from app.services.perimeter import (
     Rules,
     Standing,
@@ -48,7 +51,12 @@ async def _close(
 ) -> None:
     alarm = await alarms.find_open(db, pet_id, type_)
     if alarm:
-        alarms.close(db, alarm, utcnow(), resolution, actor_id=actor.id if actor else None)
+        await alarms.close(db, alarm, utcnow(), resolution, actor_id=actor.id if actor else None)
+
+
+async def _tell_owner(db: AsyncSession, pet_id: uuid.UUID, title: str, text: str) -> None:
+    pet = await db.get_one(Pet, pet_id)
+    send(db, Channel.PUSH, [person(pet.owner.user)], f"{pet.name}: {title}", text)
 
 
 async def pause(
@@ -86,6 +94,10 @@ async def pause(
         # Whoever pauses says that the pet is with somebody.
         await _close(db, state.pet_id, AlarmType.PERIMETER_EXIT, AlarmResolution.OWNER_WALK, actor)
     await _close(db, state.pet_id, AlarmType.WALK_OVERDUE, AlarmResolution.OWNER_WALK, actor)
+    # Also to the owner who did it: somebody else may be holding the phone (chapter 9).
+    clock = until.astimezone(LOCAL_ZONE)
+    text = f"Pauziran je do {clock:%H:%M}. Ako to niste bili vi, pozovite operatera."
+    await _tell_owner(db, state.pet_id, "Perimetar je pauziran", text)
     return True
 
 
@@ -145,6 +157,7 @@ async def _pause_is_over(db: AsyncSession, pet_id: uuid.UUID, rules: Rules) -> N
     if home and _is_known(state, rules):
         stop(db, state, Standing(_S.INSIDE, 0, state.inside_votes), StateReason.PET_HOME)
         await _close(db, pet_id, AlarmType.WALK_OVERDUE, AlarmResolution.RETURNED)
+        await _tell_owner(db, pet_id, "Perimetar je ponovo aktivan", "Ljubimac je kod kuće.")
     elif device is None:
         # Nobody can say where the pet is, and nobody is waiting for it.
         stop(db, state, Standing(_S.UNKNOWN), StateReason.COLLAR_CHANGED)
@@ -152,6 +165,7 @@ async def _pause_is_over(db: AsyncSession, pet_id: uuid.UUID, rules: Rules) -> N
     elif state.reminded_at is None:
         # The apps show the question from this moment on.
         state.reminded_at = now
+        await _tell_owner(db, pet_id, "Da li ste se vratili?", "Vreme šetnje je isteklo.")
     elif now - state.reminded_at >= timedelta(minutes=rules.overdue_minutes):
         opened = await db.scalar(
             select(Alarm.id).where(

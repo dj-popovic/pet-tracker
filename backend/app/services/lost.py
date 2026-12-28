@@ -85,7 +85,7 @@ async def report(
         old = await alarms.find_open(db, pet.id, type_)
         if old:
             alarms.add_event(db, old, AlarmEventType.LOST_REPORTED, now, actor_id=actor.id)
-            alarms.close(db, old, now, resolution, actor_id=actor.id)
+            await alarms.close(db, old, now, resolution, actor_id=actor.id)
     device, last = await worn_device(db, pet.id), await last_position(db, pet.id)
     await alarms.open_new(
         db,
@@ -124,7 +124,7 @@ async def close(
         )
     alarm = await alarms.find_open(db, pet.id, AlarmType.PET_REPORTED_LOST)
     if alarm:
-        alarms.close(db, alarm, now, resolution, actor_id=actor.id, note=note)
+        await alarms.close(db, alarm, now, resolution, actor_id=actor.id, note=note)
     return row
 
 

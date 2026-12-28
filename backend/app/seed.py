@@ -11,14 +11,14 @@ import json
 import secrets
 import sys
 from dataclasses import asdict, dataclass
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from typing import Any
 
 from PIL import Image, ImageDraw
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.clock import local_today, utcnow
+from app.clock import LOCAL_ZONE, local_today, utcnow
 from app.config import get_settings
 from app.db import SessionLocal, engine
 from app.models import (
@@ -27,6 +27,8 @@ from app.models import (
     ContractStatus,
     Device,
     DeviceAssignment,
+    DutyLevel,
+    DutyShift,
     EquipmentStatus,
     Owner,
     Pet,
@@ -115,6 +117,7 @@ async def run() -> list[Account]:
         await db.flush()
         await _add_collars(db)
         await _add_perimeters(db)
+        await _add_shifts(db)
         await db.commit()
     return accounts
 
@@ -296,6 +299,25 @@ async def _add_perimeters(db: AsyncSession) -> None:
             buffer_m=rules.buffer_m,
             created_by=admin.id,
         )
+
+
+async def _add_shifts(db: AsyncSession) -> None:
+    """Days and nights for the next five days. After that the panel warns that nobody is there."""
+    if await db.scalar(select(DutyShift.id).where(DutyShift.ends_at > utcnow()).limit(1)):
+        return
+    first, second = [await find_user(db, f"operater{n}@example.com") for n in (1, 2)]
+    if first is None or second is None:
+        raise RuntimeError("the accounts come first")
+    # From yesterday, because the last night may still be going on.
+    for day in range(-1, 5):
+        date = local_today() + timedelta(days=day)
+        morning = datetime.combine(date, time(8), LOCAL_ZONE)
+        evening = datetime.combine(date, time(20), LOCAL_ZONE)
+        next_morning = datetime.combine(date + timedelta(days=1), time(8), LOCAL_ZONE)
+        for user, begin, end in ((first, morning, evening), (second, evening, next_morning)):
+            db.add(
+                DutyShift(user_id=user.id, starts_at=begin, ends_at=end, level=DutyLevel.PRIMARY)
+            )
 
 
 async def _main() -> None:

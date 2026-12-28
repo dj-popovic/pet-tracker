@@ -28,6 +28,9 @@ class User(Base):
     )
     is_active: Mapped[bool] = mapped_column(default=True, server_default=true())
     last_login_at: Mapped[datetime | None]
+    # Stands in for the permission on the phone until the real push exists (see docs/ODLUKE.md).
+    push_enabled: Mapped[bool] = mapped_column(default=True, server_default=true())
+    last_test_alarm_at: Mapped[datetime | None]
 
     __table_args__ = (
         Index("uq_users_email_lower", func.lower(email), unique=True),

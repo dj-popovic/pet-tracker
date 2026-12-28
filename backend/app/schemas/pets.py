@@ -160,6 +160,7 @@ class TaskOut(Out):
     pet_id: uuid.UUID
     pet_name: str
     owner_name: str
+    # Only for CHECK_PERIMETER.
     changes: list[AddressChange]
     created_at: datetime
     completed_at: datetime | None

@@ -79,7 +79,7 @@ async def update_user(
     admin: Admin,
     ip: ClientIp,
 ) -> UserDetailsOut:
-    user = await db.scalar(select(User).where(User.id == user_id).with_for_update())
+    user = await db.scalar(select(User).where(User.id == user_id).with_for_update(key_share=True))
     if user is None:
         raise not_found()
     sent = body.model_fields_set

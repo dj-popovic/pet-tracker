@@ -77,8 +77,12 @@ async def _worn_at(
 async def ingest(db: AsyncSession, traccar_device_id: int, position: TraccarPosition) -> Outcome:
     """Store one position and check the perimeter. Safe to repeat. The caller commits."""
     # Locked, so that two positions of the same device are handled one after the other.
+    # `key_share`, here and on every pet, device and user: an alarm that only points to the row
+    # must not wait, because its transaction may hold what this one needs next.
     device = await db.scalar(
-        select(Device).where(Device.traccar_device_id == traccar_device_id).with_for_update()
+        select(Device)
+        .where(Device.traccar_device_id == traccar_device_id)
+        .with_for_update(key_share=True)
     )
     if device is None:
         logger.warning("position of an unknown device", extra={"traccar_id": traccar_device_id})

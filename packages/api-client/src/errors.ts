@@ -82,6 +82,9 @@ const MESSAGES: Record<string, string> = {
   pause_is_over:
     'Ovaj alarm se zatvara sam kada se perimetar ponovo aktivira ili kada se pauza produži.',
   pet_is_lost: 'Ljubimac je prijavljen kao nestao. Prvo zatvorite prijavu.',
+  alarm_closed: 'Alarm je u međuvremenu zatvoren.',
+  wrong_alarm_type: 'Ovo može samo kada je ljubimac van perimetra.',
+  shift_overlap: 'Ova osoba već ima dežurstvo u to vreme.',
   not_lost: 'Prijava nestanka je u međuvremenu zatvorena.',
   wrong_resolution: 'Ovaj razlog ne može da se izabere za ovaj alarm.',
   no_device: 'Ljubimac trenutno ne nosi uređaj.',
@@ -119,6 +122,8 @@ const FIELD_MESSAGES: Record<string, string> = {
   date_from_datetime_parsing: DATE,
   time_invalid: 'Unesite vreme, na primer 18:30.',
   in_future: 'Ne može da bude u budućnosti.',
+  ends_before_start: 'Kraj mora da bude posle početka.',
+  shift_too_long: 'Jedno dežurstvo može da traje najviše 7 dana.',
   before_start: 'Ovaj datum mora da bude posle prethodnog.',
   not_found: 'Izabrani podatak više ne postoji.',
   period_too_long: 'Izaberite najviše 31 dan.',

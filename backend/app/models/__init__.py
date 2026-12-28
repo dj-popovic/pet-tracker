@@ -10,6 +10,15 @@ from app.models.alarm import (
 )
 from app.models.auth import Invitation, PanelSession, PasswordResetCode, RefreshToken
 from app.models.base import Base
+from app.models.escalation import (
+    Channel,
+    DutyLevel,
+    DutyShift,
+    EscalationStep,
+    MessageStatus,
+    Notification,
+    StepStatus,
+)
 from app.models.lost import LostKind, LostReport
 from app.models.owner import Owner
 from app.models.perimeter import (
@@ -54,15 +63,21 @@ __all__ = [
     "AppSetting",
     "AuditLog",
     "Base",
+    "Channel",
     "Collar",
     "CollarType",
     "ContractStatus",
     "Device",
     "DeviceAssignment",
+    "DutyLevel",
+    "DutyShift",
     "EquipmentStatus",
+    "EscalationStep",
     "Invitation",
     "LostKind",
     "LostReport",
+    "MessageStatus",
+    "Notification",
     "OperatorTask",
     "Owner",
     "PanelSession",
@@ -89,6 +104,7 @@ __all__ = [
     "Sex",
     "Species",
     "StateReason",
+    "StepStatus",
     "TaskType",
     "User",
     "VetClinic",
