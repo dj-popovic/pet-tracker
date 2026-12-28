@@ -87,8 +87,10 @@ export class LiveFeed {
     if (!active) this.stop();
   }
 
-  /** Load now, without waiting for a change. */
-  refresh = (): Promise<void> => this.load();
+  /** Load now, without waiting for a change. While nobody watches, the next start loads. */
+  refresh = async (): Promise<void> => {
+    if (this.running) await this.load();
+  };
 
   /** Nothing of this user may stay for the next one. */
   clear(): void {

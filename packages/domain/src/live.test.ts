@@ -239,3 +239,22 @@ test('the state joins the perimeter and the age of the place', () => {
     label: 'Reks, Van perimetra, Stara lokacija',
   });
 });
+
+test('a refresh while nobody watches does not get in the way of the next screen', async () => {
+  const { feed, stop } = await started();
+  stop();
+  const answers: ((value: unknown) => void)[] = [];
+  load.mockReturnValueOnce(new Promise((resolve) => answers.push(resolve)));
+  load.mockResolvedValue({ server_time: at(0), pets: [pet('a', 50)] });
+  void feed.refresh();
+  // Somebody else logs in, and an old answer must not reach them.
+  feed.clear();
+  feed.subscribe(() => undefined);
+  await flush();
+  answers[0]?.({ server_time: at(0), pets: [pet('old')] });
+  await flush();
+  FakeSocket.last().say('ready');
+  await flush();
+  FakeSocket.last().say('pets', { pets: [pet('a', 51)] });
+  expect(lats(feed)).toEqual([51]);
+});
