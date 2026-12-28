@@ -2,7 +2,12 @@ import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { ApiError } from '@pet-tracker/api-client';
-import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  focusManager,
+  MutationCache,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -21,7 +26,14 @@ export { ErrorBoundary } from 'expo-router';
 void SplashScreen.preventAutoHideAsync();
 configureApi();
 
-const queryClient = new QueryClient({
+// A list that was asked for before the change, and has not come yet, would be shown without it.
+// Refreshing waits for such an answer in place of asking again, so it is given up here.
+const onSuccess = () =>
+  queryClient.cancelQueries({
+    predicate: (query) => query.state.data === undefined && !query.isActive(),
+  });
+const queryClient: QueryClient = new QueryClient({
+  mutationCache: new MutationCache({ onSuccess }),
   defaultOptions: {
     // Fail at once without internet. Waiting for it would pause a perimeter later, unseen.
     mutations: { networkMode: 'always' },

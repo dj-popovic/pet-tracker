@@ -171,6 +171,16 @@ test('an admin adds an operator, who sets a password and is then deactivated', a
 test('vet clinics are added, changed and deleted', async ({ page }) => {
   const name = `Ambulanta ${unique()}`;
   await login(page, account('OPERATOR'));
+  // A slow connection: the first list, without the new one, comes after everything else.
+  await page.route(
+    /\/api\/vet-clinics\?/,
+    async (route) => {
+      const response = await route.fetch();
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await route.fulfill({ response }).catch(() => {});
+    },
+    { times: 1 },
+  );
   await page.getByRole('link', { name: 'Veterinar' }).click();
   await page.getByRole('link', { name: 'Dodaj stanicu' }).click();
   await page.locator('[name=name]').fill(name);

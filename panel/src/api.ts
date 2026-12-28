@@ -36,9 +36,15 @@ export function createQueryClient(): QueryClient {
       void queryClient.invalidateQueries({ queryKey: ME_KEY });
     }
   };
+  // A list that was asked for before the change, and has not come yet, would be shown without it.
+  // Refreshing waits for such an answer in place of asking again, so it is given up here.
+  const onSuccess = () =>
+    queryClient.cancelQueries({
+      predicate: (query) => query.state.data === undefined && !query.isActive(),
+    });
   const queryClient: QueryClient = new QueryClient({
     queryCache: new QueryCache({ onError }),
-    mutationCache: new MutationCache({ onError }),
+    mutationCache: new MutationCache({ onError, onSuccess }),
     defaultOptions: {
       // Fail at once without internet. Waiting for it would pause a perimeter later, unseen.
       mutations: { networkMode: 'always' },
