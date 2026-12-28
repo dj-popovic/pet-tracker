@@ -28,10 +28,39 @@ const instant = new Intl.DateTimeFormat('en-GB', {
 
 /** A moment, in Belgrade time whatever the computer is set to: "31.05.2026. 18:30". */
 export function formatDateTime(iso: string): string {
-  const parts = Object.fromEntries(
-    instant.formatToParts(new Date(iso)).map(({ type, value }) => [type, value]),
-  );
-  return `${parts.day}.${parts.month}.${parts.year}. ${parts.hour}:${parts.minute}`;
+  const [day, month, year, hour, minute] = instant.format(new Date(iso)).match(/\d+/g) ?? [];
+  return `${day}.${month}.${year}. ${hour}:${minute}`;
+}
+
+/** The hour alone, for a moment within a known day: "18:30". */
+export function formatTime(iso: string): string {
+  return formatDateTime(iso).slice(-5);
+}
+
+/** How long ago, for a place on the map: "pre 5 minuta". The exact time is always next to it. */
+export function formatAgo(iso: string, now: number): string {
+  const minutes = Math.floor((now - Date.parse(iso)) / 60_000);
+  if (minutes < 1) return 'upravo sada';
+  if (minutes < 60) return `pre ${plural(minutes, 'minut', 'minuta', 'minuta')}`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `pre ${plural(hours, 'sat', 'sata', 'sati')}`;
+  return `pre ${plural(Math.floor(hours / 24), 'dan', 'dana', 'dana')}`;
+}
+
+/** The start and the end of a day in Belgrade, as moments. Some days have 23 or 25 hours. */
+export function dayBounds(date: string): { from: string; to: string } {
+  return { from: midnight(date), to: midnight(addDays(date, 1)) };
+}
+
+export function addDays(date: string, days: number): string {
+  return new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+function midnight(date: string): string {
+  // Belgrade is one or two hours ahead of UTC.
+  const two = new Date(Date.parse(date) - 2 * 3_600_000);
+  const one = new Date(Date.parse(date) - 3_600_000);
+  return (localToday(two) === date ? two : one).toISOString();
 }
 
 /** Today's date in Belgrade. */

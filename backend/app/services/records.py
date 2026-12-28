@@ -21,6 +21,9 @@ _LOCAL_LETTERS = ("čćžšđ", "cczsd")
 _CONFLICTS = {
     "uq_users_email_lower": ("email_taken", "email"),
     "uq_pets_microchip_number": ("microchip_taken", "microchip_number"),
+    "uq_devices_imei": ("imei_taken", "imei"),
+    "uq_collars_inventory_code": ("inventory_code_taken", "inventory_code"),
+    "uq_service_contracts_current": ("contract_exists", "status"),
 }
 _MISSING_REFERENCES = {
     "fk_pets_vet_clinic_id": "vet_clinic_id",
@@ -86,7 +89,8 @@ def pet_values(pet: PetIn, *, sent: set[str]) -> dict[str, Any]:
     """Check the rules that span several fields and return the columns to store."""
     today = local_today()
     errors: dict[str, str] = {}
-    values = pet.model_dump()
+    # Not `model_dump`, which would turn the point on the map into a plain dict.
+    values = dict(pet)
     months = values.pop("approximate_age_months")
     if months is not None:
         if "birth_date" in sent and pet.birth_date:

@@ -17,11 +17,11 @@ import {
 export type Page = { path: string; label: string; icon: LucideIcon; phase?: number };
 
 export const PAGES: Page[] = [
-  { path: '/', label: 'Mapa uživo', icon: Map, phase: 3 },
+  { path: '/', label: 'Mapa uživo', icon: Map },
   { path: '/alarmi', label: 'Alarmi', icon: Siren, phase: 4 },
   { path: '/ljubimci', label: 'Ljubimci', icon: PawPrint },
   { path: '/vlasnici', label: 'Vlasnici', icon: Users },
-  { path: '/oprema', label: 'Uređaji i ogrlice', icon: Radio, phase: 3 },
+  { path: '/oprema', label: 'Uređaji i ogrlice', icon: Radio },
   { path: '/veterinari', label: 'Veterinarske stanice', icon: Building2 },
   { path: '/zadaci', label: 'Zadaci', icon: ClipboardList },
   { path: '/dezurstva', label: 'Dežurstva', icon: CalendarClock, phase: 6 },

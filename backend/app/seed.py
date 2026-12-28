@@ -1,11 +1,12 @@
-"""Demo accounts and pets for development. Each run sets new passwords and prints them.
+"""Demo accounts, pets and collars for development. Each run sets new passwords and prints them.
 
-Existing owners, pets and clinics are left as they are.
+What already exists is left as it is. The devices are moved by tools/simulator.
 
 python -m app.seed [--json]
 """
 
 import asyncio
+import io
 import json
 import secrets
 import sys
@@ -13,17 +14,28 @@ from dataclasses import asdict, dataclass
 from datetime import timedelta
 from typing import Any
 
+from PIL import Image, ImageDraw
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.clock import local_today
+from app.clock import local_today, utcnow
 from app.config import get_settings
 from app.db import SessionLocal, engine
 from app.models import (
+    Collar,
+    CollarType,
+    ContractStatus,
+    Device,
+    DeviceAssignment,
+    EquipmentStatus,
     Owner,
     Pet,
+    PetPhoto,
+    PhotoKind,
+    Point,
     ResidenceType,
     Role,
+    ServiceContract,
     Sex,
     Species,
     User,
@@ -31,8 +43,11 @@ from app.models import (
     VetService,
     VetServiceType,
 )
+from app.services import photos
 from app.services.auth import find_user, revoke_all_logins
 from app.services.passwords import hash_password_async
+from app.services.traccar import TraccarError, open_traccar
+from app.services.tracking import sync_devices
 
 _PEOPLE = [
     (Role.ADMIN, "admin", "Jelena", "Kovačević"),
@@ -45,12 +60,13 @@ _PEOPLE = [
     (Role.OWNER, "vlasnik5", "Teodora", "Čolić"),
 ]
 
+# Approximate. The same places are in tools/simulator/homes.json; a test compares them.
 _ADDRESSES = [
-    "Dunavska 12",
-    "Bulevar oslobođenja 88",
-    "Futoška 31",
-    "Temerinska 104",
-    "Kej žrtava racije 4",
+    ("Dunavska 12", Point(lat=45.2571, lon=19.8479)),
+    ("Bulevar oslobođenja 88", Point(lat=45.2466, lon=19.8336)),
+    ("Futoška 31", Point(lat=45.2497, lon=19.8297)),
+    ("Temerinska 104", Point(lat=45.272, lon=19.842)),
+    ("Kej žrtava racije 4", Point(lat=45.2545, lon=19.853)),
 ]
 
 # Owner number, name, species and the rest of the data.
@@ -96,6 +112,8 @@ async def run() -> list[Account]:
             await revoke_all_logins(db, user.id)
             accounts.append(Account(role.value, email, password))
         await _add_pets(db)
+        await db.flush()
+        await _add_collars(db)
         await db.commit()
     return accounts
 
@@ -110,11 +128,12 @@ async def _add_pets(db: AsyncSession) -> None:
             city="Novi Sad",
             phone="+38121456789",
             emergency_phone="+381641111111",
+            location=Point(lat=45.2527, lon=19.841),
         )
         db.add(clinic)
 
     owners: dict[int, Owner] = {}
-    for number, address in enumerate(_ADDRESSES, start=1):
+    for number, (address, _) in enumerate(_ADDRESSES, start=1):
         user = await find_user(db, f"vlasnik{number}@example.com")
         if user is None:
             raise RuntimeError("the accounts come first")
@@ -144,6 +163,7 @@ async def _add_pets(db: AsyncSession) -> None:
             is_microchipped=True,
             microchip_number=chip,
             residence_address=f"{owner.address}, {owner.city}",
+            residence_location=_ADDRESSES[number - 1][1],
             residence_type=ResidenceType.APARTMENT,
             vet_clinic=clinic,
             # The first ones are about to expire, to show the reminder.
@@ -165,8 +185,97 @@ async def _add_pets(db: AsyncSession) -> None:
         )
 
 
+def imei(index: int) -> str:
+    """The number of the demo device that the pet number `index` wears, counted from 1."""
+    return f"{index:015}"
+
+
+def _drawing(color: str) -> bytes:
+    """Stands in for a photo of the whole animal, which tracking requires."""
+    image = Image.new("RGB", (900, 900), color)
+    draw = ImageDraw.Draw(image)
+    draw.ellipse((270, 430, 630, 750), fill="white")
+    for x, y in ((190, 330), (350, 200), (550, 200), (710, 330)):
+        draw.ellipse((x - 70, y - 90, x + 70, y + 90), fill="white")
+    data = io.BytesIO()
+    image.save(data, "JPEG")
+    return data.getvalue()
+
+
+_COLORS = ("#8B5E34", "#64748B", "#CA8A04", "#7C2D12", "#C2410C", "#A16207", "#1F2937", "#B45309")
+
+
+async def _add_collars(db: AsyncSession) -> None:
+    now = utcnow()
+    for index, (_, name, species, _) in enumerate(_PETS, start=1):
+        if await db.scalar(select(Device.id).where(Device.imei == imei(index))):
+            continue
+        pet = await db.scalar(
+            select(Pet).where(Pet.microchip_number == f"6880000000000{index:02}", Pet.name == name)
+        )
+        code = f"DEMO-{index:02}"
+        if pet is None or await db.scalar(select(Collar.id).where(Collar.inventory_code == code)):
+            continue
+        worn = select(DeviceAssignment.id).where(
+            DeviceAssignment.pet_id == pet.id, DeviceAssignment.returned_at.is_(None)
+        )
+        if await db.scalar(worn):
+            continue
+        if not any(photo.kind is PhotoKind.FULL_BODY for photo in pet.photos):
+            key = await photos.store(_drawing(_COLORS[index - 1]))
+            db.add(
+                PetPhoto(
+                    pet_id=pet.id,
+                    storage_key=key,
+                    kind=PhotoKind.FULL_BODY,
+                    is_primary=not pet.photos,
+                )
+            )
+        device = Device(
+            imei=imei(index),
+            model="Simulator",
+            report_interval_s=10,
+            status=EquipmentStatus.ASSIGNED,
+        )
+        cat = species is Species.CAT
+        collar = Collar(
+            inventory_code=code,
+            type=CollarType.CAT_BREAKAWAY if cat else CollarType.CLIP_ON,
+            size="S" if cat else "M",
+            total_weight_g=35 if cat else 70,
+            status=EquipmentStatus.ASSIGNED,
+        )
+        db.add_all([device, collar])
+        await db.flush()
+        # In the past, so that the simulator can also send older positions.
+        db.add(
+            DeviceAssignment(
+                device_id=device.id,
+                collar_id=collar.id,
+                pet_id=pet.id,
+                assigned_at=now - timedelta(days=30),
+            )
+        )
+        current = select(ServiceContract.id).where(
+            ServiceContract.pet_id == pet.id, ServiceContract.status != ContractStatus.ENDED
+        )
+        if not await db.scalar(current):
+            db.add(
+                ServiceContract(
+                    owner_id=pet.owner_id,
+                    pet_id=pet.id,
+                    starts_on=local_today() - timedelta(days=30),
+                )
+            )
+
+
 async def _main() -> None:
     accounts = await run()
+    try:
+        async with open_traccar() as traccar:
+            await sync_devices(traccar)
+    except TraccarError:
+        print("Traccar does not answer. The worker will add the devices later.", file=sys.stderr)
     await engine.dispose()
     if "--json" in sys.argv:
         print(json.dumps([asdict(a) for a in accounts]))

@@ -29,3 +29,5 @@ def configure_logging(level: str) -> None:
         logger = logging.getLogger(name)
         logger.handlers.clear()
         logger.propagate = True
+    # It would write every call to Traccar.
+    logging.getLogger("httpx").setLevel(logging.WARNING)

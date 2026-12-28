@@ -196,7 +196,10 @@ def csrf_token(session_token: str) -> str:
     return keyed_hash("csrf", session_token)
 
 
-async def user_from_panel_session(db: AsyncSession, token: str) -> User | None:
+async def user_from_panel_session(
+    db: AsyncSession, token: str, *, touch: bool = True
+) -> User | None:
+    """`touch`: this is the user's own activity, which keeps the session alive."""
     now = utcnow()
     row = (
         await db.execute(
@@ -215,7 +218,7 @@ async def user_from_panel_session(db: AsyncSession, token: str) -> User | None:
     if row is None:
         return None
     session, user = row
-    if session.last_used_at < now - _TOUCH_EVERY:
+    if touch and session.last_used_at < now - _TOUCH_EVERY:
         session.last_used_at = now
         await db.commit()
     return user

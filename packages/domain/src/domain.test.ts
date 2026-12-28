@@ -1,9 +1,12 @@
 import type { PetOut, VetServiceOut } from '@pet-tracker/api-client';
 import { describe, expect, test } from 'vitest';
 import {
+  CLINIC_FORM,
   CONTACT_FORM,
+  dayBounds,
   describePet,
   formatAge,
+  formatAgo,
   formatDate,
   formatDateTime,
   localToday,
@@ -20,7 +23,27 @@ import {
 
 const TODAY = '2026-06-15';
 
+function hours(date: string) {
+  const { from, to } = dayBounds(date);
+  return [from, (Date.parse(to) - Date.parse(from)) / 3_600_000];
+}
+
 describe('dates', () => {
+  test('a day in Belgrade as moments, also when the clock changes', () => {
+    expect(hours('2026-06-15')).toEqual(['2026-06-14T22:00:00.000Z', 24]);
+    expect(hours('2026-12-15')).toEqual(['2026-12-14T23:00:00.000Z', 24]);
+    expect(hours('2026-03-29')).toEqual(['2026-03-28T23:00:00.000Z', 23]);
+    expect(hours('2026-10-25')).toEqual(['2026-10-24T22:00:00.000Z', 25]);
+  });
+
+  test('how long ago', () => {
+    const now = Date.parse('2026-06-15T12:00:00Z');
+    expect(formatAgo('2026-06-15T12:00:30Z', now)).toBe('upravo sada');
+    expect(formatAgo('2026-06-15T11:39:00Z', now)).toBe('pre 21 minut');
+    expect(formatAgo('2026-06-15T09:00:00Z', now)).toBe('pre 3 sata');
+    expect(formatAgo('2026-06-10T09:00:00Z', now)).toBe('pre 5 dana');
+  });
+
   test('are shown and read the Serbian way', () => {
     expect(formatDate('2026-05-31')).toBe('31.05.2026.');
     expect(formatDate(null)).toBe('–');
@@ -182,4 +205,14 @@ describe('reminders', () => {
     ];
     expect(reminders({ rabies_valid_until: null }, services, TODAY)).toEqual([]);
   });
+});
+
+test('a place on the map goes through a form and back', () => {
+  const values = toValues(CLINIC_FORM, { name: 'Šapa', location: { lat: 45.25, lon: 19.85 } });
+  expect(values.location).toBe('45.25, 19.85');
+  expect(toPatch(CLINIC_FORM, values, { ...values })).toEqual({});
+  const moved = toPatch(CLINIC_FORM, values, { ...values, location: '45.26,19.85' });
+  expect(moved).toEqual({ location: { lat: 45.26, lon: 19.85 } });
+  const removed = toPatch(CLINIC_FORM, values, { ...values, location: '' });
+  expect(removed).toEqual({ location: null });
 });

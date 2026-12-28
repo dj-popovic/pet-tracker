@@ -1,13 +1,13 @@
 import uuid
 from collections.abc import Iterable
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.clock import utcnow
 from app.config import get_settings
 from app.errors import ApiError
-from app.models import Invitation, Role, User
+from app.models import Invitation, Owner, Role, ServiceContract, User
 from app.notifications.email import EmailMessage
 from app.schemas.users import InvitationStatus
 from app.services import audit
@@ -96,6 +96,12 @@ async def accept(db: AsyncSession, email: str, code: str, password: str, *, ip: 
         raise ApiError(400, "invalid_code", "The code is wrong or has expired")
     user.password_hash = await hash_password_async(password)
     row.accepted_at = utcnow()
+    owner = select(Owner.id).where(Owner.user_id == user.id)
+    await db.execute(
+        update(ServiceContract)
+        .where(ServiceContract.owner_id.in_(owner), ServiceContract.terms_accepted_at.is_(None))
+        .values(terms_accepted_at=row.accepted_at)
+    )
     audit.record(
         db, "invitation.accepted", actor_id=user.id, ip=ip, details={"terms_accepted": True}
     )

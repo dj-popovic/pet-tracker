@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     # Only the logging adapter exists so far; a real one is chosen before going live.
     email_provider: Literal["log"] = "log"
     log_level: str = "INFO"
+    traccar_url: str = "http://traccar:8082"
+    traccar_api_token: str = Field(min_length=16)
+    # Proves that a position comes from our Traccar.
+    traccar_forward_token: str = Field(min_length=16)
     media_dir: Path = Path("/data/media")
 
     access_token_ttl: timedelta = timedelta(minutes=15)

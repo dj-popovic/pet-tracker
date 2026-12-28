@@ -17,6 +17,8 @@ TEST_URL = ADMIN_URL.set(database=TEST_DB_NAME)
 # Must be set before anything from `app` is imported.
 os.environ["DATABASE_URL"] = TEST_URL.render_as_string(hide_password=False)
 os.environ["SECRET_KEY"] = "test-secret-key-that-is-long-enough-0123456789"
+os.environ["TRACCAR_API_TOKEN"] = "test-traccar-api-token"
+os.environ["TRACCAR_FORWARD_TOKEN"] = "test-traccar-forward-token"
 os.environ["ENVIRONMENT"] = "test"
 os.environ["MEDIA_DIR"] = tempfile.mkdtemp(prefix="pet-tracker-media-")
 

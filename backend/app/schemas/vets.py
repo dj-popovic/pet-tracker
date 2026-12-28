@@ -1,7 +1,7 @@
 import uuid
 from datetime import date
 
-from app.models import VetServiceType
+from app.models import Point, VetServiceType
 from app.schemas.common import (
     Date,
     In,
@@ -23,6 +23,7 @@ class ClinicIn(In):
     phone: OptionalPhone = None
     emergency_phone: OptionalPhone = None
     email: OptionalEmail = None
+    location: Point | None = None
 
 
 ClinicPatch = patch_of(ClinicIn, "ClinicPatch")
@@ -36,6 +37,7 @@ class ClinicOut(Out):
     phone: str | None
     emergency_phone: str | None
     email: str | None
+    location: Point | None
 
 
 class VetServiceIn(In):

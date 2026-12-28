@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints
 
-from app.models import PetStatus, PhotoKind, ResidenceType, Sex, Species, TaskType
+from app.models import PetStatus, PhotoKind, Point, ResidenceType, Sex, Species, TaskType
 from app.schemas.common import (
     BlankToNone,
     Date,
@@ -48,6 +48,7 @@ class PetIn(In):
     ] = None
 
     residence_address: Line
+    residence_location: Point | None = None
     residence_type: ResidenceType | None = None
 
     allergies: OptionalNote = None
@@ -129,6 +130,7 @@ class PetOut(Out):
     microchipped_at: date | None
     passport_number: str | None
     residence_address: str
+    residence_location: Point | None
     residence_type: ResidenceType | None
     allergies: str | None
     chronic_conditions: str | None

@@ -4,7 +4,6 @@ from datetime import date
 
 from sqlalchemy import (
     CheckConstraint,
-    Enum,
     ForeignKey,
     Index,
     Numeric,
@@ -17,11 +16,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
 from app.models.owner import Owner
+from app.models.types import GeographyPoint, Point, str_enum
 from app.models.vet import VetClinic
-
-
-def _enum(cls: type[enum.StrEnum], name: str) -> Enum:
-    return Enum(cls, native_enum=False, create_constraint=True, length=16, name=name)
 
 
 class Species(enum.StrEnum):
@@ -57,15 +53,13 @@ class PhotoKind(enum.StrEnum):
 
 
 class Pet(Base):
-    """`residence_location` comes in phase 3, together with the map it is picked on."""
-
     __tablename__ = "pets"
 
     owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("owners.id"), index=True)
     name: Mapped[str] = mapped_column(String(100))
-    species: Mapped[Species] = mapped_column(_enum(Species, "species"))
+    species: Mapped[Species] = mapped_column(str_enum(Species, "species"))
     breed: Mapped[str | None] = mapped_column(String(100))
-    sex: Mapped[Sex | None] = mapped_column(_enum(Sex, "sex"))
+    sex: Mapped[Sex | None] = mapped_column(str_enum(Sex, "sex"))
     birth_date: Mapped[date | None]
     birth_date_is_approximate: Mapped[bool] = mapped_column(default=False, server_default=false())
     is_neutered: Mapped[bool | None]
@@ -81,8 +75,9 @@ class Pet(Base):
     passport_number: Mapped[str | None] = mapped_column(String(50))
 
     residence_address: Mapped[str] = mapped_column(String(200))
+    residence_location: Mapped[Point | None] = mapped_column(GeographyPoint)
     residence_type: Mapped[ResidenceType | None] = mapped_column(
-        _enum(ResidenceType, "residence_type")
+        str_enum(ResidenceType, "residence_type")
     )
 
     allergies: Mapped[str | None] = mapped_column(Text)
@@ -100,7 +95,7 @@ class Pet(Base):
         ForeignKey("vet_clinics.id"), index=True
     )
     status: Mapped[PetStatus] = mapped_column(
-        _enum(PetStatus, "status"), default=PetStatus.ACTIVE, server_default="ACTIVE"
+        str_enum(PetStatus, "status"), default=PetStatus.ACTIVE, server_default="ACTIVE"
     )
     notes: Mapped[str | None] = mapped_column(Text)
 
@@ -125,7 +120,7 @@ class PetPhoto(Base):
     pet_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pets.id", ondelete="CASCADE"), index=True)
     storage_key: Mapped[str] = mapped_column(String(64), unique=True)
     is_primary: Mapped[bool] = mapped_column(default=False, server_default=false())
-    kind: Mapped[PhotoKind | None] = mapped_column(_enum(PhotoKind, "kind"))
+    kind: Mapped[PhotoKind | None] = mapped_column(str_enum(PhotoKind, "kind"))
 
     __table_args__ = (
         Index("uq_pet_photos_primary", "pet_id", unique=True, postgresql_where=text("is_primary")),

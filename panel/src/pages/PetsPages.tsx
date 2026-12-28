@@ -16,8 +16,10 @@ import {
   petBody,
   petValues,
   reminders,
+  RESIDENCE_PLACE_SECTION,
   toBody,
   toPatch,
+  toValues,
   type FormSection,
   type FormValues,
 } from '@pet-tracker/domain';
@@ -27,6 +29,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { Details, PhoneLink } from '../components/Details';
 import { RecordList } from '../components/List';
 import { Page, QueryView } from '../components/Page';
+import { PetCollar, PetContracts, PetLocation } from '../components/PetTracking';
 import { Photos } from '../components/Photos';
 import { RecordForm } from '../components/RecordForm';
 import { Badge, ButtonLink, Card, Notice } from '../components/ui';
@@ -35,6 +38,9 @@ import { loadOwners, OWNER_COLUMNS } from './ownerList';
 import { PET_COLUMNS, STATUS_TONE } from './petList';
 
 const LIST = { to: '/ljubimci', label: 'Ljubimci' };
+
+/** The staff also place the pet's home on the map. */
+const STAFF_PET_FORM = [...PET_FORM, RESIDENCE_PLACE_SECTION];
 
 /** The staff also set the status. LOST comes only from a lost report. */
 const STATUS_SECTION: FormSection = {
@@ -119,7 +125,7 @@ function NewPetForm({ ownerId }: { ownerId: string }) {
   });
   const create = useMutation({
     mutationFn: (values: FormValues) => {
-      const body = { ...petBody(toBody(PET_FORM, values)), owner_id: ownerId };
+      const body = { ...petBody(toBody(STAFF_PET_FORM, values)), owner_id: ownerId };
       return unwrap(createPet({ body: body as PetCreate }));
     },
     onSuccess: async ({ id }) => {
@@ -136,7 +142,7 @@ function NewPetForm({ ownerId }: { ownerId: string }) {
           narrow
         >
           <RecordForm
-            form={PET_FORM}
+            form={STAFF_PET_FORM}
             initial={{ ...petValues(null), residence_address: `${data.address}, ${data.city}` }}
             submitLabel="Sačuvaj ljubimca"
             cancelTo={`/vlasnici/${ownerId}`}
@@ -166,8 +172,13 @@ export function EditPetPage() {
     <Page title="Izmena ljubimca" back={{ to: `/ljubimci/${id}`, label: 'Nazad' }} narrow>
       <QueryView query={pet}>
         {(data) => {
-          const form = data.status === 'LOST' ? PET_FORM : [...PET_FORM, STATUS_SECTION];
-          const initial = { ...petValues(data), status: data.status };
+          const form =
+            data.status === 'LOST' ? STAFF_PET_FORM : [...STAFF_PET_FORM, STATUS_SECTION];
+          const initial = {
+            ...petValues(data),
+            ...toValues([RESIDENCE_PLACE_SECTION], data),
+            status: data.status,
+          };
           return (
             <RecordForm
               form={form}
@@ -215,6 +226,8 @@ export function PetPage() {
               <Card title="Status">
                 <Badge tone={STATUS_TONE[data.status]}>{PET_STATUS[data.status]}</Badge>
               </Card>
+              <PetLocation petId={id} />
+              <PetCollar pet={data} />
               <Card title="Vlasnik">
                 <p className="mb-1 font-medium">
                   {data.owner.first_name} {data.owner.last_name}
@@ -226,6 +239,7 @@ export function PetPage() {
                   Otvori vlasnika
                 </ButtonLink>
               </Card>
+              <PetContracts petId={id} />
             </div>
           </div>
         </Page>

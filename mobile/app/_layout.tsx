@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { configureApi } from '@/api';
+import { liveFeed } from '@/live';
 import { session, useSession, useSyncUser } from '@/session';
 import { useColors } from '@/ui/theme';
 
@@ -37,9 +38,10 @@ export default function RootLayout() {
   useEffect(() => {
     void session.restore();
     // Refetch when the user comes back to the app.
-    const subscription = AppState.addEventListener('change', (state) =>
-      focusManager.setFocused(state === 'active'),
-    );
+    const subscription = AppState.addEventListener('change', (state) => {
+      focusManager.setFocused(state === 'active');
+      liveFeed.setActive(state === 'active');
+    });
     return () => subscription.remove();
   }, []);
 
@@ -65,7 +67,9 @@ function Screens() {
 
   useEffect(() => {
     // Nothing of this user may stay for the next one, however the login ended.
-    if (state.status === 'signedOut') queryClient.clear();
+    if (state.status !== 'signedOut') return;
+    queryClient.clear();
+    liveFeed.clear();
   }, [state.status]);
 
   if (loading) return null;

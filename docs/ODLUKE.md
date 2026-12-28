@@ -42,13 +42,31 @@ Tehničke odluke:
 - Mobilni ekrani u pretraživaču (`--profile demo`, port 8091) služe samo za probu. Ne puštaju se u
   produkciji, jer pretraživač nema Keychain / Keystore.
 
+## Urađeno u fazi 3
+
+Prihvaćeno: simulator uz `--speed` počinje u prošlosti, a testovi koriste kontrolisan sat. Pozicija
+pripada ljubimcu koji je bio zadužen u trenutku `fix_time`. Token za Traccar ide kroz okruženje i
+`FORWARD_HEADER`.
+
+- Oprema i zaduženja menja samo ADMIN, a OPERATOR ih vidi. Ugovore vode ADMIN i OPERATOR.
+- Oprema koja je bila zadužena ne može da se obriše, samo da promeni stanje.
+- Bez perimetra (faza 4) stanja na mapi su „Na vezi“, „Stara lokacija“, „Bez veze“ i „Čeka se
+  lokacija“. Približna lokacija ima svoj marker i ne ulazi u trag.
+- Trag se prekida gde se ogrlica nije javljala duže od 30 minuta.
+- Veza uživo ide kroz WebSocket. Prijava se šalje u prvoj poruci, a dozvola se proverava za svaku.
+  Bez te veze lokacije se učitavaju na 10 sekundi.
+- Ako je server bio ugašen, `worker` posle od Traccara preuzima propuštene pozicije.
+- Istorija u panelu prikazuje najviše 31 dan odjednom, a dug period se proređuje.
+- „Osveži lokaciju“ se vidi samo ako uređaj prima tu komandu.
+- Google mape traže ključeve. Bez njih panel koristi OpenStreetMap, iPhone Apple mape, a Android
+  prikazuje poruku. Za produkciju su ključevi obavezni.
+- Za fazu 7: Traccar nema podešavanje koje briše stare pozicije, pa brisanje posle isteka roka mora
+  da obuhvati i njegovu bazu.
+
 ## Predloženo, potvrditi pre navedene faze
 
 | Faza | Predlog                                                                                 |
 | ---- | --------------------------------------------------------------------------------------- |
-| 3    | Simulator uz `--speed` počinje u prošlosti; testovi koriste kontrolisani sat            |
-| 3    | Pozicija pripada ljubimcu koji je bio zadužen u trenutku `fix_time`                     |
-| 3    | Token za Traccar ide kroz `CONFIG_USE_ENVIRONMENT_VARIABLES` i `FORWARD_HEADER`         |
 | 4    | Rok od 3 minuta u stanju SUSPECT ne prekida pozicija iz granične zone                   |
 | 4    | Iz UNKNOWN jedan glas INSIDE vodi u INSIDE, a OUTSIDE ide redovnim putem                |
 | 4    | `jitter` šalje tačnost od najmanje 10 m                                                 |

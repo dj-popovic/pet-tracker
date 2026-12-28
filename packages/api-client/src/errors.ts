@@ -57,9 +57,27 @@ const MESSAGES: Record<string, string> = {
   photo_invalid: 'Slika mora da bude JPEG, PNG ili WebP.',
   photo_too_large: 'Slika je prevelika. Najviše 10 MB.',
   too_many_photos: 'Ljubimac može da ima najviše 20 slika.',
+  imei_taken: 'Uređaj sa ovim IMEI brojem je već upisan.',
+  inventory_code_taken: 'Ogrlica sa ovim inventarskim brojem je već upisana.',
+  device_not_available: 'Ovaj uređaj više nije na stanju. Izaberite drugi.',
+  collar_not_available: 'Ova ogrlica više nije na stanju. Izaberite drugu.',
+  device_not_assigned: 'Ovaj uređaj nije zadužen.',
+  device_in_use: 'Uređaj je već bio zadužen, pa ostaje u evidenciji. Stavite ga u „Otpisano“.',
+  collar_in_use: 'Ogrlica je već bila zadužena, pa ostaje u evidenciji. Stavite je u „Otpisano“.',
+  pet_has_device: 'Ovaj ljubimac već nosi uređaj. Prvo upišite povraćaj.',
+  pet_not_active: 'Ljubimac nije aktivan. Prvo mu promenite status.',
+  full_body_photo_required:
+    'Praćenje može da počne tek kada ljubimac ima sliku cele životinje. Dodajte je i označite.',
+  contract_exists: 'Ljubimac već ima ugovor koji nije završen.',
+  traccar_unavailable: 'Servis za praćenje trenutno ne odgovara. Pokušajte ponovo za minut.',
+  no_device: 'Ljubimac trenutno ne nosi uređaj.',
+  locate_not_supported: 'Ova ogrlica ne može da pošalje lokaciju na zahtev.',
+  locate_too_soon: 'Nova lokacija može da se zatraži jednom u minutu. Sačekajte malo.',
+  locate_failed: 'Ogrlica trenutno nije na vezi, pa zahtev nije poslat.',
 };
 
 const REQUIRED = 'Ovo polje je obavezno.';
+const PLACE = 'Kliknite na mapu ili unesite koordinate, na primer 45.2571, 19.8479.';
 const DATE = 'Unesite ispravan datum.';
 
 const FIELD_MESSAGES: Record<string, string> = {
@@ -86,6 +104,8 @@ const FIELD_MESSAGES: Record<string, string> = {
   in_future: 'Datum ne može da bude u budućnosti.',
   before_start: 'Ovaj datum mora da bude posle prethodnog.',
   not_found: 'Izabrani podatak više ne postoji.',
+  period_too_long: 'Izaberite najviše 31 dan.',
+  use_assignment: 'Zadužen uređaj menja stanje samo kroz povraćaj.',
   use_lost_report: 'Status „Nestao“ se menja samo prijavom nestanka.',
 };
 
@@ -99,9 +119,15 @@ export function errorText(error: unknown): string {
 export function fieldErrors(error: unknown): Record<string, string> {
   if (!(error instanceof ApiError)) return {};
   return Object.fromEntries(
-    Object.entries(error.fields).map(([field, code]) => [
-      field === 'approximate_age_months' ? 'approximate_age' : field,
-      FIELD_MESSAGES[code] ?? MESSAGES[code] ?? 'Proverite ovaj podatak.',
-    ]),
+    Object.entries(error.fields).map(([name, code]) => {
+      // "location.lat" belongs to the field `location`.
+      const field = name.split('.')[0] ?? name;
+      return [
+        field === 'approximate_age_months' ? 'approximate_age' : field,
+        name.includes('.') || code.startsWith('model_')
+          ? PLACE
+          : (FIELD_MESSAGES[code] ?? MESSAGES[code] ?? 'Proverite ovaj podatak.'),
+      ];
+    }),
   );
 }

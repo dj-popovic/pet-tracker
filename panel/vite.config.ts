@@ -5,6 +5,6 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   // The API of `docker compose up`.
-  server: { proxy: { '/api': 'http://localhost:8090' } },
+  server: { proxy: { '/api': { target: 'http://localhost:8090', ws: true } } },
   test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'] },
 });

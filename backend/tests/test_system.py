@@ -15,16 +15,36 @@ from app import seed, worker
 from app.clock import utcnow
 from app.config import Settings
 from app.logs import JsonFormatter
+from app.main import app
 from app.models import Role, User, WorkerHeartbeat
+from app.services.traccar import get_traccar
 
 
-async def test_health_needs_a_live_worker(client: httpx.AsyncClient, db: AsyncSession) -> None:
+class Traccar:
+    down = False
+
+    async def ping(self) -> None:
+        if self.down:
+            raise httpx.ConnectError("down")
+
+
+async def test_health_needs_everything_alive(client: httpx.AsyncClient, db: AsyncSession) -> None:
+    traccar = Traccar()
+    app.dependency_overrides[get_traccar] = lambda: traccar
     down = await client.get("/health")
     assert down.status_code == 503
-    assert down.json()["checks"] == {"database": "ok", "worker": "down"}
+    assert down.json()["checks"] == {"database": "ok", "worker": "down", "traccar": "ok"}
+
+    # The other thing that is remembered in the same table does not count.
+    await worker.beat(worker.CATCH_UP)
+    assert (await client.get("/health")).status_code == 503
 
     await worker.beat()
     assert (await client.get("/health")).status_code == 200
+
+    traccar.down = True
+    assert (await client.get("/health")).json()["checks"]["traccar"] == "down"
+    traccar.down = False
 
     await db.execute(update(WorkerHeartbeat).values(last_beat_at=utcnow() - timedelta(minutes=3)))
     await db.commit()
@@ -42,6 +62,7 @@ async def test_seed_is_repeatable(db: AsyncSession) -> None:
 
 def production(**extra: object) -> Settings:
     values = {"database_url": "postgresql+psycopg://x", "secret_key": "s" * 40}
+    values |= {"traccar_api_token": "t" * 20, "traccar_forward_token": "t" * 20}
     return Settings(**(values | {"environment": "production"} | extra))  # type: ignore[arg-type]
 
 

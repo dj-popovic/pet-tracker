@@ -1,0 +1,183 @@
+import type { LivePetOut } from '@pet-tracker/api-client';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { LiveFeed, matchesPet, POLL_MS, trackingState } from './live';
+
+const T0 = Date.parse('2026-05-31T10:00:00Z');
+const now = (seconds: number) => T0 + seconds * 1000;
+const at = (seconds: number) => new Date(now(seconds)).toISOString();
+
+function pet(id: string, lat = 45, extra: Partial<LivePetOut> = {}): LivePetOut {
+  return {
+    pet_id: id,
+    name: id,
+    species: 'DOG',
+    status: 'ACTIVE',
+    microchip_number: '688000000000001',
+    photo: null,
+    owner_name: 'Đurđa Čolić',
+    owner_phone: '+381641234567',
+    residence: null,
+    device: {
+      id: 'd',
+      imei: '000000000000001',
+      model: 'x',
+      collar_type: null,
+      battery_percent: 80,
+      last_seen_at: at(0),
+      offline_at: at(1800),
+      can_locate: false,
+    },
+    position: {
+      time: at(0),
+      lat,
+      lon: 19,
+      accuracy_m: 5,
+      speed_kmh: 0,
+      is_gps_valid: true,
+      source: 'GPS',
+    },
+    stale_at: at(180),
+    approximate: null,
+    ...extra,
+  };
+}
+
+class FakeSocket {
+  static all: FakeSocket[] = [];
+  static last = () => FakeSocket.all.at(-1)!;
+  sent: string[] = [];
+  private listeners: Record<string, (event: object) => void> = {};
+  closed = false;
+
+  constructor(readonly url: string) {
+    FakeSocket.all.push(this);
+  }
+  addEventListener = (type: string, listener: (event: object) => void) =>
+    (this.listeners[type] = listener);
+  fire = (type: string, event = {}) => this.listeners[type]?.(event);
+  send = (text: string) => this.sent.push(text);
+  close = () => (this.closed = true);
+  say(type: string, body: object = {}) {
+    const message = { type, server_time: at(0), pets: [], removed: [], ...body };
+    this.fire('message', { data: JSON.stringify(message) });
+  }
+}
+
+const load = vi.fn();
+const loginEnded = vi.fn();
+const flush = () => vi.advanceTimersByTimeAsync(0);
+const lats = (feed: LiveFeed) => feed.getState().pets?.map(({ position }) => position?.lat);
+
+const login = () => Promise.resolve({ access_token: 'token' });
+
+async function started() {
+  const feed = new LiveFeed({ url: () => 'ws://x', login, loginEnded, load });
+  const stop = feed.subscribe(() => undefined);
+  await flush();
+  return { feed, stop };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: T0 });
+  vi.stubGlobal('WebSocket', FakeSocket);
+  FakeSocket.all = [];
+  load.mockReset().mockResolvedValue({ server_time: at(0), pets: [pet('a')] });
+  loginEnded.mockReset();
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+test('logs in, loads everything and follows the changes', async () => {
+  const { feed } = await started();
+  const socket = FakeSocket.last();
+  socket.fire('open');
+  expect(socket.sent).toEqual(['{"access_token":"token"}']);
+  socket.say('ready');
+  await flush();
+  expect(feed.getState()).toMatchObject({ connected: true, error: null });
+  socket.say('pets', { pets: [pet('a', 46), pet('b', 47)] });
+  expect(lats(feed)).toEqual([46, 47]);
+  socket.say('pets', { removed: ['a'] });
+  expect(lats(feed)).toEqual([47]);
+});
+
+test('a change that arrives during loading is not lost', async () => {
+  const { feed } = await started();
+  const answers: ((value: unknown) => void)[] = [];
+  load.mockReturnValue(new Promise((resolve) => answers.push(resolve)));
+  FakeSocket.last().say('ready');
+  FakeSocket.last().say('pets', { pets: [pet('a', 48)] });
+  answers[0]?.({ server_time: at(0), pets: [pet('a', 45)] });
+  await flush();
+  expect(lats(feed)).toEqual([48]);
+});
+
+test('without a connection it asks every ten seconds and keeps trying to connect', async () => {
+  const { feed } = await started();
+  FakeSocket.last().say('ready');
+  await flush();
+  FakeSocket.last().fire('close', { code: 1006 });
+  expect(feed.getState().connected).toBe(false);
+  load.mockResolvedValue({ server_time: at(0), pets: [pet('a', 49)] });
+  await vi.advanceTimersByTimeAsync(POLL_MS);
+  expect(lats(feed)).toEqual([49]);
+  expect(FakeSocket.all.length).toBeGreaterThan(1);
+  FakeSocket.last().say('ready');
+  await flush();
+  const loads = load.mock.calls.length;
+  await vi.advanceTimersByTimeAsync(2 * POLL_MS);
+  expect(load.mock.calls.length).toBe(loads);
+});
+
+test('a silent connection is replaced', async () => {
+  const { feed } = await started();
+  const socket = FakeSocket.last();
+  socket.say('ready');
+  await vi.advanceTimersByTimeAsync(40_000);
+  socket.say('ping');
+  await vi.advanceTimersByTimeAsync(40_000);
+  expect(feed.getState().connected).toBe(true);
+  await vi.advanceTimersByTimeAsync(10_000);
+  expect(socket.closed).toBe(true);
+  expect(FakeSocket.all.length).toBe(2);
+});
+
+test('an error keeps the last known positions', async () => {
+  const { feed } = await started();
+  load.mockRejectedValue(new Error('x'));
+  await feed.refresh();
+  expect(lats(feed)).toEqual([45]);
+  expect(feed.getState().error).toBeTruthy();
+});
+
+test('the end of the login is reported, and nothing runs after the last subscriber', async () => {
+  const { feed, stop } = await started();
+  FakeSocket.last().fire('close', { code: 4401 });
+  expect(loginEnded).toHaveBeenCalledOnce();
+  await vi.advanceTimersByTimeAsync(1500);
+  const sockets = FakeSocket.all.length;
+  stop();
+  const loads = load.mock.calls.length;
+  await vi.advanceTimersByTimeAsync(120_000);
+  expect([load.mock.calls.length, FakeSocket.all.length]).toEqual([loads, sockets]);
+  expect(FakeSocket.last().closed).toBe(true);
+  feed.clear();
+  expect(feed.getState().pets).toBeNull();
+});
+
+test('an old place is never shown as current', () => {
+  expect(trackingState(pet('a'), now(179))).toBe('FRESH');
+  expect(trackingState(pet('a'), now(180))).toBe('OLD');
+  expect(trackingState(pet('a'), now(1800))).toBe('OFFLINE');
+  expect(trackingState(pet('a', 45, { position: null, stale_at: null }), now(0))).toBe('WAITING');
+});
+
+test('search by name, owner, phone, IMEI and chip', () => {
+  const rex = pet('Žućko');
+  for (const text of ['zuc', 'djurdja colic', 'Đurđa', '064 1234567', '688000', '00000001', '']) {
+    expect(matchesPet(rex, text), text).toBe(true);
+  }
+  expect(matchesPet(rex, 'zucko petrovic')).toBe(false);
+});

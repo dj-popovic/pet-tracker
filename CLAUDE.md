@@ -32,6 +32,12 @@ Mobilni ekrani u pretraživaču, samo za probu: `docker compose --profile demo u
 pa http://localhost:8091. Isto pokreće `.devcontainer/` u GitHub Codespaces. Ručno testiranje:
 `docs/TESTIRANJE.md` (dopuni ga u svakoj fazi).
 
+Ogrlicu glumi simulator (`tools/simulator`, bez paketa; scenariji iz poglavlja 10):
+
+```bash
+cd tools && python3 -m simulator --imei 000000000000001 --scenario walk   # ili --imei all
+```
+
 Panel tokom razvoja: `pnpm --filter panel dev` (API ide na `localhost:8090`).
 Mobilna aplikacija: `docs/TELEFON.md`.
 
@@ -77,4 +83,11 @@ Pregledaj generisan fajl. Alembic ne primećuje izmene `CHECK` ograničenja.
 - `packages/api-client/src/errors.ts`: srpski tekst za svaki kod greške.
 - `packages/domain`: zajedničko za panel i telefon. Forme (`forms.ts`), srpski nazivi, datumi i
   podsetnici. Novo polje se dodaje tu, pa ga dobiju oba.
+- `backend/app/services/tracking.py`: prijem pozicija, uređaji u Traccaru, propuštene pozicije.
+- `backend/app/services/live.py`: veza uživo. Baza javlja promenu (`pg_notify`), a API je šalje
+  samo onima koji smeju da je vide.
+- `packages/domain/src/live.ts`: ista veza na strani panela i telefona, i stanja na mapi.
+- `packages/web-map`: mapa za panel i probu u pretraživaču (Google ili OpenStreetMap). Na telefonu
+  je `mobile/src/ui/MapView.tsx`. Ekrani znaju samo za `MapView`.
+- `mobile/app.config.ts`: dodaje ključeve za mape u `app.json`.
 - `mobile/src/platform`, `*.web.ts`: razlike između telefona i probe u pretraživaču.

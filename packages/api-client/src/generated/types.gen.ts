@@ -45,6 +45,79 @@ export type AddressChange = {
 };
 
 /**
+ * AssignIn
+ */
+export type AssignIn = {
+    /**
+     * Pet Id
+     */
+    pet_id: string;
+    /**
+     * Collar Id
+     */
+    collar_id?: string | null;
+    /**
+     * Condition Out
+     */
+    condition_out?: string | null;
+    /**
+     * Deposit Note
+     */
+    deposit_note?: string | null;
+};
+
+/**
+ * AssignmentOut
+ */
+export type AssignmentOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Pet Id
+     */
+    pet_id: string;
+    /**
+     * Pet Name
+     */
+    pet_name: string;
+    /**
+     * Owner Name
+     */
+    owner_name: string;
+    /**
+     * Device Id
+     */
+    device_id: string;
+    /**
+     * Imei
+     */
+    imei: string;
+    collar: CollarOut | null;
+    /**
+     * Assigned At
+     */
+    assigned_at: string;
+    /**
+     * Returned At
+     */
+    returned_at: string | null;
+    /**
+     * Condition Out
+     */
+    condition_out: string | null;
+    /**
+     * Condition In
+     */
+    condition_in: string | null;
+    /**
+     * Deposit Note
+     */
+    deposit_note: string | null;
+};
+
+/**
  * Body_upload_photo
  */
 export type BodyUploadPhoto = {
@@ -88,6 +161,7 @@ export type ClinicIn = {
      * Email
      */
     email?: string | null;
+    location?: Point | null;
 };
 
 /**
@@ -122,6 +196,7 @@ export type ClinicOut = {
      * Email
      */
     email: string | null;
+    location: Point | null;
 };
 
 /**
@@ -152,7 +227,292 @@ export type ClinicPatch = {
      * Email
      */
     email?: string | null;
+    location?: Point | null;
 };
+
+/**
+ * CollarIn
+ */
+export type CollarIn = {
+    /**
+     * Inventory Code
+     */
+    inventory_code: string;
+    type: CollarType;
+    /**
+     * Size
+     */
+    size?: string | null;
+    /**
+     * Total Weight G
+     */
+    total_weight_g?: number | null;
+};
+
+/**
+ * CollarOut
+ */
+export type CollarOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Inventory Code
+     */
+    inventory_code: string;
+    type: CollarType;
+    /**
+     * Size
+     */
+    size: string | null;
+    /**
+     * Total Weight G
+     */
+    total_weight_g: number | null;
+    status: EquipmentStatus;
+};
+
+/**
+ * CollarPatch
+ */
+export type CollarPatch = {
+    /**
+     * Inventory Code
+     */
+    inventory_code?: string | null;
+    type?: CollarType | null;
+    /**
+     * Size
+     */
+    size?: string | null;
+    /**
+     * Total Weight G
+     */
+    total_weight_g?: number | null;
+    status?: EquipmentStatus | null;
+};
+
+/**
+ * CollarType
+ */
+export type CollarType = 'CLIP_ON' | 'CAT_BREAKAWAY' | 'WATERPROOF' | 'REINFORCED' | 'HARNESS';
+
+/**
+ * ContractIn
+ */
+export type ContractIn = {
+    /**
+     * Starts On
+     */
+    starts_on: string;
+    /**
+     * Ends On
+     */
+    ends_on?: string | null;
+    status?: ContractStatus;
+};
+
+/**
+ * ContractOut
+ */
+export type ContractOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Starts On
+     */
+    starts_on: string;
+    /**
+     * Ends On
+     */
+    ends_on: string | null;
+    status: ContractStatus;
+    /**
+     * Terms Accepted At
+     */
+    terms_accepted_at: string | null;
+};
+
+/**
+ * ContractPatch
+ */
+export type ContractPatch = {
+    /**
+     * Starts On
+     */
+    starts_on?: string | null;
+    /**
+     * Ends On
+     */
+    ends_on?: string | null;
+    status?: ContractStatus | null;
+};
+
+/**
+ * ContractStatus
+ */
+export type ContractStatus = 'ACTIVE' | 'SUSPENDED' | 'ENDED';
+
+/**
+ * DeviceIn
+ */
+export type DeviceIn = {
+    /**
+     * Model
+     */
+    model: string;
+    /**
+     * Sim Iccid
+     */
+    sim_iccid?: string | null;
+    /**
+     * Sim Phone
+     */
+    sim_phone?: string | null;
+    /**
+     * Sim Operator
+     */
+    sim_operator?: string | null;
+    /**
+     * Firmware
+     */
+    firmware?: string | null;
+    /**
+     * Report Interval S
+     */
+    report_interval_s?: number | null;
+    /**
+     * Supports Interval Command
+     */
+    supports_interval_command?: boolean;
+    /**
+     * Supports Tamper Alarm
+     */
+    supports_tamper_alarm?: boolean;
+    /**
+     * Imei
+     */
+    imei: string;
+};
+
+/**
+ * DeviceOut
+ */
+export type DeviceOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Imei
+     */
+    imei: string;
+    /**
+     * Model
+     */
+    model: string;
+    /**
+     * Protocol
+     */
+    protocol: string | null;
+    /**
+     * Is Registered
+     */
+    is_registered: boolean;
+    /**
+     * Sim Iccid
+     */
+    sim_iccid: string | null;
+    /**
+     * Sim Phone
+     */
+    sim_phone: string | null;
+    /**
+     * Sim Operator
+     */
+    sim_operator: string | null;
+    /**
+     * Battery Percent
+     */
+    battery_percent: number | null;
+    /**
+     * Last Seen At
+     */
+    last_seen_at: string | null;
+    /**
+     * Last Fix At
+     */
+    last_fix_at: string | null;
+    /**
+     * Firmware
+     */
+    firmware: string | null;
+    /**
+     * Report Interval S
+     */
+    report_interval_s: number | null;
+    status: EquipmentStatus;
+    /**
+     * Supports Interval Command
+     */
+    supports_interval_command: boolean;
+    /**
+     * Supports Tamper Alarm
+     */
+    supports_tamper_alarm: boolean;
+    /**
+     * Offline At
+     */
+    offline_at: string | null;
+    assignment: AssignmentOut | null;
+};
+
+/**
+ * DevicePatch
+ */
+export type DevicePatch = {
+    /**
+     * Model
+     */
+    model?: string | null;
+    /**
+     * Sim Iccid
+     */
+    sim_iccid?: string | null;
+    /**
+     * Sim Phone
+     */
+    sim_phone?: string | null;
+    /**
+     * Sim Operator
+     */
+    sim_operator?: string | null;
+    /**
+     * Firmware
+     */
+    firmware?: string | null;
+    /**
+     * Report Interval S
+     */
+    report_interval_s?: number | null;
+    /**
+     * Supports Interval Command
+     */
+    supports_interval_command?: boolean | null;
+    /**
+     * Supports Tamper Alarm
+     */
+    supports_tamper_alarm?: boolean | null;
+    status?: EquipmentStatus | null;
+};
+
+/**
+ * EquipmentStatus
+ */
+export type EquipmentStatus = 'IN_STOCK' | 'ASSIGNED' | 'IN_SERVICE' | 'LOST' | 'RETIRED';
 
 /**
  * ErrorResponse
@@ -201,6 +561,20 @@ export type HealthOut = {
 };
 
 /**
+ * HistoryOut
+ */
+export type HistoryOut = {
+    /**
+     * Points
+     */
+    points: Array<PositionOut>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
  * InvitationIn
  */
 export type InvitationIn = {
@@ -224,6 +598,94 @@ export type InvitationOut = {
  * InvitationStatus
  */
 export type InvitationStatus = 'NOT_INVITED' | 'INVITED' | 'EXPIRED' | 'ACCEPTED';
+
+/**
+ * LiveDeviceOut
+ */
+export type LiveDeviceOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Imei
+     */
+    imei: string;
+    /**
+     * Model
+     */
+    model: string;
+    collar_type: CollarType | null;
+    /**
+     * Battery Percent
+     */
+    battery_percent: number | null;
+    /**
+     * Last Seen At
+     */
+    last_seen_at: string | null;
+    /**
+     * Offline At
+     */
+    offline_at: string | null;
+    /**
+     * Can Locate
+     */
+    can_locate: boolean;
+};
+
+/**
+ * LiveOut
+ */
+export type LiveOut = {
+    /**
+     * Server Time
+     */
+    server_time: string;
+    /**
+     * Pets
+     */
+    pets: Array<LivePetOut>;
+};
+
+/**
+ * LivePetOut
+ *
+ * A pet that wears a device now.
+ */
+export type LivePetOut = {
+    /**
+     * Pet Id
+     */
+    pet_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    species: Species;
+    status: PetStatus;
+    /**
+     * Microchip Number
+     */
+    microchip_number: string | null;
+    photo: PhotoOut | null;
+    /**
+     * Owner Name
+     */
+    owner_name: string;
+    /**
+     * Owner Phone
+     */
+    owner_phone: string;
+    residence: Point | null;
+    device: LiveDeviceOut;
+    position: PositionOut | null;
+    /**
+     * Stale At
+     */
+    stale_at: string | null;
+    approximate: PositionOut | null;
+};
 
 /**
  * LoginIn
@@ -414,6 +876,20 @@ export type OwnerPatch = {
 };
 
 /**
+ * Page[AssignmentOut]
+ */
+export type PageAssignmentOut = {
+    /**
+     * Items
+     */
+    items: Array<AssignmentOut>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
  * Page[ClinicOut]
  */
 export type PageClinicOut = {
@@ -421,6 +897,48 @@ export type PageClinicOut = {
      * Items
      */
     items: Array<ClinicOut>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * Page[CollarOut]
+ */
+export type PageCollarOut = {
+    /**
+     * Items
+     */
+    items: Array<CollarOut>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * Page[ContractOut]
+ */
+export type PageContractOut = {
+    /**
+     * Items
+     */
+    items: Array<ContractOut>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * Page[DeviceOut]
+ */
+export type PageDeviceOut = {
+    /**
+     * Items
+     */
+    items: Array<DeviceOut>;
     /**
      * Total
      */
@@ -559,6 +1077,7 @@ export type PetCreate = {
      * Residence Address
      */
     residence_address: string;
+    residence_location?: Point | null;
     residence_type?: ResidenceType | null;
     /**
      * Allergies
@@ -703,6 +1222,7 @@ export type PetOut = {
      * Residence Address
      */
     residence_address: string;
+    residence_location: Point | null;
     residence_type: ResidenceType | null;
     /**
      * Allergies
@@ -840,6 +1360,7 @@ export type PetPatch = {
      * Residence Address
      */
     residence_address?: string | null;
+    residence_location?: Point | null;
     residence_type?: ResidenceType | null;
     /**
      * Allergies
@@ -936,6 +1457,58 @@ export type PhotoPatch = {
 };
 
 /**
+ * Point
+ *
+ * A place on the map.
+ */
+export type Point = {
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+};
+
+/**
+ * PositionOut
+ */
+export type PositionOut = {
+    /**
+     * Time
+     */
+    time: string;
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+    /**
+     * Accuracy M
+     */
+    accuracy_m: number | null;
+    /**
+     * Speed Kmh
+     */
+    speed_kmh: number | null;
+    /**
+     * Is Gps Valid
+     */
+    is_gps_valid: boolean;
+    source: PositionSource | null;
+};
+
+/**
+ * PositionSource
+ */
+export type PositionSource = 'GPS' | 'WIFI' | 'CELL';
+
+/**
  * RefreshIn
  */
 export type RefreshIn = {
@@ -967,6 +1540,20 @@ export type ResetPasswordIn = {
  * ResidenceType
  */
 export type ResidenceType = 'APARTMENT' | 'HOUSE_YARD' | 'FARM' | 'OTHER';
+
+/**
+ * ReturnIn
+ */
+export type ReturnIn = {
+    /**
+     * Condition In
+     */
+    condition_in?: string | null;
+    /**
+     * Status
+     */
+    status?: 'IN_STOCK' | 'IN_SERVICE' | 'LOST' | 'RETIRED';
+};
 
 /**
  * Role
@@ -2479,3 +3066,691 @@ export type CompleteTaskResponses = {
 };
 
 export type CompleteTaskResponse = CompleteTaskResponses[keyof CompleteTaskResponses];
+
+export type ListDevicesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Q
+         */
+        q?: string | null;
+        /**
+         * Status
+         */
+        status?: EquipmentStatus | null;
+        /**
+         * Pet Id
+         */
+        pet_id?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/devices';
+};
+
+export type ListDevicesErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListDevicesError = ListDevicesErrors[keyof ListDevicesErrors];
+
+export type ListDevicesResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageDeviceOut;
+};
+
+export type ListDevicesResponse = ListDevicesResponses[keyof ListDevicesResponses];
+
+export type CreateDeviceData = {
+    body: DeviceIn;
+    path?: never;
+    query?: never;
+    url: '/api/devices';
+};
+
+export type CreateDeviceErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type CreateDeviceError = CreateDeviceErrors[keyof CreateDeviceErrors];
+
+export type CreateDeviceResponses = {
+    /**
+     * Successful Response
+     */
+    201: DeviceOut;
+};
+
+export type CreateDeviceResponse = CreateDeviceResponses[keyof CreateDeviceResponses];
+
+export type DeleteDeviceData = {
+    body?: never;
+    path: {
+        /**
+         * Device Id
+         */
+        device_id: string;
+    };
+    query?: never;
+    url: '/api/devices/{device_id}';
+};
+
+export type DeleteDeviceErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type DeleteDeviceError = DeleteDeviceErrors[keyof DeleteDeviceErrors];
+
+export type DeleteDeviceResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteDeviceResponse = DeleteDeviceResponses[keyof DeleteDeviceResponses];
+
+export type GetDeviceData = {
+    body?: never;
+    path: {
+        /**
+         * Device Id
+         */
+        device_id: string;
+    };
+    query?: never;
+    url: '/api/devices/{device_id}';
+};
+
+export type GetDeviceErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type GetDeviceError = GetDeviceErrors[keyof GetDeviceErrors];
+
+export type GetDeviceResponses = {
+    /**
+     * Successful Response
+     */
+    200: DeviceOut;
+};
+
+export type GetDeviceResponse = GetDeviceResponses[keyof GetDeviceResponses];
+
+export type UpdateDeviceData = {
+    body: DevicePatch;
+    path: {
+        /**
+         * Device Id
+         */
+        device_id: string;
+    };
+    query?: never;
+    url: '/api/devices/{device_id}';
+};
+
+export type UpdateDeviceErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type UpdateDeviceError = UpdateDeviceErrors[keyof UpdateDeviceErrors];
+
+export type UpdateDeviceResponses = {
+    /**
+     * Successful Response
+     */
+    200: DeviceOut;
+};
+
+export type UpdateDeviceResponse = UpdateDeviceResponses[keyof UpdateDeviceResponses];
+
+export type ListDeviceAssignmentsData = {
+    body?: never;
+    path: {
+        /**
+         * Device Id
+         */
+        device_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/devices/{device_id}/assignments';
+};
+
+export type ListDeviceAssignmentsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListDeviceAssignmentsError = ListDeviceAssignmentsErrors[keyof ListDeviceAssignmentsErrors];
+
+export type ListDeviceAssignmentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageAssignmentOut;
+};
+
+export type ListDeviceAssignmentsResponse = ListDeviceAssignmentsResponses[keyof ListDeviceAssignmentsResponses];
+
+export type AssignDeviceData = {
+    body: AssignIn;
+    path: {
+        /**
+         * Device Id
+         */
+        device_id: string;
+    };
+    query?: never;
+    url: '/api/devices/{device_id}/assign';
+};
+
+export type AssignDeviceErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type AssignDeviceError = AssignDeviceErrors[keyof AssignDeviceErrors];
+
+export type AssignDeviceResponses = {
+    /**
+     * Successful Response
+     */
+    201: DeviceOut;
+};
+
+export type AssignDeviceResponse = AssignDeviceResponses[keyof AssignDeviceResponses];
+
+export type ReturnDeviceData = {
+    body: ReturnIn;
+    path: {
+        /**
+         * Device Id
+         */
+        device_id: string;
+    };
+    query?: never;
+    url: '/api/devices/{device_id}/return';
+};
+
+export type ReturnDeviceErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ReturnDeviceError = ReturnDeviceErrors[keyof ReturnDeviceErrors];
+
+export type ReturnDeviceResponses = {
+    /**
+     * Successful Response
+     */
+    200: DeviceOut;
+};
+
+export type ReturnDeviceResponse = ReturnDeviceResponses[keyof ReturnDeviceResponses];
+
+export type ListCollarsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Q
+         */
+        q?: string | null;
+        /**
+         * Status
+         */
+        status?: EquipmentStatus | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/collars';
+};
+
+export type ListCollarsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListCollarsError = ListCollarsErrors[keyof ListCollarsErrors];
+
+export type ListCollarsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageCollarOut;
+};
+
+export type ListCollarsResponse = ListCollarsResponses[keyof ListCollarsResponses];
+
+export type CreateCollarData = {
+    body: CollarIn;
+    path?: never;
+    query?: never;
+    url: '/api/collars';
+};
+
+export type CreateCollarErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type CreateCollarError = CreateCollarErrors[keyof CreateCollarErrors];
+
+export type CreateCollarResponses = {
+    /**
+     * Successful Response
+     */
+    201: CollarOut;
+};
+
+export type CreateCollarResponse = CreateCollarResponses[keyof CreateCollarResponses];
+
+export type DeleteCollarData = {
+    body?: never;
+    path: {
+        /**
+         * Collar Id
+         */
+        collar_id: string;
+    };
+    query?: never;
+    url: '/api/collars/{collar_id}';
+};
+
+export type DeleteCollarErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type DeleteCollarError = DeleteCollarErrors[keyof DeleteCollarErrors];
+
+export type DeleteCollarResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteCollarResponse = DeleteCollarResponses[keyof DeleteCollarResponses];
+
+export type GetCollarData = {
+    body?: never;
+    path: {
+        /**
+         * Collar Id
+         */
+        collar_id: string;
+    };
+    query?: never;
+    url: '/api/collars/{collar_id}';
+};
+
+export type GetCollarErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type GetCollarError = GetCollarErrors[keyof GetCollarErrors];
+
+export type GetCollarResponses = {
+    /**
+     * Successful Response
+     */
+    200: CollarOut;
+};
+
+export type GetCollarResponse = GetCollarResponses[keyof GetCollarResponses];
+
+export type UpdateCollarData = {
+    body: CollarPatch;
+    path: {
+        /**
+         * Collar Id
+         */
+        collar_id: string;
+    };
+    query?: never;
+    url: '/api/collars/{collar_id}';
+};
+
+export type UpdateCollarErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type UpdateCollarError = UpdateCollarErrors[keyof UpdateCollarErrors];
+
+export type UpdateCollarResponses = {
+    /**
+     * Successful Response
+     */
+    200: CollarOut;
+};
+
+export type UpdateCollarResponse = UpdateCollarResponses[keyof UpdateCollarResponses];
+
+export type ListContractsData = {
+    body?: never;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/pets/{pet_id}/contracts';
+};
+
+export type ListContractsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListContractsError = ListContractsErrors[keyof ListContractsErrors];
+
+export type ListContractsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageContractOut;
+};
+
+export type ListContractsResponse = ListContractsResponses[keyof ListContractsResponses];
+
+export type CreateContractData = {
+    body: ContractIn;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/contracts';
+};
+
+export type CreateContractErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type CreateContractError = CreateContractErrors[keyof CreateContractErrors];
+
+export type CreateContractResponses = {
+    /**
+     * Successful Response
+     */
+    201: ContractOut;
+};
+
+export type CreateContractResponse = CreateContractResponses[keyof CreateContractResponses];
+
+export type UpdateContractData = {
+    body: ContractPatch;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+        /**
+         * Contract Id
+         */
+        contract_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/contracts/{contract_id}';
+};
+
+export type UpdateContractErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type UpdateContractError = UpdateContractErrors[keyof UpdateContractErrors];
+
+export type UpdateContractResponses = {
+    /**
+     * Successful Response
+     */
+    200: ContractOut;
+};
+
+export type UpdateContractResponse = UpdateContractResponses[keyof UpdateContractResponses];
+
+export type GetLivePositionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/live/positions';
+};
+
+export type GetLivePositionsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type GetLivePositionsError = GetLivePositionsErrors[keyof GetLivePositionsErrors];
+
+export type GetLivePositionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: LiveOut;
+};
+
+export type GetLivePositionsResponse = GetLivePositionsResponses[keyof GetLivePositionsResponses];
+
+export type ListPositionsData = {
+    body?: never;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query: {
+        /**
+         * From
+         */
+        from: string;
+        /**
+         * To
+         */
+        to: string;
+    };
+    url: '/api/pets/{pet_id}/positions';
+};
+
+export type ListPositionsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListPositionsError = ListPositionsErrors[keyof ListPositionsErrors];
+
+export type ListPositionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: HistoryOut;
+};
+
+export type ListPositionsResponse = ListPositionsResponses[keyof ListPositionsResponses];
+
+export type LocateNowData = {
+    body?: never;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/locate-now';
+};
+
+export type LocateNowErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type LocateNowError = LocateNowErrors[keyof LocateNowErrors];
+
+export type LocateNowResponses = {
+    /**
+     * Successful Response
+     */
+    202: unknown;
+};

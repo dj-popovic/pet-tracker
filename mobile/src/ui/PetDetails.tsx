@@ -1,7 +1,10 @@
 import { errorText, type PetOut, type VetServiceOut } from '@pet-tracker/api-client';
 import {
+  COLLAR_TYPE,
   describePet,
+  formatAgo,
   formatDate,
+  formatDateTime,
   PET_STATUS,
   PHOTO_KIND,
   reminders,
@@ -13,6 +16,7 @@ import { Camera, ChevronRight, Images, Plus } from 'lucide-react-native';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { photoSource } from '@/api';
 import { CameraRefused, pickPhoto, sendPhoto, type PhotoFrom } from '@/photos';
+import { useLive } from '@/live';
 import { usePet, useVetServices } from '@/queries';
 import { Button, Notice, Txt } from './components';
 import { Card, Detail, Page, QueryView } from './page';
@@ -41,6 +45,7 @@ export function PetDetails({ id }: { id: string }) {
               </Notice>
             ))}
             <Button label="Izmeni podatke" onPress={() => router.push(`/pet/${id}/edit`)} />
+            <Collar petId={id} />
             <Photos pet={data} />
             {describePet(data).map(({ title, rows }) => (
               <Card key={title} title={title}>
@@ -76,6 +81,35 @@ export function PetDetails({ id }: { id: string }) {
         );
       }}
     </QueryView>
+  );
+}
+
+function Collar({ petId }: { petId: string }) {
+  const { pets, now } = useLive();
+  const live = pets?.find(({ pet_id }) => pet_id === petId);
+  if (!pets) return null;
+  const { collar_type, battery_percent, last_seen_at } = live?.device ?? {};
+  return (
+    <Card title="Ogrlica">
+      {live ? (
+        <>
+          {collar_type && <Detail label="Vrsta" value={COLLAR_TYPE[collar_type]} />}
+          {typeof battery_percent === 'number' && (
+            <Detail label="Baterija" value={`${battery_percent}%`} />
+          )}
+          <Detail
+            label="Poslednji put se javila"
+            value={
+              last_seen_at
+                ? `${formatAgo(last_seen_at, now)} (${formatDateTime(last_seen_at)})`
+                : 'Još nijednom'
+            }
+          />
+        </>
+      ) : (
+        <Txt>Ljubimac trenutno ne nosi ogrlicu.</Txt>
+      )}
+    </Card>
   );
 }
 

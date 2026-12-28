@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptInvitationData, AcceptInvitationErrors, AcceptInvitationResponses, CompleteTaskData, CompleteTaskErrors, CompleteTaskResponses, CreateClinicData, CreateClinicErrors, CreateClinicResponses, CreateOwnerData, CreateOwnerErrors, CreateOwnerResponses, CreatePetData, CreatePetErrors, CreatePetResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateVetServiceData, CreateVetServiceErrors, CreateVetServiceResponses, DeleteClinicData, DeleteClinicErrors, DeleteClinicResponses, DeletePhotoData, DeletePhotoErrors, DeletePhotoResponses, DeleteVetServiceData, DeleteVetServiceErrors, DeleteVetServiceResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetClinicData, GetClinicErrors, GetClinicResponses, GetMeData, GetMeErrors, GetMeResponses, GetOwnerDetailsData, GetOwnerDetailsErrors, GetOwnerDetailsResponses, GetPetDetailsData, GetPetDetailsErrors, GetPetDetailsResponses, GetPhotoFileData, GetPhotoFileErrors, GetPhotoFileResponses, GetUserData, GetUserErrors, GetUserResponses, HealthData, HealthErrors, HealthResponses, ListClinicsData, ListClinicsErrors, ListClinicsResponses, ListOwnersData, ListOwnersErrors, ListOwnersResponses, ListPetsData, ListPetsErrors, ListPetsResponses, ListTasksData, ListTasksErrors, ListTasksResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVetServicesData, ListVetServicesErrors, ListVetServicesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, RefreshData, RefreshErrors, RefreshResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, SendInvitationData, SendInvitationErrors, SendInvitationResponses, UpdateClinicData, UpdateClinicErrors, UpdateClinicResponses, UpdateOwnerData, UpdateOwnerErrors, UpdateOwnerResponses, UpdatePetData, UpdatePetErrors, UpdatePetResponses, UpdatePhotoData, UpdatePhotoErrors, UpdatePhotoResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVetServiceData, UpdateVetServiceErrors, UpdateVetServiceResponses, UploadPhotoData, UploadPhotoErrors, UploadPhotoResponses } from './types.gen';
+import type { AcceptInvitationData, AcceptInvitationErrors, AcceptInvitationResponses, AssignDeviceData, AssignDeviceErrors, AssignDeviceResponses, CompleteTaskData, CompleteTaskErrors, CompleteTaskResponses, CreateClinicData, CreateClinicErrors, CreateClinicResponses, CreateCollarData, CreateCollarErrors, CreateCollarResponses, CreateContractData, CreateContractErrors, CreateContractResponses, CreateDeviceData, CreateDeviceErrors, CreateDeviceResponses, CreateOwnerData, CreateOwnerErrors, CreateOwnerResponses, CreatePetData, CreatePetErrors, CreatePetResponses, CreateUserData, CreateUserErrors, CreateUserResponses, CreateVetServiceData, CreateVetServiceErrors, CreateVetServiceResponses, DeleteClinicData, DeleteClinicErrors, DeleteClinicResponses, DeleteCollarData, DeleteCollarErrors, DeleteCollarResponses, DeleteDeviceData, DeleteDeviceErrors, DeleteDeviceResponses, DeletePhotoData, DeletePhotoErrors, DeletePhotoResponses, DeleteVetServiceData, DeleteVetServiceErrors, DeleteVetServiceResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetClinicData, GetClinicErrors, GetClinicResponses, GetCollarData, GetCollarErrors, GetCollarResponses, GetDeviceData, GetDeviceErrors, GetDeviceResponses, GetLivePositionsData, GetLivePositionsErrors, GetLivePositionsResponses, GetMeData, GetMeErrors, GetMeResponses, GetOwnerDetailsData, GetOwnerDetailsErrors, GetOwnerDetailsResponses, GetPetDetailsData, GetPetDetailsErrors, GetPetDetailsResponses, GetPhotoFileData, GetPhotoFileErrors, GetPhotoFileResponses, GetUserData, GetUserErrors, GetUserResponses, HealthData, HealthErrors, HealthResponses, ListClinicsData, ListClinicsErrors, ListClinicsResponses, ListCollarsData, ListCollarsErrors, ListCollarsResponses, ListContractsData, ListContractsErrors, ListContractsResponses, ListDeviceAssignmentsData, ListDeviceAssignmentsErrors, ListDeviceAssignmentsResponses, ListDevicesData, ListDevicesErrors, ListDevicesResponses, ListOwnersData, ListOwnersErrors, ListOwnersResponses, ListPetsData, ListPetsErrors, ListPetsResponses, ListPositionsData, ListPositionsErrors, ListPositionsResponses, ListTasksData, ListTasksErrors, ListTasksResponses, ListUsersData, ListUsersErrors, ListUsersResponses, ListVetServicesData, ListVetServicesErrors, ListVetServicesResponses, LocateNowData, LocateNowErrors, LocateNowResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, RefreshData, RefreshErrors, RefreshResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, ReturnDeviceData, ReturnDeviceErrors, ReturnDeviceResponses, SendInvitationData, SendInvitationErrors, SendInvitationResponses, UpdateClinicData, UpdateClinicErrors, UpdateClinicResponses, UpdateCollarData, UpdateCollarErrors, UpdateCollarResponses, UpdateContractData, UpdateContractErrors, UpdateContractResponses, UpdateDeviceData, UpdateDeviceErrors, UpdateDeviceResponses, UpdateOwnerData, UpdateOwnerErrors, UpdateOwnerResponses, UpdatePetData, UpdatePetErrors, UpdatePetResponses, UpdatePhotoData, UpdatePhotoErrors, UpdatePhotoResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses, UpdateVetServiceData, UpdateVetServiceErrors, UpdateVetServiceResponses, UploadPhotoData, UploadPhotoErrors, UploadPhotoResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -534,5 +534,298 @@ export const completeTask = <ThrowOnError extends boolean = false>(options: Opti
             type: 'apiKey'
         }],
     url: '/api/tasks/{task_id}/complete',
+    ...options
+});
+
+/**
+ * List Devices
+ *
+ * `pet_id`: the device that the pet wears now.
+ */
+export const listDevices = <ThrowOnError extends boolean = false>(options?: Options<ListDevicesData, ThrowOnError>): RequestResult<ListDevicesResponses, ListDevicesErrors, ThrowOnError> => (options?.client ?? client).get<ListDevicesResponses, ListDevicesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/devices',
+    ...options
+});
+
+/**
+ * Create Device
+ */
+export const createDevice = <ThrowOnError extends boolean = false>(options: Options<CreateDeviceData, ThrowOnError>): RequestResult<CreateDeviceResponses, CreateDeviceErrors, ThrowOnError> => (options.client ?? client).post<CreateDeviceResponses, CreateDeviceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/devices',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Device
+ *
+ * For a mistake in the IMEI. A device that was ever used is retired instead.
+ */
+export const deleteDevice = <ThrowOnError extends boolean = false>(options: Options<DeleteDeviceData, ThrowOnError>): RequestResult<DeleteDeviceResponses, DeleteDeviceErrors, ThrowOnError> => (options.client ?? client).delete<DeleteDeviceResponses, DeleteDeviceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/devices/{device_id}',
+    ...options
+});
+
+/**
+ * Get Device
+ */
+export const getDevice = <ThrowOnError extends boolean = false>(options: Options<GetDeviceData, ThrowOnError>): RequestResult<GetDeviceResponses, GetDeviceErrors, ThrowOnError> => (options.client ?? client).get<GetDeviceResponses, GetDeviceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/devices/{device_id}',
+    ...options
+});
+
+/**
+ * Update Device
+ */
+export const updateDevice = <ThrowOnError extends boolean = false>(options: Options<UpdateDeviceData, ThrowOnError>): RequestResult<UpdateDeviceResponses, UpdateDeviceErrors, ThrowOnError> => (options.client ?? client).patch<UpdateDeviceResponses, UpdateDeviceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/devices/{device_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Device Assignments
+ */
+export const listDeviceAssignments = <ThrowOnError extends boolean = false>(options: Options<ListDeviceAssignmentsData, ThrowOnError>): RequestResult<ListDeviceAssignmentsResponses, ListDeviceAssignmentsErrors, ThrowOnError> => (options.client ?? client).get<ListDeviceAssignmentsResponses, ListDeviceAssignmentsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/devices/{device_id}/assignments',
+    ...options
+});
+
+/**
+ * Assign Device
+ *
+ * Tracking starts here.
+ */
+export const assignDevice = <ThrowOnError extends boolean = false>(options: Options<AssignDeviceData, ThrowOnError>): RequestResult<AssignDeviceResponses, AssignDeviceErrors, ThrowOnError> => (options.client ?? client).post<AssignDeviceResponses, AssignDeviceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/devices/{device_id}/assign',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Return Device
+ *
+ * Tracking ends here. The history stays with the pet.
+ */
+export const returnDevice = <ThrowOnError extends boolean = false>(options: Options<ReturnDeviceData, ThrowOnError>): RequestResult<ReturnDeviceResponses, ReturnDeviceErrors, ThrowOnError> => (options.client ?? client).post<ReturnDeviceResponses, ReturnDeviceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/devices/{device_id}/return',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Collars
+ */
+export const listCollars = <ThrowOnError extends boolean = false>(options?: Options<ListCollarsData, ThrowOnError>): RequestResult<ListCollarsResponses, ListCollarsErrors, ThrowOnError> => (options?.client ?? client).get<ListCollarsResponses, ListCollarsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/collars',
+    ...options
+});
+
+/**
+ * Create Collar
+ */
+export const createCollar = <ThrowOnError extends boolean = false>(options: Options<CreateCollarData, ThrowOnError>): RequestResult<CreateCollarResponses, CreateCollarErrors, ThrowOnError> => (options.client ?? client).post<CreateCollarResponses, CreateCollarErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/collars',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Collar
+ */
+export const deleteCollar = <ThrowOnError extends boolean = false>(options: Options<DeleteCollarData, ThrowOnError>): RequestResult<DeleteCollarResponses, DeleteCollarErrors, ThrowOnError> => (options.client ?? client).delete<DeleteCollarResponses, DeleteCollarErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/collars/{collar_id}',
+    ...options
+});
+
+/**
+ * Get Collar
+ */
+export const getCollar = <ThrowOnError extends boolean = false>(options: Options<GetCollarData, ThrowOnError>): RequestResult<GetCollarResponses, GetCollarErrors, ThrowOnError> => (options.client ?? client).get<GetCollarResponses, GetCollarErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/collars/{collar_id}',
+    ...options
+});
+
+/**
+ * Update Collar
+ */
+export const updateCollar = <ThrowOnError extends boolean = false>(options: Options<UpdateCollarData, ThrowOnError>): RequestResult<UpdateCollarResponses, UpdateCollarErrors, ThrowOnError> => (options.client ?? client).patch<UpdateCollarResponses, UpdateCollarErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/collars/{collar_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Contracts
+ */
+export const listContracts = <ThrowOnError extends boolean = false>(options: Options<ListContractsData, ThrowOnError>): RequestResult<ListContractsResponses, ListContractsErrors, ThrowOnError> => (options.client ?? client).get<ListContractsResponses, ListContractsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/pets/{pet_id}/contracts',
+    ...options
+});
+
+/**
+ * Create Contract
+ */
+export const createContract = <ThrowOnError extends boolean = false>(options: Options<CreateContractData, ThrowOnError>): RequestResult<CreateContractResponses, CreateContractErrors, ThrowOnError> => (options.client ?? client).post<CreateContractResponses, CreateContractErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/pets/{pet_id}/contracts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Update Contract
+ */
+export const updateContract = <ThrowOnError extends boolean = false>(options: Options<UpdateContractData, ThrowOnError>): RequestResult<UpdateContractResponses, UpdateContractErrors, ThrowOnError> => (options.client ?? client).patch<UpdateContractResponses, UpdateContractErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/pets/{pet_id}/contracts/{contract_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Live Positions
+ *
+ * Pets that wear a device now. Staff get all of them, an owner only their own.
+ */
+export const getLivePositions = <ThrowOnError extends boolean = false>(options?: Options<GetLivePositionsData, ThrowOnError>): RequestResult<GetLivePositionsResponses, GetLivePositionsErrors, ThrowOnError> => (options?.client ?? client).get<GetLivePositionsResponses, GetLivePositionsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/live/positions',
+    ...options
+});
+
+/**
+ * List Positions
+ *
+ * Oldest first. A long period is thinned out evenly.
+ */
+export const listPositions = <ThrowOnError extends boolean = false>(options: Options<ListPositionsData, ThrowOnError>): RequestResult<ListPositionsResponses, ListPositionsErrors, ThrowOnError> => (options.client ?? client).get<ListPositionsResponses, ListPositionsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/pets/{pet_id}/positions',
+    ...options
+});
+
+/**
+ * Locate Now
+ *
+ * Ask the collar for a new position. It arrives like any other, over the live channel.
+ */
+export const locateNow = <ThrowOnError extends boolean = false>(options: Options<LocateNowData, ThrowOnError>): RequestResult<LocateNowResponses, LocateNowErrors, ThrowOnError> => (options.client ?? client).post<LocateNowResponses, LocateNowErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'pt_session',
+            type: 'apiKey'
+        }],
+    url: '/api/pets/{pet_id}/locate-now',
     ...options
 });

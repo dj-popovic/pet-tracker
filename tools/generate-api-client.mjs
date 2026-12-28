@@ -12,6 +12,8 @@ const schema = execFileSync('uv', ['run', 'python', '-m', 'app.export_openapi'],
     ...process.env,
     DATABASE_URL: 'postgresql+psycopg://unused',
     SECRET_KEY: 'unused-while-exporting-the-schema-0123456789',
+    TRACCAR_API_TOKEN: 'unused-while-exporting',
+    TRACCAR_FORWARD_TOKEN: 'unused-while-exporting',
   },
 });
 writeFileSync(`${root}/packages/api-client/openapi.json`, schema);

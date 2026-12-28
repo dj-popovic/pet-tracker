@@ -1,6 +1,6 @@
 # Testiranje korak po korak
 
-Pokriva faze 1 i 2. Svaka naredna faza dodaje svoje korake.
+Pokriva faze 1, 2 i 3. Svaka naredna faza dodaje svoje korake.
 
 Idi redom: koraci koriste podatke iz prethodnih. Svaki red ima šta radiš i šta mora da se desi. Ako
 se desi nešto drugo, zapiši broj koraka i napravi snimak ekrana.
@@ -25,6 +25,8 @@ docker compose --profile demo up -d --build --wait
 Panel je na http://localhost:8090, a mobilna aplikacija na http://localhost:8091.
 
 ## Nalozi i kodovi
+
+Ako prijava posle mnogo pokušaja javi da ih je previše, sačekaj 15 minuta. To je zaštita, a ne greška.
 
 Ispisuje naloge sa novim lozinkama. Podatke ne menja, pa može da se pokrene kad god zatreba:
 
@@ -141,6 +143,55 @@ Za E13 otvori Reksa kao `vlasnik1`, kopiraj adresu iz pretraživača, odjavi se,
 | G5  | Otvori svoj nalog                                           | Nema dugmeta za deaktiviranje           |
 | G6  | Deaktiviraj `vlasnik3` dok je prijavljen u mobilnoj         | Aplikacija ga vraća na prijavu          |
 
+## P. Praćenje
+
+Ogrlicu glumi simulator. Pokreće se na računaru na kom radi server (u Codespaces u terminalu):
+
+```bash
+cd tools
+python3 -m simulator --imei 000000000000001 --scenario walk
+```
+
+Zaustavlja se sa Ctrl+C. Uređaji od `000000000000001` do `000000000000008` pripadaju probnim
+ljubimcima, redom: Reks, Mica, Bela, Luna, Garfild, Žuća, Bobi, Đina. `--imei all` pokreće sve.
+
+`--speed 60` odradi šetnju 60 puta brže, ali ona tada počinje u prošlosti i završava se sada. Zato
+brzu šetnju za isti uređaj ne ponavljaj odmah: dva traga bi se preklopila (simulator upozorava).
+
+Bez ključa za Google mape panel koristi OpenStreetMap, bez satelitskog prikaza. Boje za perimetar
+(unutra, provera, napolju) dolaze u fazi 4.
+
+| #   | Šta radiš                                                             | Šta mora da se desi                                                   |
+| --- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| P1  | Simulator: `--imei all --scenario inside --speed 60`                  | Panel → Mapa uživo: svih osam ljubimaca                               |
+| P2  | Simulator: `--imei 000000000000001 --scenario walk`, pusti da radi    | Na mapi u panelu Reks se pomera bez osvežavanja strane                |
+| P3  | Mobilna kao `vlasnik1` → Početna → Reks                               | Isti pas se kreće i ovde, piše „Na vezi“ i „upravo sada“              |
+| P4  | Zaustavi simulator i sačekaj oko dva minuta                           | „Stara lokacija“, sat na markeru i upozorenje da nije trenutna        |
+| P5  | Sačekaj pola sata bez simulatora                                      | „Bez veze“                                                            |
+| P6  | Mobilna: dugme „Moja lokacija“ (ikona osobe)                          | Traži dozvolu, pa te pokazuje na mapi. Ponovni pritisak isključuje    |
+| P7  | Mobilna → Istorija                                                    | Trag za danas, sa vremenom početka i kraja                            |
+| P8  | Prethodni dan                                                         | „Za ovaj dan nema lokacija“                                           |
+| P9  | Prijavi se kao `vlasnik2`                                             | Vidi samo Belu, ni na mapi ni u istoriji nema Reksa                   |
+| P10 | Simulator: `--imei 000000000000003 --scenario low_battery --speed 60` | Bela: procenat baterije opada u panelu i kod `vlasnik2`               |
+| P11 | Panel, mapa: traži po imenu, vlasniku, telefonu i IMEI broju          | U listi ostaju samo odgovarajući                                      |
+| P12 | Klikni na „Stara lokacija“, pa na „Svi“                               | Lista i mapa prate izbor                                              |
+| P13 | Umanji mapu                                                           | Bliski ljubimci postaju krug sa brojem, klik ga otvara                |
+| P14 | Izaberi Reksa → Istorija kretanja → Pusti kretanje                    | Marker ide po tragu, klizač i brzina rade                             |
+| P15 | Istorija: Juče, 7 dana, pa svoj period „Od – Do“                      | Trag se menja. Period duži od 31 dana se odbija                       |
+| P16 | Uređaji i ogrlice (admin) → otvori `000000000000008` → Upiši povraćaj | Uređaj je „Na stanju“, a Đine više nema na mapi                       |
+| P17 | Đina → Zaduži ogrlicu → izaberi uređaj                                | „Čeka se lokacija“, a posle simulatora „Na vezi“                      |
+| P18 | Đina → Istorija kretanja                                              | Stari trag je sačuvan                                                 |
+| P19 | Zaduži ogrlicu ljubimcu bez slike cele životinje                      | Odbija i kaže da prvo treba slika                                     |
+| P20 | Dodaj uređaj sa IMEI brojem od 5 cifara, pa sa postojećim             | Obe greške stoje pored polja                                          |
+| P21 | Dodaj ogrlicu, izmeni je, pa obriši                                   | Promene su u listi, a posle brisanja je nema                          |
+| P22 | Ljubimac → Dodaj ugovor, pa Izmeni ugovor                             | Status i datumi se vide na strani ljubimca                            |
+| P23 | Ljubimac → Izmeni podatke → klikni na mapu kod „Boravak na mapi“      | Kućica stoji na tom mestu na mapi uživo                               |
+| P24 | Operater: Uređaji i ogrlice                                           | Vidi sve, ali nema dugmad za dodavanje i povraćaj                     |
+| P25 | Mobilna, operater → Mapa → dodirni ljubimca → Otvori ljubimca         | Slike, opis, današnji trag i „Pozovi vlasnika“                        |
+| P26 | `docker compose stop api`, sačekaj, pa `docker compose start api`     | Panel javi prekid veze, pa se sam oporavi. Ništa ne mora da se osveži |
+
+Za P26: ako simulator radi dok je server ugašen, te lokacije se posle pokretanja pojave u istoriji.
+
 ## H. Izgled
 
 | #   | Šta radiš                                       | Šta mora da se desi                       |
@@ -162,3 +213,8 @@ Pretraživač ne može da proveri ovo. Uputstvo za instalaciju je u `docs/TELEFO
 | T5  | iPhone: izaberi sliku iz galerije               | Slika se šalje (iPhone koristi HEIC format) |
 | T6  | Otvori dugačku formu i kucaj u poslednje polje  | Tastatura ne pokriva polje                  |
 | T7  | Povećaj slova u podešavanjima telefona          | Tekst je veći, ništa nije odsečeno          |
+| T8  | Početna dok simulator radi                      | Google mapa (na iPhone bez ključa: Apple)   |
+| T9  | Prebaci aplikaciju u pozadinu pa je vrati       | Lokacija se odmah osveži                    |
+| T10 | „Moja lokacija“ → odbij dozvolu                 | Poruka kako da je uključiš                  |
+| T11 | Satelitski prikaz                               | Snimak iz vazduha, markeri se dobro vide    |
+| T12 | Operater: Pozovi vlasnika                       | Otvara se pozivanje sa upisanim brojem      |

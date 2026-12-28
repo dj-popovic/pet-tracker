@@ -3,9 +3,20 @@
  * components. While editing, every value is a string: "" is empty, "true"/"false" are yes and no,
  * dates are ISO.
  */
-import type { PetOut } from '@pet-tracker/api-client';
+import type { PetOut, Point } from '@pet-tracker/api-client';
 import { formatAge, formatDate, localToday, monthsBetween } from './dates';
-import { options, RESIDENCE, SEX, SPECIES, VET_SERVICE, yesNo, type Option } from './labels';
+import {
+  COLLAR_TYPE,
+  CONTRACT_STATUS,
+  EQUIPMENT_STATUS,
+  options,
+  RESIDENCE,
+  SEX,
+  SPECIES,
+  VET_SERVICE,
+  yesNo,
+  type Option,
+} from './labels';
 
 export type FieldKind =
   | 'text'
@@ -20,7 +31,9 @@ export type FieldKind =
   /** Yes, no or unknown. */
   | 'maybe'
   /** The choices are loaded from the server. */
-  | 'clinic';
+  | 'clinic'
+  /** A point on the map, as "45.2571,19.8479". Only the panel has it. */
+  | 'place';
 
 export type FormValues = Record<string, string>;
 
@@ -222,7 +235,135 @@ export const CLINIC_FORM: FormSection[] = [
       { key: 'email', label: 'Email', kind: 'email' },
     ],
   },
+  {
+    title: 'Mesto na mapi',
+    fields: [{ key: 'location', label: 'Mesto stanice', kind: 'place' }],
+  },
 ];
+
+const DEVICE_FIELDS: FieldSpec[] = [
+  { key: 'model', label: 'Model', kind: 'text', required: true },
+  { key: 'firmware', label: 'Verzija softvera', kind: 'text' },
+  {
+    key: 'report_interval_s',
+    label: 'Šalje lokaciju na svakih (sekundi)',
+    hint: 'Od ovoga zavisi kada se lokacija smatra starom. Prazno znači 60.',
+    kind: 'number',
+  },
+  {
+    key: 'supports_interval_command',
+    label: 'Prima komandu za novu lokaciju',
+    hint: 'Od ovoga zavisi dugme „Osveži lokaciju“.',
+    kind: 'yesNo',
+    required: true,
+  },
+  {
+    key: 'supports_tamper_alarm',
+    label: 'Javlja kada se ogrlica skine',
+    kind: 'yesNo',
+    required: true,
+  },
+];
+
+const SIM_SECTION: FormSection = {
+  title: 'SIM kartica',
+  fields: [
+    { key: 'sim_phone', label: 'Broj telefona kartice', kind: 'phone' },
+    { key: 'sim_operator', label: 'Mreža', kind: 'text' },
+    { key: 'sim_iccid', label: 'ICCID', hint: 'Broj odštampan na kartici.', kind: 'text' },
+  ],
+};
+
+export const NEW_DEVICE_FORM: FormSection[] = [
+  {
+    title: 'Uređaj',
+    fields: [
+      {
+        key: 'imei',
+        label: 'IMEI',
+        hint: '15 cifara, piše na uređaju. Kasnije ne može da se menja.',
+        kind: 'text',
+        required: true,
+      },
+      ...DEVICE_FIELDS,
+    ],
+  },
+  SIM_SECTION,
+];
+
+export const DEVICE_FORM: FormSection[] = [{ title: 'Uređaj', fields: DEVICE_FIELDS }, SIM_SECTION];
+
+export const COLLAR_FORM: FormSection[] = [
+  {
+    title: 'Ogrlica',
+    fields: [
+      { key: 'inventory_code', label: 'Inventarski broj', kind: 'text', required: true },
+      {
+        key: 'type',
+        label: 'Vrsta',
+        kind: 'select',
+        required: true,
+        options: options(COLLAR_TYPE),
+      },
+      { key: 'size', label: 'Veličina', kind: 'text' },
+      {
+        key: 'total_weight_g',
+        label: 'Težina sa uređajem (g)',
+        hint: 'Za mačke je važno da bude što lakša.',
+        kind: 'number',
+      },
+    ],
+  },
+];
+
+/** ASSIGNED comes only from handing the equipment out. */
+export const FREE_STATUSES = options(EQUIPMENT_STATUS).filter(({ value }) => value !== 'ASSIGNED');
+
+export const EQUIPMENT_STATUS_SECTION: FormSection = {
+  title: 'Stanje',
+  fields: [
+    { key: 'status', label: 'Stanje', kind: 'select', required: true, options: FREE_STATUSES },
+  ],
+};
+
+export const RETURN_FORM: FormSection[] = [
+  {
+    title: 'Povraćaj',
+    fields: [
+      {
+        key: 'status',
+        label: 'Gde ide oprema',
+        kind: 'select',
+        required: true,
+        options: FREE_STATUSES,
+      },
+      { key: 'condition_in', label: 'Stanje pri povraćaju', kind: 'multiline' },
+    ],
+  },
+];
+
+export const CONTRACT_FORM: FormSection[] = [
+  {
+    title: 'Ugovor',
+    fields: [
+      { key: 'starts_on', label: 'Počinje', kind: 'date', required: true },
+      { key: 'ends_on', label: 'Ističe', kind: 'date', hint: 'Prazno znači bez roka.' },
+      {
+        key: 'status',
+        label: 'Status',
+        kind: 'select',
+        required: true,
+        options: options(CONTRACT_STATUS),
+      },
+    ],
+  },
+];
+
+/** Where the pet lives, on the map. The staff set it, because the perimeter depends on it. */
+export const RESIDENCE_PLACE_SECTION: FormSection = {
+  title: 'Boravak na mapi',
+  fields: [{ key: 'residence_location', label: 'Mesto boravka', kind: 'place' }],
+};
 
 export const VET_SERVICE_FORM: FormSection[] = [
   {
@@ -259,7 +400,17 @@ export function visibleFields(form: FormSection[], values: FormValues): FieldSpe
 }
 
 function asString(value: unknown): string {
-  return value === null || value === undefined ? '' : String(value);
+  if (value === null || value === undefined) return '';
+  return isPoint(value) ? `${value.lat}, ${value.lon}` : String(value);
+}
+
+function isPoint(value: unknown): value is Point {
+  return typeof value === 'object' && value !== null && 'lat' in value && 'lon' in value;
+}
+
+export function parsePoint(text: string): Point | null {
+  const parts = /^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/.exec(text);
+  return parts && { lat: Number(parts[1]), lon: Number(parts[2]) };
 }
 
 /** Stored data as form values. Numbers get a decimal comma. */
@@ -278,6 +429,8 @@ export function toValues(form: FormSection[], record: object | null): FormValues
 function parse(kind: FieldKind, text: string): unknown {
   const value = text.trim();
   if (value === '') return null;
+  // The server refuses what is not a place and names the field.
+  if (kind === 'place') return parsePoint(value) ?? value;
   if (kind === 'yesNo' || kind === 'maybe') return value === 'true';
   if (kind === 'number') {
     const number = Number(value.replace(',', '.'));
@@ -305,7 +458,9 @@ export function toPatch(
 ): Record<string, unknown> {
   const old = toBody(form, before);
   return Object.fromEntries(
-    Object.entries(toBody(form, after)).filter(([key, value]) => value !== old[key]),
+    Object.entries(toBody(form, after)).filter(
+      ([key, value]) => JSON.stringify(value) !== JSON.stringify(old[key]),
+    ),
   );
 }
 

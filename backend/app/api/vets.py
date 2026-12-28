@@ -56,7 +56,7 @@ async def list_clinics(
 
 @router.post("/vet-clinics", status_code=201)
 async def create_clinic(body: ClinicIn, db: Db, actor: Staff, ip: ClientIp) -> ClinicOut:
-    clinic = VetClinic(**body.model_dump())
+    clinic = VetClinic(**dict(body))
     db.add(clinic)
     await save(db)
     details = {"clinic_id": str(clinic.id)}
@@ -79,7 +79,7 @@ async def update_clinic(
     ip: ClientIp,
 ) -> ClinicOut:
     clinic = await _clinic(db, clinic_id)
-    changed = apply(clinic, merge(ClinicIn, clinic, body).model_dump())
+    changed = apply(clinic, dict(merge(ClinicIn, clinic, body)))
     if changed:
         details = {"clinic_id": str(clinic.id), "fields": changed}
         audit.record(db, "clinic.updated", actor_id=actor.id, ip=ip, details=details)

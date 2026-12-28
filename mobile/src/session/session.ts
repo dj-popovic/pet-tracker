@@ -101,6 +101,16 @@ export class Session {
     return this.send(call, current && current !== token ? current : await this.renew());
   }
 
+  /** For the live connection, which has its own way of sending the login. */
+  token(): Promise<string> {
+    return this.accessToken === null ? this.renew() : Promise.resolve(this.accessToken);
+  }
+
+  /** The server refused the token that `token` gave. The next one is a new one. */
+  tokenRefused(): void {
+    this.accessToken = null;
+  }
+
   private send<T>(call: ApiCall<T>, token: string): Promise<T> {
     return unwrap(call({ headers: { Authorization: `Bearer ${token}` } }));
   }

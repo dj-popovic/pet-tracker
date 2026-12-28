@@ -7,6 +7,7 @@ dependencies = [
   "argon2-cffi~=25.1",
   "email-validator~=2.4",
   "fastapi~=0.169.0",
+  "httpx~=0.29.0",
   "phonenumbers~=9.0",
   "pillow~=13.0",
   "psycopg[binary]~=3.3.11",
@@ -16,11 +17,11 @@ dependencies = [
   "python-multipart~=0.0.37",
   "sqlalchemy[asyncio]~=2.1.10",
   "uvicorn~=0.58.0",
+  "websockets~=17.4",
 ]
 
 [dependency-groups]
 dev = [
-  "httpx~=0.29.0",
   "pytest~=9.2.0",
   "pytest-asyncio~=1.5.0",
   "ruff~=0.17.8",
@@ -48,4 +49,5 @@ ignore = ["B008", "RUF001"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S105", "S106"]
 "tests/conftest.py" = ["E402", "S101", "S105", "S608"]
+"tests/test_simulator.py" = ["E402", "S101"]
 "alembic/versions/*" = ["E501"]

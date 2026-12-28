@@ -26,8 +26,33 @@ npx eas-cli@latest device:create
 npx eas-cli@latest build --profile development --platform ios
 ```
 
-Novu verziju treba napraviti samo kada se doda paket sa nativnim kodom. Faza 2 je dodala kameru i
-galeriju, pa verzija iz faze 1 više nije dovoljna.
+Novu verziju treba napraviti samo kada se doda paket sa nativnim kodom ili promeni ključ za mape.
+Faza 3 je dodala mape i lokaciju telefona, pa ranije verzije više nisu dovoljne.
+
+### Ključevi za Google mape
+
+Potrebni su pre pravljenja verzije za Android. iPhone bez ključa koristi Apple mape.
+
+1. Na console.cloud.google.com napravi projekat, poveži naplatu i uključi **Maps SDK for Android**,
+   **Maps SDK for iOS** i **Maps JavaScript API** (za panel).
+2. Napravi tri odvojena ključa i svaki ograniči:
+   - Android: paket `rs.pettracker.app` i SHA-1 potpis (`npx eas-cli@latest credentials`);
+   - iPhone: bundle ID `rs.pettracker.app`;
+   - panel: adresa panela, na primer `http://localhost:8090/*`.
+3. Ključeve za telefon upiši kao EAS promenljive, za okruženje `development`:
+
+```bash
+npx eas-cli@latest env:create --environment development --visibility sensitive --name GOOGLE_MAPS_ANDROID_KEY
+```
+
+```bash
+npx eas-cli@latest env:create --environment development --visibility sensitive --name GOOGLE_MAPS_IOS_KEY
+```
+
+4. Iste promenljive moraju da postoje i na računaru kada se pokreće `pnpm --filter mobile start`:
+   upiši ih u `mobile/.env`.
+5. Ključ za panel upiši u `.env` u korenu projekta (`GOOGLE_MAPS_PANEL_KEY`), pa pokreni
+   `docker compose up -d --build panel`.
 
 ## 2. Svaki put
 

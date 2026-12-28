@@ -1,7 +1,7 @@
 import { ApiError, client } from '@pet-tracker/api-client';
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
-const CSRF_COOKIE = 'pt_csrf';
+export const CSRF_COOKIE = 'pt_csrf';
 
 export function readCookie(name: string): string | undefined {
   const prefix = `${name}=`;

@@ -1,0 +1,157 @@
+import {
+  circle,
+  control,
+  divIcon,
+  latLngBounds,
+  layerGroup,
+  map as createMap,
+  marker as createMarker,
+  polyline,
+  tileLayer,
+  type LayerGroup,
+  type Marker,
+} from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { MarkerClusterGroup } from 'leaflet.markercluster';
+import { clusterElement, looks, MARKER_SIZE, markerElement, TRACK_COLOR } from './marker';
+import { NOVI_SAD, STREET_ZOOM, type MapMarker, type MapOptions, type WebMap } from './types';
+
+const PETS = new Set(['FRESH', 'OLD', 'OFFLINE']);
+
+export function createLeafletMap(element: HTMLElement, { onSelect, onClick }: MapOptions): WebMap {
+  const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const map = createMap(element, {
+    center: [NOVI_SAD.lat, NOVI_SAD.lon],
+    zoom: 13,
+    zoomControl: false,
+    zoomAnimation: animate,
+    markerZoomAnimation: animate,
+    fadeAnimation: animate,
+  });
+  control
+    .zoom({ position: 'topright', zoomInTitle: 'Približi', zoomOutTitle: 'Udalji' })
+    .addTo(map);
+  map.attributionControl.setPrefix(false);
+  // Leaflet itself notices only a change of the whole window.
+  const resized = new ResizeObserver(() => map.invalidateSize());
+  resized.observe(element);
+  // https://operations.osmfoundation.org/policies/tiles/ : fine for development, not for many users.
+  tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(map);
+  if (onClick) {
+    map.on('click', ({ latlng }) => onClick({ lat: latlng.lat, lon: latlng.lng }));
+  }
+
+  let moving = false;
+  let next: (() => void) | undefined;
+  map.on('zoomstart', () => (moving = true));
+  map.on('zoomend', () => {
+    moving = false;
+    const move = next;
+    next = undefined;
+    move?.();
+  });
+
+  const shapes = layerGroup().addTo(map);
+  const plain = layerGroup().addTo(map);
+  const clustered = new MarkerClusterGroup({
+    showCoverageOnHover: false,
+    animate,
+    maxClusterRadius: 48,
+    iconCreateFunction: (cluster) =>
+      divIcon({
+        html: clusterElement(cluster.getChildCount()),
+        className: '',
+        iconSize: [48, 48],
+      }),
+    // Its types are written for Leaflet 2, where the classes are different.
+  }) as unknown as LayerGroup;
+  map.addLayer(clustered);
+  const shown = new Map<string, { marker: Marker; looks: string; group: LayerGroup }>();
+
+  const add = (item: MapMarker, group: LayerGroup) => {
+    const marker = createMarker([item.lat, item.lon], {
+      icon: divIcon({
+        html: markerElement(item),
+        className: '',
+        iconSize: [MARKER_SIZE, MARKER_SIZE],
+      }),
+      alt: item.label,
+      keyboard: Boolean(onSelect),
+      interactive: Boolean(onSelect),
+      zIndexOffset: item.selected ? 1000 : 0,
+    });
+    if (onSelect) marker.on('click keypress', () => onSelect(item.id));
+    group.addLayer(marker);
+    shown.set(item.id, { marker, looks: looks(item), group });
+  };
+  const remove = (id: string) => {
+    const known = shown.get(id);
+    known?.group.removeLayer(known.marker);
+    shown.delete(id);
+  };
+
+  return {
+    hasSatellite: false,
+    show({ markers, track = [], cluster = false }) {
+      const ids = new Set(markers.map(({ id }) => id));
+      for (const id of [...shown.keys()].filter((key) => !ids.has(key))) remove(id);
+      shapes.clearLayers();
+      for (const part of track) {
+        const places = part.map(({ lat, lon }) => [lat, lon] as [number, number]);
+        polyline(places, { color: '#fff', weight: 8, opacity: 0.9, interactive: false }).addTo(
+          shapes,
+        );
+        polyline(places, { color: TRACK_COLOR, weight: 4, interactive: false }).addTo(shapes);
+      }
+      for (const item of markers) {
+        if (item.accuracyM) {
+          circle([item.lat, item.lon], {
+            radius: item.accuracyM,
+            color: TRACK_COLOR,
+            weight: 1.5,
+            fillOpacity: 0.1,
+            interactive: false,
+          }).addTo(shapes);
+        }
+        // The selected pet is always visible, never hidden in a group.
+        const group = cluster && PETS.has(item.kind) && !item.selected ? clustered : plain;
+        const known = shown.get(item.id);
+        if (known?.looks !== looks(item) || known.group !== group) {
+          remove(item.id);
+          add(item, group);
+          continue;
+        }
+        const place = known.marker.getLatLng();
+        if (place.lat === item.lat && place.lng === item.lon) continue;
+        if (group === clustered) {
+          // A group does not follow a marker that moves far, so it is put in again.
+          clustered.removeLayer(known.marker);
+          known.marker.setLatLng([item.lat, item.lon]);
+          clustered.addLayer(known.marker);
+        } else {
+          known.marker.setLatLng([item.lat, item.lon]);
+        }
+      }
+    },
+    fit(places, smooth = true) {
+      if (places.length === 0) return;
+      const move = () => {
+        map.fitBounds(latLngBounds(places.map(({ lat, lon }) => [lat, lon])), {
+          padding: [56, 56],
+          maxZoom: STREET_ZOOM,
+          animate: smooth && animate,
+        });
+      };
+      // Leaflet ignores a move that is asked for during another one.
+      if (moving) next = move;
+      else move();
+    },
+    destroy() {
+      resized.disconnect();
+      map.remove();
+    },
+  };
+}

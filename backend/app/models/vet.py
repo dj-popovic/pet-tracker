@@ -2,10 +2,11 @@ import enum
 import uuid
 from datetime import date
 
-from sqlalchemy import CheckConstraint, Enum, ForeignKey, String, Text
+from sqlalchemy import CheckConstraint, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
+from app.models.types import GeographyPoint, Point, str_enum
 
 
 class VetClinic(Base):
@@ -17,6 +18,7 @@ class VetClinic(Base):
     phone: Mapped[str | None] = mapped_column(String(16))
     emergency_phone: Mapped[str | None] = mapped_column(String(16))
     email: Mapped[str | None] = mapped_column(String(254))
+    location: Mapped[Point | None] = mapped_column(GeographyPoint)
 
 
 class VetServiceType(enum.StrEnum):
@@ -37,9 +39,7 @@ class VetService(Base):
     vet_clinic_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("vet_clinics.id"), index=True
     )
-    type: Mapped[VetServiceType] = mapped_column(
-        Enum(VetServiceType, native_enum=False, create_constraint=True, length=16, name="type")
-    )
+    type: Mapped[VetServiceType] = mapped_column(str_enum(VetServiceType, "type"))
     performed_at: Mapped[date]
     next_due_at: Mapped[date | None]
     description: Mapped[str | None] = mapped_column(Text)

@@ -129,3 +129,12 @@ test('a renewal in progress cannot bring back a login that was ended', async () 
   expect(api.logout).toHaveBeenCalledWith('refresh-1');
   expect(stored).toBeNull();
 });
+
+test('the live connection shares the login, and a refused token is replaced once', async () => {
+  await session.restore();
+  expect(await Promise.all([session.token(), session.token()])).toEqual(['access-1', 'access-1']);
+  expect(await session.token()).toBe('access-1');
+  session.tokenRefused();
+  expect(await session.token()).toBe('access-2');
+  expect(api.refresh).toHaveBeenCalledTimes(2);
+});

@@ -1,0 +1,143 @@
+{
+  "outdated": {
+    "position": {
+      "id": 0,
+      "attributes": {
+        "batteryLevel": 75.0,
+        "distance": 0.0,
+        "totalDistance": 0.0,
+        "motion": false
+      },
+      "deviceId": 1,
+      "protocol": "osmand",
+      "serverTime": "2026-12-28T01:25:29.619+00:00",
+      "deviceTime": "2026-12-28T01:25:29.000+00:00",
+      "fixTime": "2026-12-28T01:23:59.000+00:00",
+      "outdated": true,
+      "valid": true,
+      "latitude": 45.2571,
+      "longitude": 19.8472,
+      "altitude": 0.0,
+      "speed": 0.0,
+      "course": 0.0,
+      "address": null,
+      "accuracy": 8.0,
+      "network": null,
+      "geofenceIds": null
+    },
+    "device": {
+      "id": 1,
+      "attributes": {},
+      "groupId": 0,
+      "calendarId": 0,
+      "name": "capture",
+      "uniqueId": "000000000000099",
+      "status": "online",
+      "lastUpdate": "2026-12-28T01:25:29.639+00:00",
+      "positionId": 0,
+      "phone": null,
+      "model": null,
+      "contact": null,
+      "category": null,
+      "disabled": false,
+      "expirationTime": null
+    }
+  },
+  "approximate": {
+    "position": {
+      "id": 0,
+      "attributes": {
+        "batteryLevel": 76.0,
+        "distance": 136.13429546176945,
+        "totalDistance": 136.13429546176945,
+        "motion": false
+      },
+      "deviceId": 1,
+      "protocol": "osmand",
+      "serverTime": "2026-12-28T01:25:29.589+00:00",
+      "deviceTime": "2026-12-28T01:24:59.000+00:00",
+      "fixTime": "2026-12-28T01:24:59.000+00:00",
+      "outdated": false,
+      "valid": false,
+      "latitude": 45.2561,
+      "longitude": 19.8462,
+      "altitude": 0.0,
+      "speed": 0.0,
+      "course": 0.0,
+      "address": null,
+      "accuracy": 8.0,
+      "network": null,
+      "geofenceIds": null
+    },
+    "device": {
+      "id": 1,
+      "attributes": {},
+      "groupId": 0,
+      "calendarId": 0,
+      "name": "capture",
+      "uniqueId": "000000000000099",
+      "status": "online",
+      "lastUpdate": "2026-12-28T01:25:29.639+00:00",
+      "positionId": 0,
+      "phone": null,
+      "model": null,
+      "contact": null,
+      "category": null,
+      "disabled": false,
+      "expirationTime": null
+    }
+  },
+  "gps": {
+    "position": {
+      "id": 0,
+      "attributes": {
+        "batteryLevel": 74.0,
+        "distance": 272.26779656956387,
+        "totalDistance": 408.4020920313333,
+        "motion": true
+      },
+      "deviceId": 1,
+      "protocol": "osmand",
+      "serverTime": "2026-12-28T01:25:49.637+00:00",
+      "deviceTime": "2026-12-28T01:25:49.000+00:00",
+      "fixTime": "2026-12-28T01:25:49.000+00:00",
+      "outdated": false,
+      "valid": true,
+      "latitude": 45.2581,
+      "longitude": 19.8482,
+      "altitude": 0.0,
+      "speed": 2.5,
+      "course": 0.0,
+      "address": null,
+      "accuracy": 5.0,
+      "network": {
+        "radioType": "gsm",
+        "considerIp": false,
+        "wifiAccessPoints": [
+          {
+            "macAddress": "aa:bb:cc:dd:ee:ff",
+            "signalStrength": -60
+          }
+        ]
+      },
+      "geofenceIds": null
+    },
+    "device": {
+      "id": 1,
+      "attributes": {},
+      "groupId": 0,
+      "calendarId": 0,
+      "name": "capture",
+      "uniqueId": "000000000000099",
+      "status": "online",
+      "lastUpdate": "2026-12-28T01:25:49.704+00:00",
+      "positionId": 3,
+      "phone": null,
+      "model": null,
+      "contact": null,
+      "category": null,
+      "disabled": false,
+      "expirationTime": null
+    }
+  }
+}

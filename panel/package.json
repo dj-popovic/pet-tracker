@@ -15,6 +15,7 @@
     "@pet-tracker/api-client": "workspace:*",
     "@pet-tracker/design-tokens": "workspace:*",
     "@pet-tracker/domain": "workspace:*",
+    "@pet-tracker/web-map": "workspace:*",
     "@tanstack/react-query": "^5.100.0",
     "lucide-react": "^1.96.0",
     "react": "19.3.0",

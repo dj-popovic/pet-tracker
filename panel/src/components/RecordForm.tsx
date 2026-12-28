@@ -8,7 +8,10 @@ import {
 } from '@pet-tracker/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { PlaceField } from './PlaceField';
 import { Button, ButtonLink, Card, Field, Notice, Select, TextArea } from './ui';
+
+const WIDE = new Set(['multiline', 'place']);
 
 /** Draws a form described in `@pet-tracker/domain`. What was typed survives a failed save. */
 export function RecordForm({
@@ -58,7 +61,7 @@ export function RecordForm({
             {fields
               .filter(({ visible }) => visible?.(values) ?? true)
               .map((field) => (
-                <div key={field.key} className={field.kind === 'multiline' ? 'sm:col-span-2' : ''}>
+                <div key={field.key} className={WIDE.has(field.kind) ? 'sm:col-span-2' : ''}>
                   <FormControl
                     field={field}
                     value={values[field.key] ?? ''}
@@ -128,6 +131,8 @@ function FormControl({
       return <ClinicSelect {...common} />;
     case 'date':
       return <DateField {...common} onChange={onChange} />;
+    case 'place':
+      return <PlaceField {...common} onChange={onChange} />;
     case 'number':
       return <Field inputMode="decimal" autoComplete="off" {...common} />;
     case 'email':
