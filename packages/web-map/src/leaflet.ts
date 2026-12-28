@@ -49,6 +49,9 @@ export function createLeafletMap(
   tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    // Without the address of this site it sends "Access blocked" in place of the map. Whatever is in
+    // front of the page, like GitHub Codespaces, may have turned that off.
+    referrerPolicy: 'strict-origin-when-cross-origin',
   }).addTo(map);
   if (onClick) {
     map.on('click', ({ latlng }) => onClick({ lat: latlng.lat, lon: latlng.lng }));

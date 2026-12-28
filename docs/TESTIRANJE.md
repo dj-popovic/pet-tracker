@@ -1,6 +1,6 @@
 # Testiranje korak po korak
 
-Pokriva faze 1–5. Svaka naredna faza dodaje svoje korake.
+Pokriva faze 1–8.
 
 Idi redom: koraci koriste podatke iz prethodnih. Svaki red ima šta radiš i šta mora da se desi. Ako
 se desi nešto drugo, zapiši broj koraka i napravi snimak ekrana.
@@ -11,7 +11,11 @@ se desi nešto drugo, zapiši broj koraka i napravi snimak ekrana.
 2. Sačekaj da u terminalu piše „Spremno“. Prvi put traje nekoliko minuta.
 3. U kartici **Ports** otvori **Panel** (8090) i **Mobilna aplikacija** (8091). Linkove vidiš samo
    ti.
-4. Kada završiš: **Code → Codespaces → Stop codespace**, da ne troši besplatne sate.
+4. Na telefonu otvori **samo** link za Mobilnu aplikaciju (u adresi piše `-8091`). Prvo traži prijavu
+   na tvoj GitHub nalog. Ako se posle prijave kao vlasnik pojavi „Panel je samo za zaposlene“, otvoren
+   je pogrešan link, onaj sa `-8090`.
+5. Novu verziju preuzimaš u terminalu: `git pull && bash .devcontainer/start.sh`, pa osveži strane.
+6. Kada završiš: **Code → Codespaces → Stop codespace**, da ne troši besplatne sate.
 
 ## Pokretanje na računaru
 

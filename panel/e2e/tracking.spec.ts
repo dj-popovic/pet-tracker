@@ -78,6 +78,11 @@ test('an operator finds a pet on the live map and plays its way', async ({ page 
   await expect(page.locator('.leaflet-marker-icon', { hasText: 'Reks' })).toBeVisible();
   // Even when chosen while the map is still moving to all the pets.
   await expect(page.locator('.leaflet-tile[src*=".org/16/"]').first()).toBeAttached();
+  // OpenStreetMap refuses whoever does not say where the map is shown.
+  await expect(page.locator('.leaflet-tile').first()).toHaveAttribute(
+    'referrerpolicy',
+    'strict-origin-when-cross-origin',
+  );
   await page.getByRole('link', { name: 'Istorija kretanja' }).click();
   await expect(page.getByRole('heading', { name: 'Istorija kretanja: Reks' })).toBeVisible();
   const slider = page.getByRole('slider', { name: 'Trenutak' });
