@@ -1,7 +1,7 @@
 /// <reference types="google.maps" />
 import { importLibrary, setOptions } from '@googlemaps/js-api-loader';
 import { MarkerClusterer } from '@googlemaps/markerclusterer';
-import { clusterElement, looks, markerElement, TRACK_COLOR } from './marker';
+import { AREA_COLOR, clusterElement, looks, markerElement, PET_KINDS, TRACK_COLOR } from './marker';
 import { NOVI_SAD, STREET_ZOOM, type MapMarker, type MapOptions, type WebMap } from './types';
 
 /**
@@ -10,21 +10,20 @@ import { NOVI_SAD, STREET_ZOOM, type MapMarker, type MapOptions, type WebMap } f
  */
 const idle: { map: google.maps.Map; node: HTMLElement }[] = [];
 
-const PETS = new Set(['FRESH', 'OLD', 'OFFLINE']);
 let configured = false;
 
 /** https://developers.google.com/maps/documentation/javascript/advanced-markers/overview */
 export async function createGoogleMap(
   element: HTMLElement,
   key: string,
-  { googleMapId = 'DEMO_MAP_ID', onSelect, onClick }: MapOptions,
+  { googleMapId = 'DEMO_MAP_ID', onSelect, onClick, onDrag }: MapOptions,
 ): Promise<WebMap> {
   if (!configured) {
     configured = true;
     setOptions({ key, v: 'weekly', language: 'sr-Latn', region: 'RS' });
   }
   const [
-    { Map: GoogleMap, Circle, Polyline },
+    { Map: GoogleMap, Circle, Polygon, Polyline },
     { AdvancedMarkerElement },
     { LatLngBounds, ControlPosition },
   ] = await Promise.all([importLibrary('maps'), importLibrary('marker'), importLibrary('core')]);
@@ -55,7 +54,9 @@ export async function createGoogleMap(
     clustered: boolean;
   };
   const shown = new Map<string, Shown>();
-  let shapes: (google.maps.Circle | google.maps.Polyline)[] = [];
+  let shapes: (google.maps.Circle | google.maps.Polygon | google.maps.Polyline)[] = [];
+  // It is under the pointer, so only the pointer moves it.
+  let dragged: string | null = null;
   const centered = (
     content: HTMLElement,
     position: google.maps.LatLng | google.maps.LatLngLiteral,
@@ -86,10 +87,20 @@ export async function createGoogleMap(
   const add = (item: MapMarker, clustered: boolean) => {
     const marker = centered(markerElement(item), { lat: item.lat, lng: item.lon });
     marker.title = item.label;
-    marker.zIndex = item.selected ? 1000 : 0;
+    marker.zIndex = item.selected ? 1000 : item.kind === 'CORNER' ? 500 : 0;
     if (onSelect) {
       marker.gmpClickable = true;
       marker.addEventListener('gmp-click', () => onSelect(item.id));
+    }
+    if (item.draggable && onDrag) {
+      marker.gmpDraggable = true;
+      const report = (ended: boolean) => {
+        const { position } = marker;
+        dragged = ended ? null : item.id;
+        if (position) onDrag(item.id, { lat: position.lat, lon: position.lng }, ended);
+      };
+      marker.addEventListener('gmp-drag', () => report(false));
+      marker.addEventListener('gmp-dragend', () => report(true));
     }
     if (clustered) clusterer.addMarker(marker, true);
     else marker.map = map;
@@ -98,7 +109,7 @@ export async function createGoogleMap(
 
   return {
     hasSatellite: true,
-    show({ markers, track = [], cluster = false, satellite = false }) {
+    show({ markers, areas = [], track = [], cluster = false, satellite = false }) {
       map.setMapTypeId(satellite ? 'hybrid' : 'roadmap');
       const ids = new Set(markers.map(({ id }) => id));
       for (const id of [...shown.keys()].filter((known) => !ids.has(known))) remove(id);
@@ -110,7 +121,28 @@ export async function createGoogleMap(
           new Polyline({ map, path, strokeColor: TRACK_COLOR, strokeWeight: 4, clickable: false }),
         ];
       });
+      for (const area of areas) {
+        // A light line under the dark one, so that it is visible on every ground.
+        for (const line of [
+          { strokeColor: '#fff', strokeWeight: 6, strokeOpacity: 0.8, fillOpacity: 0 },
+          { strokeColor: AREA_COLOR, strokeWeight: 2.5, fillColor: AREA_COLOR, fillOpacity: 0.08 },
+        ]) {
+          const style = { ...line, map, clickable: false };
+          if ('center' in area) {
+            const center = { lat: area.center.lat, lng: area.center.lon };
+            shapes.push(new Circle({ ...style, center, radius: area.radiusM }));
+          } else {
+            const path = area.points.map(({ lat, lon }) => ({ lat, lng: lon }));
+            shapes.push(
+              area.isOpen
+                ? new Polyline({ ...style, path })
+                : new Polygon({ ...style, paths: path }),
+            );
+          }
+        }
+      }
       for (const item of markers) {
+        if (item.id === dragged) continue;
         const center = { lat: item.lat, lng: item.lon };
         if (item.accuracyM) {
           shapes.push(
@@ -126,7 +158,7 @@ export async function createGoogleMap(
             }),
           );
         }
-        const clustered = cluster && PETS.has(item.kind) && !item.selected;
+        const clustered = cluster && PET_KINDS.has(item.kind) && !item.selected;
         const known = shown.get(item.id);
         if (known?.looks === looks(item) && known.clustered === clustered) {
           known.marker.position = center;

@@ -61,7 +61,8 @@ OptionalPhone = Annotated[Phone | None, BlankToNone]
 OptionalEmail = Annotated[Email | None, BlankToNone]
 OptionalShortText = Annotated[ShortText | None, BlankToNone]
 OptionalLine = Annotated[Line | None, BlankToNone]
-OptionalNote = Annotated[Annotated[str, _text(2000)] | None, BlankToNone]
+Note = Annotated[str, _text(2000)]
+OptionalNote = Annotated[Note | None, BlankToNone]
 
 
 class In(BaseModel):

@@ -1,0 +1,106 @@
+import uuid
+from datetime import datetime
+from typing import Annotated
+
+from pydantic import BaseModel, Field
+
+from app.models import (
+    AcknowledgedVia,
+    AlarmEventType,
+    AlarmResolution,
+    AlarmSeverity,
+    AlarmStatus,
+    AlarmType,
+    PerimeterMode,
+    PerimeterShape,
+    PetPositionState,
+    Point,
+)
+from app.schemas.common import In, Note, OptionalNote, ShortText
+from app.schemas.pets import PhotoOut
+from app.schemas.positions import PositionOut
+
+MIN_RADIUS_M = 30
+
+
+class PerimeterIn(In):
+    """A circle has `center` and `radius_m`, a polygon has `points`."""
+
+    name: ShortText
+    shape: PerimeterShape
+    center: Point | None = None
+    radius_m: Annotated[float, Field(ge=MIN_RADIUS_M, le=10_000)] | None = None
+    # The corners in order, each of them once.
+    points: Annotated[list[Point], Field(max_length=200)] = Field(default_factory=list)
+    # Empty: the usual tolerance from the settings.
+    buffer_m: Annotated[float, Field(ge=0, le=100)] | None = None
+
+
+class PerimeterOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    shape: PerimeterShape
+    center: Point | None
+    radius_m: float | None
+    # Empty for a circle.
+    points: list[Point]
+    buffer_m: float
+    # When this version was drawn.
+    created_at: datetime
+    state: PerimeterMode
+    position_state: PetPositionState
+
+
+class AlarmBrief(BaseModel):
+    """An alarm that is not closed, for the live map."""
+
+    id: uuid.UUID
+    type: AlarmType
+    severity: AlarmSeverity
+    status: AlarmStatus
+    confirmed: bool
+    opened_at: datetime
+    returned_at: datetime | None
+
+
+class AlarmOut(AlarmBrief):
+    pet_id: uuid.UUID
+    pet_name: str
+    photo: PhotoOut | None
+    owner_name: str
+    owner_phone: str
+    # The place that opened it. It may have been old already: compare it with `opened_at`.
+    position: PositionOut | None
+    # From the perimeter.
+    distance_m: int | None
+    acknowledged_by: str | None
+    acknowledged_via: AcknowledgedVia | None
+    acknowledged_at: datetime | None
+    # Empty for an alarm that the system closed.
+    resolved_by: str | None
+    resolved_at: datetime | None
+    resolution: AlarmResolution | None
+    resolution_note: str | None
+
+
+class AlarmEventOut(BaseModel):
+    id: uuid.UUID
+    type: AlarmEventType
+    at: datetime
+    # Empty when the system did it.
+    actor: str | None
+    note: str | None
+
+
+class AlarmDetailOut(AlarmOut):
+    # Oldest first.
+    events: list[AlarmEventOut]
+
+
+class NoteIn(In):
+    note: Note
+
+
+class ResolveIn(In):
+    resolution: AlarmResolution
+    note: OptionalNote = None

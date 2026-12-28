@@ -43,7 +43,7 @@ from app.models import (
     VetService,
     VetServiceType,
 )
-from app.services import photos
+from app.services import perimeter, photos
 from app.services.auth import find_user, revoke_all_logins
 from app.services.passwords import hash_password_async
 from app.services.traccar import TraccarError, open_traccar
@@ -114,6 +114,7 @@ async def run() -> list[Account]:
         await _add_pets(db)
         await db.flush()
         await _add_collars(db)
+        await _add_perimeters(db)
         await db.commit()
     return accounts
 
@@ -185,6 +186,10 @@ async def _add_pets(db: AsyncSession) -> None:
         )
 
 
+DEMO_MODEL = "Simulator"
+DEMO_RADIUS_M = 60
+
+
 def imei(index: int) -> str:
     """The number of the demo device that the pet number `index` wears, counted from 1."""
     return f"{index:015}"
@@ -233,7 +238,7 @@ async def _add_collars(db: AsyncSession) -> None:
             )
         device = Device(
             imei=imei(index),
-            model="Simulator",
+            model=DEMO_MODEL,
             report_interval_s=10,
             status=EquipmentStatus.ASSIGNED,
         )
@@ -267,6 +272,30 @@ async def _add_collars(db: AsyncSession) -> None:
                     starts_on=local_today() - timedelta(days=30),
                 )
             )
+
+
+async def _add_perimeters(db: AsyncSession) -> None:
+    """Circles that the simulator knows: see EDGE_M in tools/simulator/scenarios.py."""
+    admin = await find_user(db, "admin@example.com")
+    if admin is None:
+        raise RuntimeError("the accounts come first")
+    rules = await perimeter.load_rules(db)
+    pets = await db.scalars(
+        select(Pet).join(DeviceAssignment).join(Device).where(Device.model == DEMO_MODEL)
+    )
+    for pet in pets.unique().all():
+        home = pet.residence_location
+        if home is None or await perimeter.current(db, pet.id):
+            continue
+        await perimeter.draw_circle(
+            db,
+            pet.id,
+            name="Kod kuće",
+            center=home,
+            radius_m=DEMO_RADIUS_M,
+            buffer_m=rules.buffer_m,
+            created_by=admin.id,
+        )
 
 
 async def _main() -> None:

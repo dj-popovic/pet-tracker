@@ -249,26 +249,45 @@ function sorted(pets: LivePetOut[]): LivePetOut[] {
 }
 
 /**
- * What is known about a pet at this moment. Inside or outside comes with perimeters, in phase 4.
+ * How much is known about the place of a pet at this moment.
  *
  * FRESH: the place is current. OLD: the collar is connected, but the place is old.
  * OFFLINE: the collar does not report. WAITING: it never sent a place.
  */
-export type TrackingState = 'FRESH' | 'OLD' | 'OFFLINE' | 'WAITING';
+export type PlaceState = 'FRESH' | 'OLD' | 'OFFLINE' | 'WAITING';
+
+/** `now` is the server's time. */
+export function placeState(pet: LivePetOut, now: number): PlaceState {
+  const { offline_at } = pet.device;
+  if (offline_at && now >= Date.parse(offline_at)) return 'OFFLINE';
+  if (!pet.position || !pet.stale_at) return 'WAITING';
+  return now >= Date.parse(pet.stale_at) ? 'OLD' : 'FRESH';
+}
+
+/** The place and the perimeter together. The most urgent ones are first. */
+export type TrackingState = 'OUTSIDE' | 'SUSPECT' | 'INSIDE' | PlaceState;
 
 export const TRACKING: Record<TrackingState, string> = {
+  OUTSIDE: 'Van perimetra',
+  SUSPECT: 'Provera lokacije',
+  INSIDE: 'Kod kuće',
   FRESH: 'Na vezi',
   OLD: 'Stara lokacija',
   OFFLINE: 'Bez veze',
   WAITING: 'Čeka se lokacija',
 };
 
-/** `now` is the server's time. */
+/**
+ * An escape stays an escape also when the collar stops reporting. But a pet counts as being at
+ * home only while its place is current.
+ */
 export function trackingState(pet: LivePetOut, now: number): TrackingState {
-  const { offline_at } = pet.device;
-  if (offline_at && now >= Date.parse(offline_at)) return 'OFFLINE';
-  if (!pet.position || !pet.stale_at) return 'WAITING';
-  return now >= Date.parse(pet.stale_at) ? 'OLD' : 'FRESH';
+  const { perimeter } = pet;
+  const place = placeState(pet, now);
+  if (perimeter?.state !== 'ARMED') return place;
+  const { position_state } = perimeter;
+  if (position_state === 'OUTSIDE' || position_state === 'SUSPECT') return position_state;
+  return position_state === 'INSIDE' && place === 'FRESH' ? 'INSIDE' : place;
 }
 
 /** Name, owner, phone, IMEI or chip number, however they are typed. */

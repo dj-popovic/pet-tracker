@@ -21,11 +21,13 @@ import {
   NewDevicePage,
   ReturnDevicePage,
 } from './pages/EquipmentPages';
+import { AlarmPage, AlarmsPage } from './pages/AlarmsPages';
 import { HistoryPage } from './pages/HistoryPage';
 import { LiveMapPage } from './pages/LiveMapPage';
 import { LoginPage } from './pages/LoginPage';
 import { EditOwnerPage, NewOwnerPage, OwnerPage, OwnersPage } from './pages/OwnersPages';
 import { EditPetPage, NewPetPage, PetPage, PetsPage } from './pages/PetsPages';
+import { PerimeterPage } from './pages/PerimeterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { TasksPage } from './pages/TasksPage';
 import { NewUserPage, UserPage, UsersPage } from './pages/UsersPages';
@@ -82,11 +84,14 @@ export function App() {
             <Route key={page.path} path={page.path} element={<EmptyPage page={page} />} />
           ))}
         <Route path="/" element={<LiveMapPage />} />
+        <Route path="/alarmi" element={<AlarmsPage />} />
+        <Route path="/alarmi/:id" element={<AlarmPage />} />
         <Route path="/ljubimci" element={<PetsPage />} />
         <Route path="/ljubimci/novi" element={<NewPetPage />} />
         <Route path="/ljubimci/:id" element={<PetPage />} />
         <Route path="/ljubimci/:id/izmena" element={<EditPetPage />} />
         <Route path="/ljubimci/:id/usluge/:serviceId" element={<VetServicePage />} />
+        <Route path="/ljubimci/:id/perimetar" element={<PerimeterPage />} />
         <Route path="/ljubimci/:id/istorija" element={<HistoryPage />} />
         <Route path="/ljubimci/:id/ugovori/:contractId" element={<ContractPage />} />
         <Route path="/oprema" element={<DevicesPage />} />

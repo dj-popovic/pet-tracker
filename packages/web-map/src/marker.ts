@@ -2,7 +2,8 @@ import { light } from '@pet-tracker/design-tokens';
 import type { MapMarker, MarkerKind } from './types';
 
 // Maps are light in both themes, so the markers always use the light palette.
-const { text, surface, statusChecking, statusOffline, primary } = light;
+const { text, surface, primary, statusInside, statusChecking, statusOutside, statusOffline } =
+  light;
 
 // From lucide.dev, ISC license. The same icons as in the rest of the interface.
 const ICONS = {
@@ -14,13 +15,32 @@ const ICONS = {
   house:
     '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  alert:
+    '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
   user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
 };
 
 export type MarkerStyle = { color: string; filled: boolean; icon: keyof typeof ICONS };
 
+type HandleKind = 'CORNER' | 'MIDDLE';
+const isHandle = (kind: MarkerKind): kind is HandleKind => kind === 'CORNER' || kind === 'MIDDLE';
+
+/** Pets are put in groups when they are close to each other. */
+export const PET_KINDS = new Set<MarkerKind>([
+  'OUTSIDE',
+  'SUSPECT',
+  'INSIDE',
+  'FRESH',
+  'OLD',
+  'OFFLINE',
+]);
+
 /** A filled marker is a place that is current. The icon says the same as the color. */
 export const MARKER_STYLE: Record<MarkerKind, MarkerStyle> = {
+  OUTSIDE: { color: statusOutside, filled: true, icon: 'alert' },
+  SUSPECT: { color: statusChecking, filled: true, icon: 'search' },
+  INSIDE: { color: statusInside, filled: true, icon: 'paw' },
   FRESH: { color: text, filled: true, icon: 'paw' },
   OLD: { color: statusChecking, filled: false, icon: 'clock' },
   OFFLINE: { color: statusOffline, filled: false, icon: 'wifiOff' },
@@ -28,14 +48,22 @@ export const MARKER_STYLE: Record<MarkerKind, MarkerStyle> = {
   HOME: { color: statusOffline, filled: false, icon: 'house' },
   PIN: { color: primary, filled: true, icon: 'pin' },
   ME: { color: primary, filled: true, icon: 'user' },
+  // Drawn as plain dots, below. Only the panel has them.
+  CORNER: { color: primary, filled: false, icon: 'pin' },
+  MIDDLE: { color: primary, filled: false, icon: 'pin' },
 };
 
 export const TRACK_COLOR = primary;
+/** The perimeter. Not the color of the track, nor of any state. */
+export const AREA_COLOR = text;
 export const MARKER_SIZE = 40;
 
 /** The middle of the element is the place on the map. The name hangs under it. */
-export function markerElement({ kind, label, name, selected }: MapMarker): HTMLElement {
-  const { color, filled, icon } = MARKER_STYLE[kind];
+export function markerElement(item: MapMarker): HTMLElement {
+  const { kind, label, name, selected, isOld } = item;
+  if (isHandle(kind)) return handleElement(kind, item);
+  const { color, icon, filled: isFilled } = MARKER_STYLE[kind];
+  const filled = isFilled && !isOld;
   const element = document.createElement('div');
   element.dataset.marker = kind;
   element.title = label;
@@ -75,6 +103,37 @@ export function markerElement({ kind, label, name, selected }: MapMarker): HTMLE
   return element;
 }
 
+/** Small on the screen, but the place that can be touched is as big as a marker. */
+function handleElement(kind: HandleKind, { label, selected }: MapMarker): HTMLElement {
+  const element = document.createElement('div');
+  element.dataset.marker = kind;
+  element.title = label;
+  Object.assign(element.style, {
+    display: 'grid',
+    placeItems: 'center',
+    width: `${HANDLE_SIZE}px`,
+    height: `${HANDLE_SIZE}px`,
+    cursor: 'grab',
+  });
+  const dot = document.createElement('span');
+  const size = kind === 'CORNER' ? 18 : 12;
+  Object.assign(dot.style, {
+    boxSizing: 'border-box',
+    width: `${size}px`,
+    height: `${size}px`,
+    borderRadius: '50%',
+    border: `3px solid ${selected ? surface : primary}`,
+    background: selected ? primary : surface,
+    boxShadow: selected ? `0 0 0 3px ${primary}` : '0 0 0 1.5px #fff, 0 1px 4px rgb(0 0 0 / 60%)',
+    opacity: kind === 'CORNER' ? '1' : '0.75',
+  });
+  element.append(dot);
+  return element;
+}
+
+const HANDLE_SIZE = 32;
+export const markerSize = (kind: MarkerKind) => (isHandle(kind) ? HANDLE_SIZE : MARKER_SIZE);
+
 export function clusterElement(count: number): HTMLElement {
   const element = document.createElement('div');
   element.dataset.marker = 'CLUSTER';
@@ -97,6 +156,6 @@ export function clusterElement(count: number): HTMLElement {
 }
 
 /** What the element depends on. When it is the same, only the place is changed. */
-export function looks({ kind, label, name, selected }: MapMarker): string {
-  return [kind, label, name, selected].join('|');
+export function looks({ kind, label, name, selected, isOld, draggable }: MapMarker): string {
+  return [kind, label, name, selected, isOld, draggable].join('|');
 }

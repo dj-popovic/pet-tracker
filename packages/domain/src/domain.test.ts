@@ -9,6 +9,8 @@ import {
   formatAgo,
   formatDate,
   formatDateTime,
+  formatDuration,
+  formatMeters,
   localToday,
   microchipWarning,
   parseDate,
@@ -29,6 +31,26 @@ function hours(date: string) {
 }
 
 describe('dates', () => {
+  test('how long an alarm lasts, and how far the pet is', () => {
+    const start = '2026-05-31T10:00:00Z';
+    const lasts = (minutes: number) => formatDuration(start, Date.parse(start) + minutes * 60_000);
+    expect([0, 12, 60, 185, 3000].map(lasts)).toEqual([
+      'manje od minuta',
+      '12 min',
+      '1 h',
+      '3 h 5 min',
+      '2 dana',
+    ]);
+    // The clock of this device may be a little behind.
+    expect(lasts(-1)).toBe('manje od minuta');
+    expect([62.5, 340, 1000, 1250].map(formatMeters)).toEqual([
+      '62,5 m',
+      '340 m',
+      '1 km',
+      '1,3 km',
+    ]);
+  });
+
   test('a day in Belgrade as moments, also when the clock changes', () => {
     expect(hours('2026-06-15')).toEqual(['2026-06-14T22:00:00.000Z', 24]);
     expect(hours('2026-12-15')).toEqual(['2026-12-14T23:00:00.000Z', 24]);

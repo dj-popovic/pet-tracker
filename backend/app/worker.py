@@ -1,4 +1,6 @@
-"""Background process: reports that it is alive, and keeps devices and positions in step."""
+"""Background process: watches the time limits of perimeters, keeps devices and positions in
+step, and reports that it is alive.
+"""
 
 import asyncio
 import logging
@@ -14,12 +16,13 @@ from app.config import get_settings
 from app.db import SessionLocal, engine
 from app.logs import configure_logging
 from app.models import WorkerHeartbeat
-from app.services import rate_limit, tracking
+from app.services import perimeter, rate_limit, tracking
 from app.services.traccar import Traccar, open_traccar
 
 logger = logging.getLogger(__name__)
 
 TICK_SECONDS = 15
+WATCH_SECONDS = 5
 SYNC_SECONDS = 60
 CATCH_UP_SECONDS = 5 * 60
 
@@ -98,10 +101,13 @@ async def main() -> None:
         loop.add_signal_handler(sig, stop.set)
     logger.info("worker started")
     catch_up = CatchUp()
+    pace = perimeter.Pace()
     async with open_traccar() as traccar:
         # Separate, so that a slow Traccar does not hold up the rest.
         await asyncio.gather(
             _repeat("tick", TICK_SECONDS, stop, tick),
+            _repeat("perimeter", WATCH_SECONDS, stop, perimeter.sweep),
+            _repeat("pace", WATCH_SECONDS, stop, lambda: pace.run(traccar)),
             _repeat("sync", SYNC_SECONDS, stop, lambda: tracking.sync_devices(traccar)),
             _repeat("catch_up", CATCH_UP_SECONDS, stop, lambda: catch_up.run(traccar)),
         )

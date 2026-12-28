@@ -3,8 +3,8 @@
 A scenario is a list of what the collar sends, in the order of sending. Everything is counted
 from the pet's home, in meters and seconds, so the same scenario works for every collar.
 
-The expected results that mention alarms are checked from phase 4 on, when the server has
-perimeters. Demo perimeters will be circles of 60 m around the home.
+The expected results that mention alarms are checked in backend/tests/test_perimeter.py. The
+demo perimeters are circles of 60 m around the home.
 """
 
 import math

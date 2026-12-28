@@ -1,14 +1,17 @@
 import {
+  getPerimeter,
   getPetDetails,
   listPositions,
   unwrap,
   type HistoryOut,
+  type PerimeterOut,
   type PositionOut,
 } from '@pet-tracker/api-client';
 import {
   addDays,
   dayBounds,
   exactPoints,
+  perimeterAreas,
   formatDate,
   formatDateTime,
   localToday,
@@ -37,6 +40,10 @@ export function HistoryPage() {
   const pet = useQuery({
     queryKey: ['pets', id],
     queryFn: () => unwrap(getPetDetails({ path: { pet_id: id } })),
+  });
+  const perimeter = useQuery({
+    queryKey: ['perimeter', id],
+    queryFn: () => unwrap(getPerimeter({ path: { pet_id: id } })),
   });
   const history = useQuery({
     queryKey: ['history', id, from, to],
@@ -83,7 +90,9 @@ export function HistoryPage() {
         <DateRange key={`${from}${to}`} from={from} to={to} onChange={setPeriod} />
       </div>
       <QueryView query={history}>
-        {(data) => <Track key={`${id}${from}${to}`} history={data} />}
+        {(data) => (
+          <Track key={`${id}${from}${to}`} history={data} perimeter={perimeter.data ?? null} />
+        )}
       </QueryView>
     </Page>
   );
@@ -133,7 +142,14 @@ const SPEEDS = [1, 4, 16];
 /** Shows this many points in a second at the lowest speed. */
 const STEPS_PER_SECOND = 4;
 
-function Track({ history }: { history: HistoryOut }) {
+function Track({
+  history,
+  perimeter,
+}: {
+  history: HistoryOut;
+  /** The one that is valid now. */
+  perimeter: PerimeterOut | null;
+}) {
   const points = useMemo(() => exactPoints(history.points), [history]);
   const track = useMemo(() => trackParts(points), [points]);
   const [index, setIndex] = useState(points.length - 1);
@@ -173,7 +189,10 @@ function Track({ history }: { history: HistoryOut }) {
         : [],
     [point],
   );
-  const content = useMemo(() => ({ markers, track }), [markers, track]);
+  const content = useMemo(
+    () => ({ markers, track, areas: perimeterAreas({ perimeter }) }),
+    [markers, track, perimeter],
+  );
   const rough = history.points.length - points.length;
 
   if (!point) {

@@ -3,6 +3,7 @@ import {
   describePet,
   exactPoints,
   localToday,
+  perimeterAreas,
   PET_STATUS,
   petMarkers,
   trackParts,
@@ -91,6 +92,7 @@ function TodayMap({ pet, now }: { pet: LivePetOut; now: number }) {
   }
   const content = useStable({
     markers,
+    areas: perimeterAreas(pet),
     track: trackParts(points).map((part) => part.map(({ lat, lon }) => ({ lat, lon }))),
   });
   return (

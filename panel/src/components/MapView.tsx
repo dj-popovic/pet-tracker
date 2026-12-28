@@ -6,7 +6,7 @@ import {
   type WebMap,
 } from '@pet-tracker/web-map';
 import { Satellite } from 'lucide-react';
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button, Loading, Notice } from './ui';
 
 const googleKey = import.meta.env.VITE_GOOGLE_MAPS_KEY as string | undefined;
@@ -19,6 +19,7 @@ type MapProps = {
   focusKey: string;
   onSelect?: MapOptions['onSelect'];
   onClick?: MapOptions['onClick'];
+  onDrag?: MapOptions['onDrag'];
   className?: string;
   /** Shown over the map. */
   children?: ReactNode;
@@ -40,6 +41,7 @@ function LoadedMap({
   focusKey,
   onSelect,
   onClick,
+  onDrag,
   className = 'h-full',
   children,
   onRetry,
@@ -50,8 +52,12 @@ function LoadedMap({
   const [satellite, setSatellite] = useState(false);
   const selected = useEffectEvent((id: string) => onSelect?.(id));
   const clicked = useEffectEvent((place: LatLon) => onClick?.(place));
+  const dragged = useEffectEvent((id: string, place: LatLon, ended: boolean) =>
+    onDrag?.(id, place, ended),
+  );
   const selectable = onSelect !== undefined;
   const clickable = onClick !== undefined;
+  const draggable = onDrag !== undefined;
 
   useEffect(() => {
     if (!element.current) return;
@@ -62,6 +68,7 @@ function LoadedMap({
       googleMapId,
       onSelect: selectable ? (id) => selected(id) : undefined,
       onClick: clickable ? (place) => clicked(place) : undefined,
+      onDrag: draggable ? (id, place, ended) => dragged(id, place, ended) : undefined,
     }).then(
       (value) => {
         if (closed) return value.destroy();
@@ -75,7 +82,7 @@ function LoadedMap({
       created?.destroy();
       setMap(null);
     };
-  }, [selectable, clickable]);
+  }, [selectable, clickable, draggable]);
 
   useEffect(() => map?.show({ ...content, satellite }), [map, content, satellite]);
 
@@ -126,4 +133,10 @@ function LoadedMap({
       </div>
     </section>
   );
+}
+
+/** The same object while the content is the same, so that the map is not drawn for nothing. */
+export function useStable<T>(value: T): T {
+  const text = JSON.stringify(value);
+  return useMemo(() => JSON.parse(text) as T, [text]);
 }

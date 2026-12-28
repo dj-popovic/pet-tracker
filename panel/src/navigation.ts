@@ -18,7 +18,7 @@ export type Page = { path: string; label: string; icon: LucideIcon; phase?: numb
 
 export const PAGES: Page[] = [
   { path: '/', label: 'Mapa uživo', icon: Map },
-  { path: '/alarmi', label: 'Alarmi', icon: Siren, phase: 4 },
+  { path: '/alarmi', label: 'Alarmi', icon: Siren },
   { path: '/ljubimci', label: 'Ljubimci', icon: PawPrint },
   { path: '/vlasnici', label: 'Vlasnici', icon: Users },
   { path: '/oprema', label: 'Uređaji i ogrlice', icon: Radio },
@@ -30,6 +30,6 @@ export const PAGES: Page[] = [
 /** Hidden from operators here. The server refuses them as well. */
 export const ADMIN_PAGES: Page[] = [
   { path: '/korisnici', label: 'Korisnici', icon: UserCog },
-  { path: '/podesavanja', label: 'Podešavanja', icon: Settings, phase: 4 },
+  { path: '/podesavanja', label: 'Podešavanja', icon: Settings, phase: 7 },
   { path: '/audit-log', label: 'Audit log', icon: ScrollText, phase: 7 },
 ];

@@ -91,6 +91,14 @@ class Traccar:
         body = {"deviceId": device_id, "type": "positionSingle"}
         await self._call("POST", "/api/commands/send", json=body)
 
+    async def set_interval(self, device_id: int, seconds: int) -> None:
+        body = {
+            "deviceId": device_id,
+            "type": "positionPeriodic",
+            "attributes": {"frequency": seconds},
+        }
+        await self._call("POST", "/api/commands/send", json=body)
+
     async def ping(self) -> None:
         await self._call("GET", "/api/server", timeout=2)
 

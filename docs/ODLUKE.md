@@ -63,22 +63,29 @@ pripada ljubimcu koji je bio zadužen u trenutku `fix_time`. Token za Traccar id
 - Za fazu 7: Traccar nema podešavanje koje briše stare pozicije, pa brisanje posle isteka roka mora
   da obuhvati i njegovu bazu.
 
-## Predloženo, potvrditi pre navedene faze
+## Urađeno u fazi 4
 
-| Faza | Predlog                                                                                 |
-| ---- | --------------------------------------------------------------------------------------- |
-| 4    | Rok od 3 minuta u stanju SUSPECT ne prekida pozicija iz granične zone                   |
-| 4    | Iz UNKNOWN jedan glas INSIDE vodi u INSIDE, a OUTSIDE ide redovnim putem                |
-| 4    | `jitter` šalje tačnost od najmanje 10 m                                                 |
-| 4    | Nov alarm „Nema GPS lokacije“ kada je ogrlica na mreži, a nema GPS                      |
-| 5    | Pauza ukupno najviše 12 h za vlasnika; duže samo operater                               |
-| 5    | Dok je ljubimac LOST, važi samo alarm za nestanak                                       |
-| 6    | Ponovni izlazak dok je alarm otvoren ponovo pokreće eskalaciju                          |
-| 6    | Provera posle 15 minuta važi i kada alarm preuzme operater                              |
-| 6    | WALK_OVERDUE se eskalira pozivom                                                        |
-| 6    | Jedan niz poziva po ljubimcu, i kada ima više kritičnih alarma                          |
-| 6    | LOW_BATTERY na 10% podiže ozbiljnost postojećeg alarma                                  |
-| 6    | Kada alarm preuzme rezervni kontakt, pitanje posle 15 minuta ide vlasniku, pa operateru |
-| 6    | Pozivi na 10 minuta traju sat vremena računato od +17 min                               |
+Prihvaćeno: rok od 3 minuta u stanju SUSPECT ne prekida pozicija iz granične zone. Iz UNKNOWN jedan
+glas INSIDE vodi u INSIDE, a OUTSIDE ide redovnim putem. `jitter` šalje tačnost od najmanje 10 m.
 
-Otvoreno: da li praćenje staje kada je ugovor SUSPENDED ili ENDED.
+- Perimetar crta i menja zaposleni, a vlasnik ga vidi na mapi. Svaka izmena je nova verzija.
+- Rok od 3 minuta se računa po satu servera. Ako ogrlica ne prima komandu za češće slanje, rok je 1,5
+  puta njen interval, ali nikad manje od 3 minuta.
+- Dok je ljubimac u stanju SUSPECT ili OUTSIDE, ogrlica koja to podržava šalje na 10 sekundi, a posle
+  se vraća na svoj interval.
+- Nepotvrđen alarm postaje potvrđen kada stigne sledeća pozicija napolju.
+- Ponovni izlazak dok je alarm otvoren upisuje se u isti alarm.
+- Alarm se sam zatvara 10 minuta posle povratka, i kada se ogrlica u međuvremenu ne javi.
+- Dok je ljubimac napolju, alarm može da se zatvori samo kao lažni. Tada provera kreće od početka.
+- Zaduženje i povraćaj ogrlice vraćaju stanje na UNKNOWN, a otvoren alarm ostaje.
+- Stanje „Van perimetra“ i „Provera lokacije“ ostaje vidljivo i kada se ogrlica ne javlja. „Kod
+  kuće“ piše samo dok je lokacija sveža. Marker stare lokacije nikad nije popunjen bojom.
+- Upozorenje o lažnim alarmima važi i za poligon čija je površina manja od kruga od 50 m.
+- Pragovi imaju podrazumevane vrednosti u kodu. Red `perimeter.<ime>` u tabeli `app_settings` ih
+  menja, a ekran za to stiže u fazi 7.
+- Alarmi postoje u bazi i u panelu. Zvuk, crvena kartica, push, pozivi i ekran alarma na telefonu su
+  faza 6. Pauza perimetra je faza 5.
+
+## Otvoreno
+
+Sve što nije odlučeno, uz predloge za faze 5 i 6, stoji u `docs/OTVORENA-PITANJA.md`.

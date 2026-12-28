@@ -10,19 +10,19 @@ from typing import Annotated
 from fastapi import APIRouter, Query, Request, WebSocket, WebSocketDisconnect
 from pydantic import AwareDatetime, BaseModel, ValidationError
 from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import SESSION_COOKIE, ClientIp, CurrentUser
 from app.clock import utcnow
 from app.config import get_settings
 from app.db import Db, SessionLocal
-from app.errors import ApiError, not_authenticated, not_found
-from app.models import Device, DeviceAssignment, Pet, Position, Role, User
+from app.errors import ApiError, not_authenticated
+from app.models import Device, DeviceAssignment, Position, Role
 from app.schemas.common import invalid
 from app.schemas.tracking import HistoryOut, LiveMessage, LiveOut
 from app.services import audit, auth, rate_limit
 from app.services.live import Connection, hub, live_pets, position_out, visible
-from app.services.permissions import Permission, ensure_access
+from app.services.permissions import Permission
+from app.services.records import get_pet
 from app.services.secrets import same
 from app.services.traccar import ForwardedPosition, TraccarDep, TraccarError
 from app.services.tracking import ingest
@@ -37,14 +37,6 @@ MAX_PERIOD = timedelta(days=31, hours=1)
 MAX_POINTS = 5000
 LOGIN_TIMEOUT_S = 10
 PING_EVERY_S = 20
-
-
-async def _pet(db: AsyncSession, pet_id: uuid.UUID, user: User, permission: Permission) -> Pet:
-    pet = await db.get(Pet, pet_id)
-    if pet is None:
-        raise not_found()
-    ensure_access(user.role, user.id, permission, resource_owner_id=pet.owner.user_id)
-    return pet
 
 
 @router.get("/live/positions")
@@ -64,7 +56,7 @@ async def list_positions(
     until: Annotated[AwareDatetime, Query(alias="to")],
 ) -> HistoryOut:
     """Oldest first. A long period is thinned out evenly."""
-    pet = await _pet(db, pet_id, user, Permission.HISTORY_VIEW)
+    pet = await get_pet(db, pet_id, user, Permission.HISTORY_VIEW)
     if until <= since:
         raise invalid({"to": "before_start"})
     if until - since > MAX_PERIOD:
@@ -94,7 +86,7 @@ async def list_positions(
 @router.post("/pets/{pet_id}/locate-now", status_code=202)
 async def locate_now(pet_id: uuid.UUID, db: Db, user: CurrentUser, traccar: TraccarDep) -> None:
     """Ask the collar for a new position. It arrives like any other, over the live channel."""
-    pet = await _pet(db, pet_id, user, Permission.LIVE_LOCATION_VIEW)
+    pet = await get_pet(db, pet_id, user, Permission.LIVE_LOCATION_VIEW)
     device = await db.scalar(
         select(Device)
         .join(DeviceAssignment)

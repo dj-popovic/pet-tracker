@@ -23,6 +23,7 @@ from app.models import (
     PetStatus,
     PhotoKind,
     ServiceContract,
+    StateReason,
     User,
 )
 from app.schemas.common import Page, PagingDep, Search, invalid, merge
@@ -42,7 +43,7 @@ from app.schemas.tracking import (
     DevicePatch,
     ReturnIn,
 )
-from app.services import audit
+from app.services import audit, perimeter
 from app.services.live import notify, offline_at
 from app.services.permissions import Permission
 from app.services.records import apply, get_pet, matches, save
@@ -99,6 +100,13 @@ async def _locked[M: (Device, Collar)](db: Db, model: type[M], row_id: uuid.UUID
     if row is None:
         raise not_found()
     return row
+
+
+async def _forget_place(db: Db, pet_id: uuid.UUID, actor: User) -> None:
+    """With another collar, or without one, the perimeter must not go on from the old place."""
+    state = await perimeter.lock_state(db, pet_id)
+    if state:
+        await perimeter.reset(db, state, StateReason.COLLAR_CHANGED, changed_by=actor.id)
 
 
 def _check_status(current: EquipmentStatus, new: EquipmentStatus) -> None:
@@ -255,6 +263,7 @@ async def assign_device(
     await db.flush()
     details = {"device_id": str(device.id), "pet_id": str(pet.id), "assignment_id": str(row.id)}
     audit.record(db, "device.assigned", actor_id=actor.id, ip=ip, details=details)
+    await _forget_place(db, pet.id, actor)
     await notify(db, pet.id)
     await db.commit()
     return _device_out(device, await _active(db, device.id))
@@ -276,6 +285,7 @@ async def return_device(
         (await _locked(db, Collar, row.collar_id)).status = body.status
     details = {"device_id": str(device.id), "pet_id": str(row.pet_id), "assignment_id": str(row.id)}
     audit.record(db, "device.returned", actor_id=actor.id, ip=ip, details=details)
+    await _forget_place(db, row.pet_id, actor)
     await notify(db, row.pet_id)
     await db.commit()
     return _device_out(device, None)

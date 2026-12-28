@@ -2,25 +2,47 @@ import { errorText, locateNow, type LivePetOut } from '@pet-tracker/api-client';
 import {
   formatAgo,
   formatDateTime,
+  placeState,
   POSITION_SOURCE,
   TRACKING,
   trackingState,
   type TrackingState,
 } from '@pet-tracker/domain';
 import { useMutation } from '@tanstack/react-query';
-import { BatteryMedium, Clock, LoaderCircle, Radio, RefreshCw, WifiOff } from 'lucide-react-native';
+import {
+  BatteryMedium,
+  Clock,
+  House,
+  LoaderCircle,
+  Radio,
+  RefreshCw,
+  Search,
+  TriangleAlert,
+  WifiOff,
+} from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import { session } from '@/session';
 import { Button, Notice, Txt } from './components';
 import { PetPicture } from './PetPicture';
 import { space, useColors } from './theme';
 
-const ICON = { FRESH: Radio, OLD: Clock, OFFLINE: WifiOff, WAITING: LoaderCircle };
+const ICON = {
+  OUTSIDE: TriangleAlert,
+  SUSPECT: Search,
+  INSIDE: House,
+  FRESH: Radio,
+  OLD: Clock,
+  OFFLINE: WifiOff,
+  WAITING: LoaderCircle,
+};
 
-/** The same icon and color as the marker on the map. */
+/** The same color as the marker on the map. */
 export function TrackingBadge({ state }: { state: TrackingState }) {
   const colors = useColors();
   const color = {
+    OUTSIDE: colors.statusOutside,
+    SUSPECT: colors.statusChecking,
+    INSIDE: colors.statusInside,
     FRESH: colors.text,
     OLD: colors.statusChecking,
     OFFLINE: colors.statusOffline,
@@ -60,9 +82,10 @@ export function PetHeader({ pet, now }: { pet: LivePetOut; now: number }) {
 /** When the place is from. An old place is never shown as the current one. */
 export function LastPlace({ pet, now }: { pet: LivePetOut; now: number }) {
   const { position, approximate, device } = pet;
-  const state = trackingState(pet, now);
+  const state = placeState(pet, now);
   const when = (time: string) => `${formatAgo(time, now)} (${formatDateTime(time)})`;
   const source = approximate?.source ? `, ${POSITION_SOURCE[approximate.source]}` : '';
+  const { perimeter } = pet;
   return (
     <>
       {position && state !== 'FRESH' && (
@@ -83,6 +106,11 @@ export function LastPlace({ pet, now }: { pet: LivePetOut; now: number }) {
           <Txt variant="note">Ogrlica se poslednji put javila</Txt>
           <Txt variant="label">{when(device.last_seen_at)}</Txt>
         </View>
+      )}
+      {!perimeter && (
+        <Notice kind="warning">
+          Perimetar još nije nacrtan, pa za sada nema alarma kada ljubimac izađe.
+        </Notice>
       )}
     </>
   );

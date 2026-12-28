@@ -1,9 +1,11 @@
-import type { LivePetOut } from '@pet-tracker/api-client';
-import { TRACKING, trackingState } from './live';
+import type { LivePetOut, Point } from '@pet-tracker/api-client';
+import { placeState, TRACKING, trackingState, type TrackingState } from './live';
 
 /** The markers of one pet: the last GPS place, and a newer approximate one if there is one. */
 export function petMarkers(pet: LivePetOut, now: number, selected: boolean) {
   const state = trackingState(pet, now);
+  const place = placeState(pet, now);
+  const isOld = place !== 'FRESH';
   const { position, approximate } = pet;
   const markers: PetMarker[] = [];
   if (position && state !== 'WAITING') {
@@ -12,7 +14,11 @@ export function petMarkers(pet: LivePetOut, now: number, selected: boolean) {
       kind: state,
       lat: position.lat,
       lon: position.lon,
-      label: `${pet.name}, ${TRACKING[state].toLowerCase()}`,
+      // An escape is also shown when the place is old, but never as if it was current.
+      label: [pet.name, TRACKING[state], isOld && state !== place && TRACKING[place]]
+        .filter(Boolean)
+        .join(', '),
+      isOld,
       name: pet.name,
       selected,
       accuracyM: selected ? position.accuracy_m : null,
@@ -35,11 +41,21 @@ export function petMarkers(pet: LivePetOut, now: number, selected: boolean) {
 
 type PetMarker = {
   id: string;
-  kind: 'FRESH' | 'OLD' | 'OFFLINE' | 'APPROXIMATE';
+  kind: Exclude<TrackingState, 'WAITING'> | 'APPROXIMATE';
   lat: number;
   lon: number;
   label: string;
   name: string;
   selected?: boolean;
+  isOld?: boolean;
   accuracyM: number | null;
 };
+
+/** The perimeter of one pet, for the map. */
+export function perimeterAreas({ perimeter }: Pick<LivePetOut, 'perimeter'>): PerimeterArea[] {
+  if (!perimeter) return [];
+  const { center, radius_m, points } = perimeter;
+  return [center && radius_m ? { center, radiusM: radius_m } : { points }];
+}
+
+type PerimeterArea = { center: Point; radiusM: number } | { points: Point[] };

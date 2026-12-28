@@ -104,3 +104,18 @@ export function formatAge(
     .join(' i ');
   return pet.birth_date_is_approximate ? `oko ${text}` : text;
 }
+
+/** "12 min", "3 h 5 min". For how long an alarm is open. */
+export function formatDuration(from: string, to: number): string {
+  const minutes = Math.max(0, Math.floor((to - Date.parse(from)) / 60_000));
+  if (minutes < 1) return 'manje od minuta';
+  const hours = Math.floor(minutes / 60);
+  if (hours === 0) return `${minutes} min`;
+  if (hours >= 48) return plural(Math.floor(hours / 24), 'dan', 'dana', 'dana');
+  return minutes % 60 === 0 ? `${hours} h` : `${hours} h ${minutes % 60} min`;
+}
+
+export function formatMeters(meters: number): string {
+  if (meters >= 1000) return `${(meters / 1000).toFixed(1).replace('.', ',').replace(',0', '')} km`;
+  return `${String(Math.round(meters * 10) / 10).replace('.', ',')} m`;
+}

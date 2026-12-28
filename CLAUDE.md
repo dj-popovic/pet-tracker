@@ -2,6 +2,7 @@
 
 GPS praćenje kućnih ljubimaca: mobilna aplikacija, interni panel i server.
 Specifikacija je u `docs/SPECIFIKACIJA.md`, a dogovorene izmene u `docs/ODLUKE.md`.
+Nerešena pitanja su u `docs/OTVORENA-PITANJA.md`: novo upiši tamo, a rešeno preseli u odluke.
 Ako se razlikuju, važe odluke.
 
 ## Pravila rada
@@ -47,7 +48,7 @@ Mobilna aplikacija: `docs/TELEFON.md`.
 # Baza samo za testove. Testovi u njoj brišu i prave bazu `pet_tracker_test`.
 docker run -d --name pt-test-db -p 127.0.0.1:5433:5432 \
   -e POSTGRES_USER=test -e POSTGRES_PASSWORD=test postgis/postgis:18-3.6
-cd backend && uv run pytest && uv run ruff check . && uv run ruff format --check .
+cd backend && uv run pytest -n auto && uv run ruff check . && uv run ruff format --check .
 
 pnpm install && pnpm lint && pnpm typecheck && pnpm test
 
@@ -59,7 +60,7 @@ Prijava je ograničena na 5 pogrešnih pokušaja za 15 minuta po nalogu i adresi
 
 ## Migracije
 
-Pokreću se same pri `docker compose up`. Nova migracija, iz `backend/`, prema bazi koju prave testovi (prvo pokreni `uv run pytest`):
+Pokreću se same pri `docker compose up`. Nova migracija, iz `backend/`, prema bazi koju prave testovi (prvo pokreni `uv run pytest tests/test_system.py`):
 
 ```bash
 export DATABASE_URL=postgresql+psycopg://test:test@127.0.0.1:5433/pet_tracker_test
@@ -84,6 +85,11 @@ Pregledaj generisan fajl. Alembic ne primećuje izmene `CHECK` ograničenja.
 - `packages/domain`: zajedničko za panel i telefon. Forme (`forms.ts`), srpski nazivi, datumi i
   podsetnici. Novo polje se dodaje tu, pa ga dobiju oba.
 - `backend/app/services/tracking.py`: prijem pozicija, uređaji u Traccaru, propuštene pozicije.
+- `backend/app/services/perimeter.py`: poglavlje 6. Pravila su čiste funkcije (`classify`,
+  `next_standing`), a stanje se menja samo pod zaključanim redom (`lock_state`). Testovi:
+  `backend/tests/test_perimeter.py`.
+- `backend/app/services/alarms.py`: otvaranje, vremenska linija i zatvaranje alarma.
+- `packages/domain/src/perimeter.ts`: crtanje perimetra. Ekran je `panel/src/pages/PerimeterPage.tsx`.
 - `backend/app/services/live.py`: veza uživo. Baza javlja promenu (`pg_notify`), a API je šalje
   samo onima koji smeju da je vide.
 - `packages/domain/src/live.ts`: ista veza na strani panela i telefona, i stanja na mapi.

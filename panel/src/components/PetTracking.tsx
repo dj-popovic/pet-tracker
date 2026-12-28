@@ -1,5 +1,6 @@
 import {
   createContract,
+  getPerimeter,
   listContracts,
   listDevices,
   unwrap,
@@ -14,7 +15,9 @@ import {
   CONTRACT_STATUS,
   formatDate,
   formatDateTime,
+  formatMeters,
   localToday,
+  plural,
   toBody,
   toPatch,
   toValues,
@@ -57,6 +60,54 @@ export function PetLocation({ petId }: { petId: string }) {
           {pet && <LocateButton pet={pet} />}
         </div>
       </div>
+    </Card>
+  );
+}
+
+/** The size, and a warning when there is none: such a pet has no alarms. */
+export function PetPerimeter({ petId }: { petId: string }) {
+  const perimeter = useQuery({
+    queryKey: ['perimeter', petId],
+    queryFn: () => unwrap(getPerimeter({ path: { pet_id: petId } })),
+  });
+  const { pets } = useLive();
+  const isTracked = pets?.some((item) => item.pet_id === petId) ?? false;
+  const link = `/ljubimci/${petId}/perimetar`;
+  return (
+    <Card title="Perimetar">
+      <QueryView query={perimeter}>
+        {(data) =>
+          data ? (
+            <div className="flex flex-col gap-4">
+              <Details
+                stacked
+                rows={[
+                  ['Naziv', data.name],
+                  [
+                    'Oblik',
+                    data.radius_m
+                      ? `Krug, poluprečnik ${formatMeters(data.radius_m)}`
+                      : `Poligon, ${plural(data.points.length, 'tačka', 'tačke', 'tačaka')}`,
+                  ],
+                  ['Tolerancija', formatMeters(data.buffer_m)],
+                  ['Nacrtan', formatDateTime(data.created_at)],
+                ]}
+              />
+              <ButtonLink kind="secondary" to={link}>
+                Izmeni perimetar
+              </ButtonLink>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4">
+              <Notice kind="warning">
+                Perimetar nije nacrtan, pa nema alarma kada ljubimac izađe
+                {isTracked ? ', iako već nosi ogrlicu' : ''}.
+              </Notice>
+              <ButtonLink to={link}>Nacrtaj perimetar</ButtonLink>
+            </div>
+          )
+        }
+      </QueryView>
     </Card>
   );
 }

@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.clock import utcnow
 from app.db import SessionLocal
 from app.models import Device, DeviceAssignment, EquipmentStatus, Point, Position, PositionSource
+from app.services import perimeter
 from app.services.live import notify
 from app.services.traccar import Traccar, TraccarDevice, TraccarError, TraccarPosition
 
@@ -52,10 +53,15 @@ def _battery(position: TraccarPosition) -> int | None:
     return round(level)
 
 
-async def _pet_at(db: AsyncSession, device_id: uuid.UUID, moment: datetime) -> uuid.UUID | None:
-    """Whose device it was then: a late position belongs to the pet that wore the device."""
-    return await db.scalar(
-        select(DeviceAssignment.pet_id)
+async def _worn_at(
+    db: AsyncSession, device_id: uuid.UUID, moment: datetime
+) -> tuple[uuid.UUID, bool] | None:
+    """Whose device it was then: a late position belongs to the pet that wore the device.
+
+    Also says whether that pet still wears it.
+    """
+    row = await db.execute(
+        select(DeviceAssignment.pet_id, DeviceAssignment.returned_at.is_(None))
         .where(
             DeviceAssignment.device_id == device_id,
             DeviceAssignment.assigned_at <= moment,
@@ -64,10 +70,12 @@ async def _pet_at(db: AsyncSession, device_id: uuid.UUID, moment: datetime) -> u
         .order_by(DeviceAssignment.assigned_at.desc())
         .limit(1)
     )
+    found = row.one_or_none()
+    return (found[0], found[1]) if found else None
 
 
 async def ingest(db: AsyncSession, traccar_device_id: int, position: TraccarPosition) -> Outcome:
-    """Store one position. Safe to repeat. The caller commits."""
+    """Store one position and check the perimeter. Safe to repeat. The caller commits."""
     # Locked, so that two positions of the same device are handled one after the other.
     device = await db.scalar(
         select(Device).where(Device.traccar_device_id == traccar_device_id).with_for_update()
@@ -94,9 +102,10 @@ async def ingest(db: AsyncSession, traccar_device_id: int, position: TraccarPosi
         location = Point(lat=position.latitude, lon=position.longitude)
     except ValueError:
         return Outcome.BAD_LOCATION
-    pet_id = await _pet_at(db, device.id, position.fix_time)
-    if pet_id is None:
+    worn = await _worn_at(db, device.id, position.fix_time)
+    if worn is None:
         return Outcome.NOT_ASSIGNED
+    pet_id, still_worn = worn
     stored = await db.scalar(
         insert(Position)
         .values(
@@ -115,10 +124,12 @@ async def ingest(db: AsyncSession, traccar_device_id: int, position: TraccarPosi
             raw=position.model_dump(mode="json", by_alias=True),
         )
         .on_conflict_do_nothing(index_elements=[Position.device_id, Position.fix_time])
-        .returning(Position.id)
+        .returning(Position)
     )
     if stored and position.valid:
         device.last_fix_at = max(device.last_fix_at or position.fix_time, position.fix_time)
+        if still_worn:
+            await perimeter.evaluate(db, stored)
     await notify(db, pet_id)
     return Outcome.STORED if stored else Outcome.DUPLICATE
 
@@ -180,9 +191,9 @@ async def _refresh_last_seen(db: AsyncSession, devices: Iterable[TraccarDevice])
         )
         if device_id is None:
             continue
-        pet_id = await _pet_at(db, device_id, now)
-        if pet_id:
-            await notify(db, pet_id)
+        worn = await _worn_at(db, device_id, now)
+        if worn:
+            await notify(db, worn[0])
 
 
 async def catch_up(traccar: Traccar, since: datetime) -> int:

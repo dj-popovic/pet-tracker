@@ -70,6 +70,8 @@ const MESSAGES: Record<string, string> = {
     'Praćenje može da počne tek kada ljubimac ima sliku cele životinje. Dodajte je i označite.',
   contract_exists: 'Ljubimac već ima ugovor koji nije završen.',
   traccar_unavailable: 'Servis za praćenje trenutno ne odgovara. Pokušajte ponovo za minut.',
+  pet_is_outside:
+    'Ljubimac je još van perimetra, pa alarm može da se zatvori samo kao lažni. Ako se vratio, sačekajte sledeću lokaciju.',
   no_device: 'Ljubimac trenutno ne nosi uređaj.',
   locate_not_supported: 'Ova ogrlica ne može da pošalje lokaciju na zahtev.',
   locate_too_soon: 'Nova lokacija može da se zatraži jednom u minutu. Sačekajte malo.',
@@ -88,6 +90,8 @@ const FIELD_MESSAGES: Record<string, string> = {
   float_type: REQUIRED,
   date_type: REQUIRED,
   enum: REQUIRED,
+  too_few_points: 'Oblik mora da ima najmanje tri tačke.',
+  not_a_simple_shape: 'Ivice oblika se seku. Pomerite tačke tako da se ne ukrštaju.',
   literal_error: REQUIRED,
   string_too_long: 'Tekst je predugačak.',
   phone_invalid: 'Broj telefona nije ispravan. Primer: 064 123 4567.',

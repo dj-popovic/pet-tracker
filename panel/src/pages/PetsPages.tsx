@@ -26,10 +26,11 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PawPrint, Plus, Users } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { PetAlarms } from '../components/Alarms';
 import { Details, PhoneLink } from '../components/Details';
 import { RecordList } from '../components/List';
 import { Page, QueryView } from '../components/Page';
-import { PetCollar, PetContracts, PetLocation } from '../components/PetTracking';
+import { PetCollar, PetContracts, PetLocation, PetPerimeter } from '../components/PetTracking';
 import { Photos } from '../components/Photos';
 import { RecordForm } from '../components/RecordForm';
 import { Badge, ButtonLink, Card, Notice } from '../components/ui';
@@ -227,7 +228,9 @@ export function PetPage() {
                 <Badge tone={STATUS_TONE[data.status]}>{PET_STATUS[data.status]}</Badge>
               </Card>
               <PetLocation petId={id} />
+              <PetPerimeter petId={id} />
               <PetCollar pet={data} />
+              <PetAlarms petId={id} />
               <Card title="Vlasnik">
                 <p className="mb-1 font-medium">
                   {data.owner.first_name} {data.owner.last_name}

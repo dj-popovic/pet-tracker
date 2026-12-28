@@ -1,6 +1,7 @@
 import { errorText, type LivePetOut } from '@pet-tracker/api-client';
 import {
   matchesPet,
+  perimeterAreas,
   petMarkers,
   TRACKING,
   trackingState,
@@ -12,8 +13,9 @@ import { ArrowLeft, Maximize, PawPrint, Search } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { PhoneLink } from '../components/Details';
-import { MapView } from '../components/MapView';
+import { MapView, useStable } from '../components/MapView';
 import { PetPicture } from '../components/PetPicture';
+import { OpenAlarms } from '../components/Alarms';
 import { LocateButton, TrackingBadge, TrackingDetails } from '../components/Tracking';
 import { Button, ButtonLink, EmptyState, Loading, Notice } from '../components/ui';
 import { liveFeed, useLive } from '../live';
@@ -109,7 +111,11 @@ export function LiveMapPage() {
       </div>
       <MapView
         label="Mapa sa ljubimcima"
-        content={useStable({ markers, cluster: true })}
+        content={useStable({
+          markers,
+          areas: selected ? perimeterAreas(selected) : [],
+          cluster: true,
+        })}
         focus={focus}
         focusKey={focusKey}
         onSelect={(id) => {
@@ -139,12 +145,6 @@ export function LiveMapPage() {
       </MapView>
     </div>
   );
-}
-
-/** The same object while the content is the same, so that the map is not drawn for nothing. */
-function useStable<T>(value: T): T {
-  const text = JSON.stringify(value);
-  return useMemo(() => JSON.parse(text) as T, [text]);
 }
 
 function Chip({
@@ -237,6 +237,7 @@ function Selected({ pet, now, onClose }: { pet: LivePetOut; now: number; onClose
           <TrackingBadge state={trackingState(pet, now)} />
         </div>
       </div>
+      <OpenAlarms alarms={pet.alarms} />
       <TrackingDetails pet={pet} now={now} />
       <p>
         {pet.owner_name}, <PhoneLink phone={pet.owner_phone} />

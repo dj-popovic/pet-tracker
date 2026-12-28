@@ -1,5 +1,6 @@
 import {
   matchesPet,
+  perimeterAreas,
   petMarkers,
   TRACKING,
   trackingState,
@@ -41,7 +42,11 @@ export default function LiveMapScreen() {
   const shown = found.filter((item) => state === 'ALL' || item.state === state);
   const selected = shown.find(({ pet }) => pet.pet_id === selectedId)?.pet;
   const markers = shown.flatMap(({ pet }) => petMarkers(pet, now, pet === selected));
-  const content = useStable({ markers, cluster: true });
+  const content = useStable({
+    markers,
+    areas: selected ? perimeterAreas(selected) : [],
+    cluster: true,
+  });
 
   if (!pets) return <LiveWaiting error={error} />;
   const count = (key: TrackingState) => found.filter((item) => item.state === key).length;

@@ -21,8 +21,22 @@ from sqlalchemy.orm import aliased
 from app.clock import utcnow
 from app.config import get_settings
 from app.db import SessionLocal
-from app.models import DEFAULT_INTERVAL_S, Device, DeviceAssignment, Owner, Pet, Position, User
-from app.schemas.tracking import LiveDeviceOut, LiveMessage, LivePetOut, PositionOut
+from app.models import (
+    DEFAULT_INTERVAL_S,
+    Alarm,
+    AlarmStatus,
+    Device,
+    DeviceAssignment,
+    Owner,
+    Perimeter,
+    PerimeterState,
+    Pet,
+    Position,
+    User,
+)
+from app.schemas.perimeter import AlarmBrief, PerimeterOut
+from app.schemas.positions import PositionOut
+from app.schemas.tracking import LiveDeviceOut, LiveMessage, LivePetOut
 from app.services import photos
 from app.services.permissions import Permission, Scope, scope_for
 
@@ -60,6 +74,21 @@ def position_out(position: Position) -> PositionOut:
     )
 
 
+def perimeter_out(drawn: Perimeter, state: PerimeterState) -> PerimeterOut:
+    return PerimeterOut(
+        id=drawn.id,
+        name=drawn.name,
+        shape=drawn.shape,
+        center=drawn.center,
+        radius_m=drawn.radius_m,
+        points=[] if drawn.center else drawn.geom,
+        buffer_m=drawn.buffer_m,
+        created_at=drawn.created_at,
+        state=state.state,
+        position_state=state.pet_position_state,
+    )
+
+
 async def live_pets(
     db: AsyncSession, *, owner: User | None = None, pet_ids: Iterable[uuid.UUID] | None = None
 ) -> list[tuple[uuid.UUID, LivePetOut]]:
@@ -82,10 +111,16 @@ async def live_pets(
 
     exact, rough = _last(True), _last(False)
     query = (
-        select(DeviceAssignment, exact, rough)
+        select(DeviceAssignment, exact, rough, Perimeter, PerimeterState)
         .join(Pet, Pet.id == DeviceAssignment.pet_id)
         .join(exact, true(), isouter=True)
         .join(rough, true(), isouter=True)
+        .join(
+            Perimeter,
+            and_(Perimeter.pet_id == DeviceAssignment.pet_id, Perimeter.is_current),
+            isouter=True,
+        )
+        .join(PerimeterState, PerimeterState.pet_id == Perimeter.pet_id, isouter=True)
         .where(DeviceAssignment.returned_at.is_(None))
         .order_by(Pet.name, Pet.id)
         # The device changes all the time, and a session may hold an older copy.
@@ -96,10 +131,28 @@ async def live_pets(
     if pet_ids is not None:
         query = query.where(DeviceAssignment.pet_id.in_(list(pet_ids)))
     rows = (await db.execute(query)).all()
-    return [
-        (assignment.pet.owner.user_id, _live_out(assignment, position, approximate))
-        for assignment, position, approximate in rows
-    ]
+    alarms: dict[uuid.UUID, list[Alarm]] = {}
+    for alarm in await db.scalars(
+        select(Alarm)
+        .where(
+            Alarm.pet_id.in_([assignment.pet_id for assignment, *_ in rows]),
+            Alarm.status != AlarmStatus.RESOLVED,
+        )
+        .order_by(Alarm.opened_at)
+        .execution_options(populate_existing=True)
+    ):
+        alarms.setdefault(alarm.pet_id, []).append(alarm)
+    result = []
+    for assignment, position, approximate, drawn, state in rows:
+        pet = _live_out(assignment, position, approximate)
+        if drawn and state:
+            pet.perimeter = perimeter_out(drawn, state)
+        pet.alarms = [
+            AlarmBrief.model_validate(alarm, from_attributes=True)
+            for alarm in alarms.get(assignment.pet_id, [])
+        ]
+        result.append((assignment.pet.owner.user_id, pet))
+    return result
 
 
 def _live_out(
@@ -132,6 +185,8 @@ def _live_out(
         position=position_out(position) if position else None,
         stale_at=(position.fix_time + max(STALE_MIN, 3 * _interval(device)) if position else None),
         approximate=position_out(approximate) if approximate else None,
+        perimeter=None,
+        alarms=[],
     )
 
 

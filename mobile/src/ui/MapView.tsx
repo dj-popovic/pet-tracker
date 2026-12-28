@@ -1,4 +1,5 @@
 import {
+  AREA_COLOR,
   MARKER_SIZE,
   MARKER_STYLE,
   TRACK_COLOR,
@@ -15,13 +16,15 @@ import {
   MapPinOff,
   PawPrint,
   Satellite,
+  Search,
+  TriangleAlert,
   User,
   WifiOff,
   type LucideIcon,
 } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
-import NativeMap, { Circle, Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
+import NativeMap, { Circle, Marker, Polygon, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
 import { useReducedMotion } from 'react-native-reanimated';
 import { MapButton } from './MapButton';
 import type { MapViewProps } from './mapTypes';
@@ -37,6 +40,8 @@ const ICONS: Record<MarkerStyle['icon'], LucideIcon> = {
   house: House,
   pin: MapPin,
   user: User,
+  alert: TriangleAlert,
+  search: Search,
 };
 
 const keys = Constants.expoConfig?.extra?.googleMaps as
@@ -89,6 +94,26 @@ function LoadedMap({ label, content, focus, focusKey, onSelect, children }: MapV
         moveOnMarkerPress={false}
         onMapReady={() => setReady(true)}
       >
+        {content.areas?.map((area) => {
+          // A light line under the dark one, so that it is visible on every ground.
+          const lines = [
+            { strokeColor: light.surface, strokeWidth: 6, fillColor: 'transparent' },
+            { strokeColor: AREA_COLOR, strokeWidth: 2.5, fillColor: `${AREA_COLOR}14`, zIndex: 1 },
+          ];
+          return lines.map((line, index) => {
+            const key = `${JSON.stringify(area)}-${index}`;
+            return 'center' in area ? (
+              <Circle
+                key={key}
+                center={toCoordinate(area.center)}
+                radius={area.radiusM}
+                {...line}
+              />
+            ) : (
+              <Polygon key={key} coordinates={area.points.map(toCoordinate)} {...line} />
+            );
+          });
+        })}
         {content.track?.map((part) => {
           const coordinates = part.map(toCoordinate);
           const key = `${coordinates.length}-${coordinates[0]?.latitude}-${coordinates[0]?.longitude}`;
@@ -124,7 +149,7 @@ function LoadedMap({ label, content, focus, focusKey, onSelect, children }: MapV
         {content.markers.map((marker) => (
           <MapPoint
             // A new look is a new marker: the picture of the old one is not drawn again.
-            key={[marker.id, marker.kind, marker.name, marker.selected].join()}
+            key={[marker.id, marker.kind, marker.name, marker.selected, marker.isOld].join()}
             marker={marker}
             onPress={onSelect && (() => onSelect(marker.id))}
           />
@@ -148,8 +173,9 @@ function toCoordinate({ lat, lon }: LatLon) {
 }
 
 function MapPoint({ marker, onPress }: { marker: MapMarker; onPress?: () => void }) {
-  const { kind, name, label, selected } = marker;
-  const { color, filled, icon } = MARKER_STYLE[kind];
+  const { kind, name, label, selected, isOld } = marker;
+  const { color, icon, filled: isFilled } = MARKER_STYLE[kind];
+  const filled = isFilled && !isOld;
   const Icon = ICONS[icon];
   // The phone draws a marker as a picture. Drawing it all the time would slow the map down.
   const [drawn, setDrawn] = useState(false);

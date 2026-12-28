@@ -6,6 +6,7 @@ import {
   layerGroup,
   map as createMap,
   marker as createMarker,
+  polygon,
   polyline,
   tileLayer,
   type LayerGroup,
@@ -13,12 +14,21 @@ import {
 } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { MarkerClusterGroup } from 'leaflet.markercluster';
-import { clusterElement, looks, MARKER_SIZE, markerElement, TRACK_COLOR } from './marker';
+import {
+  AREA_COLOR,
+  clusterElement,
+  looks,
+  markerElement,
+  markerSize,
+  PET_KINDS,
+  TRACK_COLOR,
+} from './marker';
 import { NOVI_SAD, STREET_ZOOM, type MapMarker, type MapOptions, type WebMap } from './types';
 
-const PETS = new Set(['FRESH', 'OLD', 'OFFLINE']);
-
-export function createLeafletMap(element: HTMLElement, { onSelect, onClick }: MapOptions): WebMap {
+export function createLeafletMap(
+  element: HTMLElement,
+  { onSelect, onClick, onDrag }: MapOptions,
+): WebMap {
   const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const map = createMap(element, {
     center: [NOVI_SAD.lat, NOVI_SAD.lon],
@@ -71,18 +81,32 @@ export function createLeafletMap(element: HTMLElement, { onSelect, onClick }: Ma
   map.addLayer(clustered);
   const shown = new Map<string, { marker: Marker; looks: string; group: LayerGroup }>();
 
+  // It is under the pointer, so only the pointer moves it.
+  let dragged: string | null = null;
+
   const add = (item: MapMarker, group: LayerGroup) => {
+    const draggable = Boolean(item.draggable && onDrag);
     const marker = createMarker([item.lat, item.lon], {
       icon: divIcon({
         html: markerElement(item),
         className: '',
-        iconSize: [MARKER_SIZE, MARKER_SIZE],
+        iconSize: [markerSize(item.kind), markerSize(item.kind)],
       }),
       alt: item.label,
       keyboard: Boolean(onSelect),
-      interactive: Boolean(onSelect),
-      zIndexOffset: item.selected ? 1000 : 0,
+      // Leaflet drags only what is interactive.
+      interactive: Boolean(onSelect) || draggable,
+      draggable,
+      zIndexOffset: item.selected ? 1000 : item.kind === 'CORNER' ? 500 : 0,
     });
+    if (item.draggable && onDrag) {
+      const report = (ended: boolean) => {
+        const { lat, lng } = marker.getLatLng();
+        dragged = ended ? null : item.id;
+        onDrag(item.id, { lat, lon: lng }, ended);
+      };
+      marker.on('drag', () => report(false)).on('dragend', () => report(true));
+    }
     if (onSelect) marker.on('click keypress', () => onSelect(item.id));
     group.addLayer(marker);
     shown.set(item.id, { marker, looks: looks(item), group });
@@ -95,10 +119,29 @@ export function createLeafletMap(element: HTMLElement, { onSelect, onClick }: Ma
 
   return {
     hasSatellite: false,
-    show({ markers, track = [], cluster = false }) {
+    show({ markers, areas = [], track = [], cluster = false }) {
       const ids = new Set(markers.map(({ id }) => id));
       for (const id of [...shown.keys()].filter((key) => !ids.has(key))) remove(id);
       shapes.clearLayers();
+      for (const area of areas) {
+        // A light line under the dark one, so that it is visible on every ground.
+        for (const line of [
+          { color: '#fff', weight: 6, opacity: 0.8, fill: false },
+          { color: AREA_COLOR, weight: 2.5, fillOpacity: 0.08 },
+        ]) {
+          const style = { ...line, interactive: false };
+          if ('center' in area) {
+            const { center, radiusM: radius } = area;
+            circle([center.lat, center.lon], { ...style, radius }).addTo(shapes);
+          } else {
+            const places = area.points.map(({ lat, lon }) => [lat, lon] as [number, number]);
+            const shape = area.isOpen
+              ? polyline(places, { ...style, fill: false })
+              : polygon(places, style);
+            shape.addTo(shapes);
+          }
+        }
+      }
       for (const part of track) {
         const places = part.map(({ lat, lon }) => [lat, lon] as [number, number]);
         polyline(places, { color: '#fff', weight: 8, opacity: 0.9, interactive: false }).addTo(
@@ -117,7 +160,8 @@ export function createLeafletMap(element: HTMLElement, { onSelect, onClick }: Ma
           }).addTo(shapes);
         }
         // The selected pet is always visible, never hidden in a group.
-        const group = cluster && PETS.has(item.kind) && !item.selected ? clustered : plain;
+        const group = cluster && PET_KINDS.has(item.kind) && !item.selected ? clustered : plain;
+        if (item.id === dragged) continue;
         const known = shown.get(item.id);
         if (known?.looks !== looks(item) || known.group !== group) {
           remove(item.id);

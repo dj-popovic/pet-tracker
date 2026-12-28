@@ -73,6 +73,8 @@ class Device(Base):
     last_fix_at: Mapped[datetime | None]
     firmware: Mapped[str | None] = mapped_column(String(50))
     report_interval_s: Mapped[int | None]
+    # What the device was last asked to use. Empty: it was never asked.
+    asked_interval_s: Mapped[int | None]
     status: Mapped[EquipmentStatus] = mapped_column(
         str_enum(EquipmentStatus, "status"),
         default=EquipmentStatus.IN_STOCK,

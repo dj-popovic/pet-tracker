@@ -70,12 +70,19 @@ async def get_owner(
     return owner
 
 
-async def get_pet(db: AsyncSession, pet_id: uuid.UUID, user: User, *, lock: bool = False) -> Pet:
+async def get_pet(
+    db: AsyncSession,
+    pet_id: uuid.UUID,
+    user: User,
+    permission: Permission = Permission.PET_EDIT,
+    *,
+    lock: bool = False,
+) -> Pet:
     query = select(Pet).where(Pet.id == pet_id)
     pet = await db.scalar(query.with_for_update(of=Pet) if lock else query)
     if pet is None:
         raise not_found()
-    ensure_access(user.role, user.id, Permission.PET_EDIT, resource_owner_id=pet.owner.user_id)
+    ensure_access(user.role, user.id, permission, resource_owner_id=pet.owner.user_id)
     return pet
 
 

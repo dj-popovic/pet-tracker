@@ -1,6 +1,6 @@
 # Testiranje korak po korak
 
-Pokriva faze 1, 2 i 3. Svaka naredna faza dodaje svoje korake.
+Pokriva faze 1–4. Svaka naredna faza dodaje svoje korake.
 
 Idi redom: koraci koriste podatke iz prethodnih. Svaki red ima šta radiš i šta mora da se desi. Ako
 se desi nešto drugo, zapiši broj koraka i napravi snimak ekrana.
@@ -158,14 +158,13 @@ ljubimcima, redom: Reks, Mica, Bela, Luna, Garfild, Žuća, Bobi, Đina. `--imei
 `--speed 60` odradi šetnju 60 puta brže, ali ona tada počinje u prošlosti i završava se sada. Zato
 brzu šetnju za isti uređaj ne ponavljaj odmah: dva traga bi se preklopila (simulator upozorava).
 
-Bez ključa za Google mape panel koristi OpenStreetMap, bez satelitskog prikaza. Boje za perimetar
-(unutra, provera, napolju) dolaze u fazi 4.
+Bez ključa za Google mape panel koristi OpenStreetMap, bez satelitskog prikaza.
 
 | #   | Šta radiš                                                             | Šta mora da se desi                                                   |
 | --- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | P1  | Simulator: `--imei all --scenario inside --speed 60`                  | Panel → Mapa uživo: svih osam ljubimaca                               |
 | P2  | Simulator: `--imei 000000000000001 --scenario walk`, pusti da radi    | Na mapi u panelu Reks se pomera bez osvežavanja strane                |
-| P3  | Mobilna kao `vlasnik1` → Početna → Reks                               | Isti pas se kreće i ovde, piše „Na vezi“ i „upravo sada“              |
+| P3  | Mobilna kao `vlasnik1` → Početna → Reks                               | Isti pas se kreće i ovde, piše „Kod kuće“ i „upravo sada“             |
 | P4  | Zaustavi simulator i sačekaj oko dva minuta                           | „Stara lokacija“, sat na markeru i upozorenje da nije trenutna        |
 | P5  | Sačekaj pola sata bez simulatora                                      | „Bez veze“                                                            |
 | P6  | Mobilna: dugme „Moja lokacija“ (ikona osobe)                          | Traži dozvolu, pa te pokazuje na mapi. Ponovni pritisak isključuje    |
@@ -179,7 +178,7 @@ Bez ključa za Google mape panel koristi OpenStreetMap, bez satelitskog prikaza.
 | P14 | Izaberi Reksa → Istorija kretanja → Pusti kretanje                    | Marker ide po tragu, klizač i brzina rade                             |
 | P15 | Istorija: Juče, 7 dana, pa svoj period „Od – Do“                      | Trag se menja. Period duži od 31 dana se odbija                       |
 | P16 | Uređaji i ogrlice (admin) → otvori `000000000000008` → Upiši povraćaj | Uređaj je „Na stanju“, a Đine više nema na mapi                       |
-| P17 | Đina → Zaduži ogrlicu → izaberi uređaj                                | „Čeka se lokacija“, a posle simulatora „Na vezi“                      |
+| P17 | Đina → Zaduži ogrlicu → izaberi uređaj                                | „Ogrlica je još nije poslala“, a posle simulatora „Kod kuće“          |
 | P18 | Đina → Istorija kretanja                                              | Stari trag je sačuvan                                                 |
 | P19 | Zaduži ogrlicu ljubimcu bez slike cele životinje                      | Odbija i kaže da prvo treba slika                                     |
 | P20 | Dodaj uređaj sa IMEI brojem od 5 cifara, pa sa postojećim             | Obe greške stoje pored polja                                          |
@@ -191,6 +190,43 @@ Bez ključa za Google mape panel koristi OpenStreetMap, bez satelitskog prikaza.
 | P26 | `docker compose stop api`, sačekaj, pa `docker compose start api`     | Panel javi prekid veze, pa se sam oporavi. Ništa ne mora da se osveži |
 
 Za P26: ako simulator radi dok je server ugašen, te lokacije se posle pokretanja pojave u istoriji.
+
+## S. Perimetar i alarmi
+
+Svi probni ljubimci već imaju krug od 60 m oko kuće. Komande se pokreću iz foldera `tools`, kao u
+delu P. Za svaki scenario je drugi ljubimac, da se tragovi ne mešaju.
+
+### Crtanje (panel, operater)
+
+| #   | Šta radiš                                                        | Šta mora da se desi                                      |
+| --- | ---------------------------------------------------------------- | -------------------------------------------------------- |
+| S1  | Ljubimci → Bobi → Izmeni perimetar                               | Krug od 60 m, kućica i trag za poslednjih 7 dana         |
+| S2  | Prevuci tačku na ivici kruga, pa klikni negde na mapu            | Menja se poluprečnik, pa centar. Brojevi levo prate mapu |
+| S3  | Upiši poluprečnik `40`, pa `20` i sačuvaj                        | Kod 40 upozorenje o lažnim alarmima, a 20 se odbija      |
+| S4  | Poligon → klikni četiri mesta → klikni prvu tačku                | Oblik se zatvara, a na sredini ivica su manje tačke      |
+| S5  | Prevuci tačku. Prevuci manju tačku                               | Prva se pomera, a druga postaje nova tačka               |
+| S6  | Klikni tačku, pa klikni na mapu. Zatim „Obriši tačku“, „Poništi“ | Tačka se pomera i bez prevlačenja, briše se i vraća      |
+| S7  | Prevuci tačku tako da se ivice ukrste, pa sačuvaj                | „Ivice oblika se seku“                                   |
+| S8  | Popravi oblik i sačuvaj                                          | Na strani ljubimca piše „Poligon“ i broj tačaka          |
+| S9  | Mobilna kao `vlasnik5` → Bobi                                    | Vidi novi perimetar na mapi, ali ne može da ga menja     |
+| S10 | Dodaj novog ljubimca i otvori ga                                 | Upozorenje da nema perimetra, pa ni alarma               |
+| S11 | Zadaci → „Proveri perimetar“ → Otvori perimetar                  | Otvara se crtanje za tog ljubimca                        |
+
+### Alarmi
+
+| #   | Šta radiš                                                                        | Šta mora da se desi                                                                |
+| --- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| S12 | Panel → Alarmi. Simulator: `--imei 000000000000002 --scenario jitter --speed 60` | Nema alarma: Mica je samo blizu ivice                                              |
+| S13 | `--imei 000000000000005 --scenario single_spike --speed 60`                      | Nema alarma: jedna pogrešna lokacija nije dovoljna                                 |
+| S14 | `--imei 000000000000006 --scenario escape --speed 60`                            | Tačno jedan alarm za Žuću, pojavljuje se sam, bez osvežavanja                      |
+| S15 | Mapa uživo → Žuća, i mobilna kao `vlasnik4`                                      | Crveni marker i „Van perimetra“ na oba mesta                                       |
+| S16 | Preuzmi alarm                                                                    | „Preuzet“, uz ime i vreme                                                          |
+| S17 | Otvori alarm → upiši belešku → Zatvori sa razlogom „Vratio se“                   | Beleška je u toku događaja. Zatvaranje se odbija jer je Žuća još napolju           |
+| S18 | `--imei 000000000000006 --scenario inside`, pusti da radi pola minuta            | „Vratio se u perimetar“. Sada zatvaranje uspeva                                    |
+| S19 | `--imei 000000000000004 --scenario escape_signal_lost --speed 60`                | Luna: „Provera lokacije“, a posle oko 3 minuta alarm sa napomenom da nije potvrđen |
+| S20 | Zatvori Lunin alarm kao „Lažni alarm“                                            | Zatvara se i dok je napolju                                                        |
+| S21 | `--imei 000000000000003 --scenario escape_return --speed 60`, sačekaj 10 minuta  | Belin alarm se sam zatvara sa razlogom „Vratio se“, zatvorio „Sistem“              |
+| S22 | `--imei 000000000000008 --scenario late_batch --speed 60`                        | Đina: jedan alarm, iako lokacije stižu izmešane                                    |
 
 ## H. Izgled
 
@@ -218,3 +254,4 @@ Pretraživač ne može da proveri ovo. Uputstvo za instalaciju je u `docs/TELEFO
 | T10 | „Moja lokacija“ → odbij dozvolu                 | Poruka kako da je uključiš                  |
 | T11 | Satelitski prikaz                               | Snimak iz vazduha, markeri se dobro vide    |
 | T12 | Operater: Pozovi vlasnika                       | Otvara se pozivanje sa upisanim brojem      |
+| T13 | Početna: perimetar oko kuće                     | Tamna linija se vidi i na satelitskoj mapi  |

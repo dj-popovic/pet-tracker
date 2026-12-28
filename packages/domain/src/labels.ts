@@ -1,4 +1,10 @@
 import type {
+  AcknowledgedVia,
+  AlarmEventType,
+  AlarmResolution,
+  AlarmSeverity,
+  AlarmStatus,
+  AlarmType,
   CollarType,
   ContractStatus,
   EquipmentStatus,
@@ -51,6 +57,52 @@ export const ROLE: Record<Role, string> = {
   ADMIN: 'Administrator',
   OPERATOR: 'Operater',
   OWNER: 'Vlasnik',
+};
+
+export const ALARM_TYPE: Record<AlarmType, string> = {
+  PERIMETER_EXIT: 'Izlazak iz perimetra',
+  PET_REPORTED_LOST: 'Prijavljen nestanak',
+  COLLAR_REMOVED: 'Skinuta ogrlica',
+  DEVICE_OFFLINE: 'Ogrlica bez veze',
+  WALK_OVERDUE: 'Šetnja traje predugo',
+  LOW_BATTERY: 'Slaba baterija',
+};
+
+export const ALARM_SEVERITY: Record<AlarmSeverity, string> = {
+  MEDIUM: 'Srednji',
+  HIGH: 'Visok',
+  CRITICAL: 'Kritičan',
+};
+
+export const ALARM_STATUS: Record<AlarmStatus, string> = {
+  OPEN: 'Niko nije preuzeo',
+  ACKNOWLEDGED: 'Preuzet',
+  RESOLVED: 'Zatvoren',
+};
+
+export const ALARM_RESOLUTION: Record<AlarmResolution, string> = {
+  RETURNED: 'Vratio se',
+  FOUND: 'Pronađen',
+  FALSE_ALARM: 'Lažni alarm',
+  OWNER_WALK: 'Sa vlasnikom',
+  STOLEN: 'Ukraden',
+  OTHER: 'Drugo',
+};
+
+export const ACKNOWLEDGED_VIA: Record<AcknowledgedVia, string> = {
+  APP: 'aplikacija',
+  PANEL: 'panel',
+  CALL: 'poziv',
+};
+
+export const ALARM_EVENT: Record<AlarmEventType, string> = {
+  OPENED: 'Alarm otvoren',
+  CONFIRMED: 'Izlazak potvrđen',
+  ACKNOWLEDGED: 'Alarm preuzet',
+  RETURNED: 'Vratio se u perimetar',
+  LEFT_AGAIN: 'Ponovo izašao',
+  NOTE: 'Beleška',
+  RESOLVED: 'Alarm zatvoren',
 };
 
 export const EQUIPMENT_STATUS: Record<EquipmentStatus, string> = {

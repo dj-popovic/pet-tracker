@@ -1,4 +1,4 @@
-import { petMarkers } from '@pet-tracker/domain';
+import { perimeterAreas, petMarkers } from '@pet-tracker/domain';
 import { NOVI_SAD, type MapMarker } from '@pet-tracker/web-map/types';
 import { useIsFocused } from 'expo-router';
 import { LocateFixed, PawPrint, User } from 'lucide-react-native';
@@ -27,7 +27,7 @@ export default function HomeScreen() {
   if (pet?.residence) {
     markers.unshift({ ...pet.residence, id: 'home', kind: 'HOME', label: 'Mesto boravka' });
   }
-  const content = useStable({ markers });
+  const content = useStable({ markers, areas: pet ? perimeterAreas(pet) : [] });
 
   if (!pets) return <LiveWaiting error={error} />;
   if (!pet) {

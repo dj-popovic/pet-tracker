@@ -2,13 +2,16 @@ import os
 import tempfile
 from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta, tzinfo
 
 import psycopg
 import pytest
 from sqlalchemy.engine import make_url
 
 # The tests own this database: it is dropped and recreated on every run.
-TEST_DB_NAME = "pet_tracker_test"
+# With `pytest -n`, each process has its own.
+_WORKER = os.environ.get("PYTEST_XDIST_WORKER", "")
+TEST_DB_NAME = "pet_tracker_test" + (f"_{_WORKER}" if _WORKER else "")
 ADMIN_URL = make_url(
     os.environ.get("TEST_DATABASE_ADMIN_URL", "postgresql+psycopg://test:test@127.0.0.1:5433/test")
 )
@@ -170,4 +173,25 @@ async def people(db: AsyncSession, make_user: MakeUser) -> People:
         as_admin=await _login(admin),
     )
     await db.commit()
+    return result
+
+
+class Clock:
+    """Time that moves only when the test says so."""
+
+    def __init__(self, now: datetime) -> None:
+        self.time = now
+
+    def now(self, tz: tzinfo | None = None) -> datetime:
+        return self.time.astimezone(tz)
+
+    def advance(self, **delta: float) -> None:
+        self.time += timedelta(**delta)
+
+
+@pytest.fixture
+def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
+    # Every module asks app.clock.utcnow, and that one asks this name.
+    result = Clock(datetime.now(UTC).replace(microsecond=0))
+    monkeypatch.setattr("app.clock.datetime", result)
     return result

@@ -2,23 +2,28 @@ import { errorText, locateNow, unwrap, type LivePetOut } from '@pet-tracker/api-
 import {
   formatAgo,
   formatDateTime,
+  placeState,
   POSITION_SOURCE,
   TRACKING,
+  trackingState,
   type TrackingState,
 } from '@pet-tracker/domain';
 import { useMutation } from '@tanstack/react-query';
-import { Clock, LoaderCircle, Radio, WifiOff } from 'lucide-react';
+import { Clock, House, LoaderCircle, Radio, Search, TriangleAlert, WifiOff } from 'lucide-react';
 import { Details } from './Details';
 import { Button, Notice } from './ui';
 
 const LOOK = {
+  OUTSIDE: { icon: TriangleAlert, color: 'text-status-outside' },
+  SUSPECT: { icon: Search, color: 'text-status-checking' },
+  INSIDE: { icon: House, color: 'text-status-inside' },
   FRESH: { icon: Radio, color: 'text-text' },
   OLD: { icon: Clock, color: 'text-status-checking' },
   OFFLINE: { icon: WifiOff, color: 'text-status-offline' },
   WAITING: { icon: LoaderCircle, color: 'text-text-muted' },
 } as const;
 
-/** The same icon and color as the marker on the map. */
+/** The same color as the marker on the map. */
 export function TrackingBadge({ state }: { state: TrackingState }) {
   const { icon: Icon, color } = LOOK[state];
   return (
@@ -33,10 +38,13 @@ export function TrackingBadge({ state }: { state: TrackingState }) {
 export function TrackingDetails({ pet, now }: { pet: LivePetOut; now: number }) {
   const { position, approximate, device } = pet;
   const when = (time: string) => `${formatDateTime(time)}, ${formatAgo(time, now)}`;
+  const place = placeState(pet, now);
   return (
     <Details
       stacked
       rows={[
+        // The state of the perimeter comes first, but it does not say how old the place is.
+        ['Veza', place !== trackingState(pet, now) && TRACKING[place]],
         ['Poslednja lokacija', position ? when(position.time) : 'Ogrlica je još nije poslala'],
         [
           'Približna lokacija',

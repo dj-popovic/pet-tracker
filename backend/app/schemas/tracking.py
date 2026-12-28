@@ -10,7 +10,6 @@ from app.models import (
     EquipmentStatus,
     PetStatus,
     Point,
-    PositionSource,
     Species,
 )
 from app.schemas.common import (
@@ -24,7 +23,9 @@ from app.schemas.common import (
     ShortText,
     patch_of,
 )
+from app.schemas.perimeter import AlarmBrief, PerimeterOut
 from app.schemas.pets import PhotoOut
+from app.schemas.positions import PositionOut
 
 # ASSIGNED comes only from handing the device out.
 FreeStatus = Literal[
@@ -166,17 +167,6 @@ class ContractOut(Out):
 # --- positions -------------------------------------------------------------
 
 
-class PositionOut(BaseModel):
-    time: datetime
-    lat: float
-    lon: float
-    accuracy_m: float | None
-    speed_kmh: float | None
-    # False: an approximate place from Wi-Fi or the mobile network.
-    is_gps_valid: bool
-    source: PositionSource | None
-
-
 class LiveDeviceOut(BaseModel):
     id: uuid.UUID
     imei: str
@@ -208,6 +198,9 @@ class LivePetOut(BaseModel):
     stale_at: datetime | None
     # Only when it is newer than `position`.
     approximate: PositionOut | None
+    # Empty: nobody has drawn it, so there can be no alarm when the pet leaves.
+    perimeter: PerimeterOut | None
+    alarms: list[AlarmBrief]
 
 
 class LiveOut(BaseModel):

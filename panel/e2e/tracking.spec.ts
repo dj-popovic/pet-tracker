@@ -14,7 +14,7 @@ test.describe('on the phone', () => {
     try {
       await login(page, account('OWNER'));
       await page.getByRole('radio', { name: 'Reks' }).click();
-      await expect(page.getByLabel('Na vezi')).toBeVisible();
+      await expect(page.getByLabel('Kod kuće')).toBeVisible({ timeout: 15_000 });
       const marker = page.locator('.leaflet-marker-icon', { hasText: 'Reks' });
       const place = () => marker.evaluate((element) => element.style.transform);
       const before = await place();
@@ -101,11 +101,12 @@ test('an admin takes a collar back and hands it out again', async ({ page }) => 
   await page.getByRole('link', { name: 'Đina' }).click();
   await expect(page.getByLabel('Uređaj')).not.toHaveValue('');
   await page.getByRole('button', { name: 'Zaduži i počni praćenje' }).click();
-  await expect(page.getByText('Čeka se lokacija')).toBeVisible();
+  // The places of the time before do not count.
+  await expect(page.getByText('Ogrlica je još nije poslala')).toBeVisible();
 
   const stop = simulate(DJINA, 'inside', '--interval', '2');
   try {
-    await expect(page.getByText('Na vezi')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('Kod kuće').first()).toBeVisible({ timeout: 15_000 });
   } finally {
     stop();
   }

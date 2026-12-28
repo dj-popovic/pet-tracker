@@ -98,7 +98,13 @@ function Task({ task }: { task: TaskOut }) {
         </p>
       ) : (
         <div className="flex flex-wrap gap-3">
-          <Button type="button" busy={complete.isPending} onClick={() => complete.mutate()}>
+          <ButtonLink to={`/ljubimci/${task.pet_id}/perimetar`}>Otvori perimetar</ButtonLink>
+          <Button
+            type="button"
+            kind="secondary"
+            busy={complete.isPending}
+            onClick={() => complete.mutate()}
+          >
             Označi kao završeno
           </Button>
           <ButtonLink kind="secondary" to={`/ljubimci/${task.pet_id}`}>

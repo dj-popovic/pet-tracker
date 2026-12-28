@@ -1,6 +1,7 @@
 import type { LivePetOut } from '@pet-tracker/api-client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { LiveFeed, matchesPet, POLL_MS, trackingState } from './live';
+import { LiveFeed, matchesPet, placeState, POLL_MS, trackingState } from './live';
+import { petMarkers } from './markers';
 
 const T0 = Date.parse('2026-05-31T10:00:00Z');
 const now = (seconds: number) => T0 + seconds * 1000;
@@ -38,6 +39,8 @@ function pet(id: string, lat = 45, extra: Partial<LivePetOut> = {}): LivePetOut 
     },
     stale_at: at(180),
     approximate: null,
+    perimeter: null,
+    alarms: [],
     ...extra,
   };
 }
@@ -180,4 +183,47 @@ test('search by name, owner, phone, IMEI and chip', () => {
     expect(matchesPet(rex, text), text).toBe(true);
   }
   expect(matchesPet(rex, 'zucko petrovic')).toBe(false);
+});
+
+test('the state joins the perimeter and the age of the place', () => {
+  const inside = (position_state: 'INSIDE' | 'SUSPECT' | 'OUTSIDE' | 'UNKNOWN', state = 'ARMED') =>
+    pet('Reks', 45, {
+      perimeter: {
+        id: 'p',
+        name: 'Kod kuće',
+        shape: 'CIRCLE',
+        center: { lat: 45, lon: 19 },
+        radius_m: 60,
+        points: [],
+        buffer_m: 15,
+        created_at: at(0),
+        state: state as 'ARMED' | 'PAUSED',
+        position_state,
+      },
+    });
+  const [fresh, old, offline] = [now(10), now(200), now(2000)];
+  expect(trackingState(pet('a'), fresh)).toBe('FRESH');
+  expect(trackingState(inside('UNKNOWN'), fresh)).toBe('FRESH');
+  // Nobody may think that a pet is at home because of an old place.
+  expect(trackingState(inside('INSIDE'), fresh)).toBe('INSIDE');
+  expect(trackingState(inside('INSIDE'), old)).toBe('OLD');
+  expect(trackingState(inside('INSIDE'), offline)).toBe('OFFLINE');
+  // The loss of the signal must not hide an escape.
+  for (const time of [fresh, old, offline]) {
+    expect(trackingState(inside('OUTSIDE'), time)).toBe('OUTSIDE');
+    expect(trackingState(inside('SUSPECT'), time)).toBe('SUSPECT');
+  }
+  expect(trackingState(inside('OUTSIDE', 'PAUSED'), fresh)).toBe('FRESH');
+
+  expect(placeState(inside('OUTSIDE'), old)).toBe('OLD');
+  expect(petMarkers(inside('OUTSIDE'), fresh, true)[0]).toMatchObject({
+    kind: 'OUTSIDE',
+    isOld: false,
+    label: 'Reks, Van perimetra',
+  });
+  expect(petMarkers(inside('OUTSIDE'), old, true)[0]).toMatchObject({
+    kind: 'OUTSIDE',
+    isOld: true,
+    label: 'Reks, Van perimetra, Stara lokacija',
+  });
 });

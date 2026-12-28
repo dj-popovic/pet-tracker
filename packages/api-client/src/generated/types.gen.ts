@@ -27,6 +27,11 @@ export type AcceptInvitationIn = {
 };
 
 /**
+ * AcknowledgedVia
+ */
+export type AcknowledgedVia = 'APP' | 'PANEL' | 'CALL';
+
+/**
  * AddressChange
  */
 export type AddressChange = {
@@ -43,6 +48,223 @@ export type AddressChange = {
      */
     new: string;
 };
+
+/**
+ * AlarmBrief
+ *
+ * An alarm that is not closed, for the live map.
+ */
+export type AlarmBrief = {
+    /**
+     * Id
+     */
+    id: string;
+    type: AlarmType;
+    severity: AlarmSeverity;
+    status: AlarmStatus;
+    /**
+     * Confirmed
+     */
+    confirmed: boolean;
+    /**
+     * Opened At
+     */
+    opened_at: string;
+    /**
+     * Returned At
+     */
+    returned_at: string | null;
+};
+
+/**
+ * AlarmDetailOut
+ */
+export type AlarmDetailOut = {
+    /**
+     * Id
+     */
+    id: string;
+    type: AlarmType;
+    severity: AlarmSeverity;
+    status: AlarmStatus;
+    /**
+     * Confirmed
+     */
+    confirmed: boolean;
+    /**
+     * Opened At
+     */
+    opened_at: string;
+    /**
+     * Returned At
+     */
+    returned_at: string | null;
+    /**
+     * Pet Id
+     */
+    pet_id: string;
+    /**
+     * Pet Name
+     */
+    pet_name: string;
+    photo: PhotoOut | null;
+    /**
+     * Owner Name
+     */
+    owner_name: string;
+    /**
+     * Owner Phone
+     */
+    owner_phone: string;
+    position: PositionOut | null;
+    /**
+     * Distance M
+     */
+    distance_m: number | null;
+    /**
+     * Acknowledged By
+     */
+    acknowledged_by: string | null;
+    acknowledged_via: AcknowledgedVia | null;
+    /**
+     * Acknowledged At
+     */
+    acknowledged_at: string | null;
+    /**
+     * Resolved By
+     */
+    resolved_by: string | null;
+    /**
+     * Resolved At
+     */
+    resolved_at: string | null;
+    resolution: AlarmResolution | null;
+    /**
+     * Resolution Note
+     */
+    resolution_note: string | null;
+    /**
+     * Events
+     */
+    events: Array<AlarmEventOut>;
+};
+
+/**
+ * AlarmEventOut
+ */
+export type AlarmEventOut = {
+    /**
+     * Id
+     */
+    id: string;
+    type: AlarmEventType;
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Actor
+     */
+    actor: string | null;
+    /**
+     * Note
+     */
+    note: string | null;
+};
+
+/**
+ * AlarmEventType
+ */
+export type AlarmEventType = 'OPENED' | 'CONFIRMED' | 'ACKNOWLEDGED' | 'RETURNED' | 'LEFT_AGAIN' | 'NOTE' | 'RESOLVED';
+
+/**
+ * AlarmOut
+ */
+export type AlarmOut = {
+    /**
+     * Id
+     */
+    id: string;
+    type: AlarmType;
+    severity: AlarmSeverity;
+    status: AlarmStatus;
+    /**
+     * Confirmed
+     */
+    confirmed: boolean;
+    /**
+     * Opened At
+     */
+    opened_at: string;
+    /**
+     * Returned At
+     */
+    returned_at: string | null;
+    /**
+     * Pet Id
+     */
+    pet_id: string;
+    /**
+     * Pet Name
+     */
+    pet_name: string;
+    photo: PhotoOut | null;
+    /**
+     * Owner Name
+     */
+    owner_name: string;
+    /**
+     * Owner Phone
+     */
+    owner_phone: string;
+    position: PositionOut | null;
+    /**
+     * Distance M
+     */
+    distance_m: number | null;
+    /**
+     * Acknowledged By
+     */
+    acknowledged_by: string | null;
+    acknowledged_via: AcknowledgedVia | null;
+    /**
+     * Acknowledged At
+     */
+    acknowledged_at: string | null;
+    /**
+     * Resolved By
+     */
+    resolved_by: string | null;
+    /**
+     * Resolved At
+     */
+    resolved_at: string | null;
+    resolution: AlarmResolution | null;
+    /**
+     * Resolution Note
+     */
+    resolution_note: string | null;
+};
+
+/**
+ * AlarmResolution
+ */
+export type AlarmResolution = 'RETURNED' | 'FOUND' | 'FALSE_ALARM' | 'OWNER_WALK' | 'STOLEN' | 'OTHER';
+
+/**
+ * AlarmSeverity
+ */
+export type AlarmSeverity = 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
+/**
+ * AlarmStatus
+ */
+export type AlarmStatus = 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED';
+
+/**
+ * AlarmType
+ */
+export type AlarmType = 'PERIMETER_EXIT' | 'PET_REPORTED_LOST' | 'COLLAR_REMOVED' | 'DEVICE_OFFLINE' | 'WALK_OVERDUE' | 'LOW_BATTERY';
 
 /**
  * AssignIn
@@ -685,6 +907,11 @@ export type LivePetOut = {
      */
     stale_at: string | null;
     approximate: PositionOut | null;
+    perimeter: PerimeterOut | null;
+    /**
+     * Alarms
+     */
+    alarms: Array<AlarmBrief>;
 };
 
 /**
@@ -718,6 +945,16 @@ export type LogoutIn = {
      * Refresh Token
      */
     refresh_token?: string | null;
+};
+
+/**
+ * NoteIn
+ */
+export type NoteIn = {
+    /**
+     * Note
+     */
+    note: string;
 };
 
 /**
@@ -876,6 +1113,20 @@ export type OwnerPatch = {
 };
 
 /**
+ * Page[AlarmOut]
+ */
+export type PageAlarmOut = {
+    /**
+     * Items
+     */
+    items: Array<AlarmOut>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
  * Page[AssignmentOut]
  */
 export type PageAssignmentOut = {
@@ -1014,6 +1265,76 @@ export type PageVetServiceOut = {
      */
     total: number;
 };
+
+/**
+ * PerimeterIn
+ *
+ * A circle has `center` and `radius_m`, a polygon has `points`.
+ */
+export type PerimeterIn = {
+    /**
+     * Name
+     */
+    name: string;
+    shape: PerimeterShape;
+    center?: Point | null;
+    /**
+     * Radius M
+     */
+    radius_m?: number | null;
+    /**
+     * Points
+     */
+    points?: Array<Point>;
+    /**
+     * Buffer M
+     */
+    buffer_m?: number | null;
+};
+
+/**
+ * PerimeterMode
+ */
+export type PerimeterMode = 'ARMED' | 'PAUSED';
+
+/**
+ * PerimeterOut
+ */
+export type PerimeterOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    shape: PerimeterShape;
+    center: Point | null;
+    /**
+     * Radius M
+     */
+    radius_m: number | null;
+    /**
+     * Points
+     */
+    points: Array<Point>;
+    /**
+     * Buffer M
+     */
+    buffer_m: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    state: PerimeterMode;
+    position_state: PetPositionState;
+};
+
+/**
+ * PerimeterShape
+ */
+export type PerimeterShape = 'CIRCLE' | 'POLYGON';
 
 /**
  * PetCreate
@@ -1413,6 +1734,11 @@ export type PetPatch = {
 };
 
 /**
+ * PetPositionState
+ */
+export type PetPositionState = 'INSIDE' | 'SUSPECT' | 'OUTSIDE' | 'UNKNOWN';
+
+/**
  * PetStatus
  */
 export type PetStatus = 'ACTIVE' | 'INACTIVE' | 'LOST' | 'DECEASED';
@@ -1540,6 +1866,17 @@ export type ResetPasswordIn = {
  * ResidenceType
  */
 export type ResidenceType = 'APARTMENT' | 'HOUSE_YARD' | 'FARM' | 'OTHER';
+
+/**
+ * ResolveIn
+ */
+export type ResolveIn = {
+    resolution: AlarmResolution;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
 
 /**
  * ReturnIn
@@ -3754,3 +4091,255 @@ export type LocateNowResponses = {
      */
     202: unknown;
 };
+
+export type GetPerimeterData = {
+    body?: never;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/perimeter';
+};
+
+export type GetPerimeterErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type GetPerimeterError = GetPerimeterErrors[keyof GetPerimeterErrors];
+
+export type GetPerimeterResponses = {
+    /**
+     * Response Get Perimeter
+     *
+     * Successful Response
+     */
+    200: PerimeterOut | null;
+};
+
+export type GetPerimeterResponse = GetPerimeterResponses[keyof GetPerimeterResponses];
+
+export type SetPerimeterData = {
+    body: PerimeterIn;
+    path: {
+        /**
+         * Pet Id
+         */
+        pet_id: string;
+    };
+    query?: never;
+    url: '/api/pets/{pet_id}/perimeter';
+};
+
+export type SetPerimeterErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type SetPerimeterError = SetPerimeterErrors[keyof SetPerimeterErrors];
+
+export type SetPerimeterResponses = {
+    /**
+     * Successful Response
+     */
+    200: PerimeterOut;
+};
+
+export type SetPerimeterResponse = SetPerimeterResponses[keyof SetPerimeterResponses];
+
+export type ListAlarmsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Status
+         */
+        status?: Array<AlarmStatus> | null;
+        /**
+         * Pet Id
+         */
+        pet_id?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Offset
+         */
+        offset?: number;
+    };
+    url: '/api/alarms';
+};
+
+export type ListAlarmsErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ListAlarmsError = ListAlarmsErrors[keyof ListAlarmsErrors];
+
+export type ListAlarmsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageAlarmOut;
+};
+
+export type ListAlarmsResponse = ListAlarmsResponses[keyof ListAlarmsResponses];
+
+export type GetAlarmData = {
+    body?: never;
+    path: {
+        /**
+         * Alarm Id
+         */
+        alarm_id: string;
+    };
+    query?: never;
+    url: '/api/alarms/{alarm_id}';
+};
+
+export type GetAlarmErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type GetAlarmError = GetAlarmErrors[keyof GetAlarmErrors];
+
+export type GetAlarmResponses = {
+    /**
+     * Successful Response
+     */
+    200: AlarmDetailOut;
+};
+
+export type GetAlarmResponse = GetAlarmResponses[keyof GetAlarmResponses];
+
+export type AcknowledgeAlarmData = {
+    body?: never;
+    path: {
+        /**
+         * Alarm Id
+         */
+        alarm_id: string;
+    };
+    query?: never;
+    url: '/api/alarms/{alarm_id}/acknowledge';
+};
+
+export type AcknowledgeAlarmErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type AcknowledgeAlarmError = AcknowledgeAlarmErrors[keyof AcknowledgeAlarmErrors];
+
+export type AcknowledgeAlarmResponses = {
+    /**
+     * Successful Response
+     */
+    200: AlarmDetailOut;
+};
+
+export type AcknowledgeAlarmResponse = AcknowledgeAlarmResponses[keyof AcknowledgeAlarmResponses];
+
+export type AddAlarmNoteData = {
+    body: NoteIn;
+    path: {
+        /**
+         * Alarm Id
+         */
+        alarm_id: string;
+    };
+    query?: never;
+    url: '/api/alarms/{alarm_id}/notes';
+};
+
+export type AddAlarmNoteErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type AddAlarmNoteError = AddAlarmNoteErrors[keyof AddAlarmNoteErrors];
+
+export type AddAlarmNoteResponses = {
+    /**
+     * Successful Response
+     */
+    200: AlarmDetailOut;
+};
+
+export type AddAlarmNoteResponse = AddAlarmNoteResponses[keyof AddAlarmNoteResponses];
+
+export type ResolveAlarmData = {
+    body: ResolveIn;
+    path: {
+        /**
+         * Alarm Id
+         */
+        alarm_id: string;
+    };
+    query?: never;
+    url: '/api/alarms/{alarm_id}/resolve';
+};
+
+export type ResolveAlarmErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Client Error
+     */
+    '4XX': ErrorResponse;
+};
+
+export type ResolveAlarmError = ResolveAlarmErrors[keyof ResolveAlarmErrors];
+
+export type ResolveAlarmResponses = {
+    /**
+     * Successful Response
+     */
+    200: AlarmDetailOut;
+};
+
+export type ResolveAlarmResponse = ResolveAlarmResponses[keyof ResolveAlarmResponses];
